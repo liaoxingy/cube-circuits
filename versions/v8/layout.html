@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立方体学习实验室 V8 · 去掉傅里叶之后</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#152e35;font:15px/1.68 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main,header>div{width:min(1120px,92%);margin:auto}
+header{background:#102f37;color:#eff9f6;padding:36px 0 32px}header p{color:#c2d9db;max-width:760px;margin:10px 0}h1{font-size:clamp(27px,4vw,44px);letter-spacing:.015em;line-height:1.26;margin:18px 0}h2{font-size:24px;font-weight:700;margin:0 0 10px;line-height:1.4}h3{font-size:17px;margin:20px 0 7px}.eyebrow{font-weight:700;letter-spacing:.1em;color:#8bedd7;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px;gap:18px}.stats>div{border-top:1px solid #3c6970;padding-top:12px}.stats b{font:600 32px/1.35 system-ui;color:#aff3d8;display:block}.stats span{color:#d0e7e4;font-size:14px}section{margin:24px 0;border:1px solid #d9e3df;border-radius:14px;padding:clamp(16px,3vw,30px);background:white}p{margin:8px 0 12px}a{color:#076d6d;text-decoration-thickness:1px;text-underline-offset:3px}nav{display:flex;flex-wrap:wrap;gap:8px 17px;margin:20px 0 10px;font-size:14px}nav a{text-decoration:none;font-weight:600}label{font-size:13px;font-weight:600;color:#456064;display:flex;flex-direction:column;gap:4px}select,button{font:inherit;border:1px solid #b5cdcb;border-radius:7px;background:white;color:#103f46;padding:8px 10px;cursor:pointer}select{min-width:103px;font-size:14px}select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #e89f35}.controls,.legend{display:flex;flex-wrap:wrap;gap:12px 16px;margin:15px 0}.controls{align-items:end;background:#eff6f3;padding:14px;border-radius:10px}.legend{gap:7px;margin-bottom:4px}.legend button{font-size:13px;padding:5px 9px}.legend i,td i{font-style:normal;display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}.legend [aria-pressed=false]{background:#f4f4f4;color:#718183;border-style:dashed}.legend [aria-pressed=false] i{opacity:.35}.scroll{overflow-x:auto}.scroll svg{min-width:535px;display:block}table{border-collapse:collapse;white-space:nowrap;width:100%;text-align:right;font-size:14px}th,td{padding:9px 12px;border-bottom:1px solid #e5ecea}th{font-weight:600;color:#476166;background:#f1f6f4}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:inherit}thead tr{background:#f1f6f4}tbody tr{background:#fff}tbody tr:hover{background:#eef7f5}tr.hi{background:#e6f6ef;color:#07594c;font-weight:600}.dim,details,small{color:#536970;font-size:13px}summary{cursor:pointer;font-weight:600;color:#20454b}details{margin-top:14px}details[open] summary{margin-bottom:8px}.call{border-left:4px solid #027e79;padding:10px 15px;background:#eff8f4;font-size:14px;margin:16px 0}strong{color:#005651}.twos{display:grid;grid-template-columns:1fr 1fr;gap:22px}.twos>div{min-width:0}.n{color:#078076;font-size:14px;margin-right:12px;vertical-align:middle}footer{padding:10px 0 40px}code{font-size:13px;background:#f3f7f6;padding:3px}ul{padding-left:18px}li{margin-bottom:6px}.bar{background:linear-gradient(to right,#cde9e3 var(--x),transparent var(--x));border-bottom:2px solid white}#plot text{font-family:system-ui,"Microsoft YaHei",sans-serif;font-size:13px}#goalInfo{margin-bottom:12px}.tag{color:#48666d;font-weight:600;font-size:12px;letter-spacing:.035em}.off{color:#8c999b}
+@media(max-width:700px){.twos{display:block}.stats{grid-template-columns:1fr;gap:9px}.stats b{font-size:22px;display:inline-block;min-width:104px}.stats span{font-size:13px}.stats>div{padding-top:6px}body{font-size:14px}section{padding:14px}h2{font-size:20px}.controls{gap:8px;padding:9px}th,td{padding:7px 8px;font-size:13px}header{padding:24px 0}.controls label{flex:1 0 43%}}
+@media print{body{background:#fff}nav,.controls,button{display:none}section{break-inside:avoid;padding:10px}.scroll{overflow:visible}header,header p,.stats b,.stats span,.eyebrow{color:#123;background:white}th,td{font-size:11px;padding:5px}}
+</style>
+<header><div>
+<div class="eyebrow">立方体学习实验室　/　V8　 · 　2026.12.27</div>
+<h1>去掉傅里叶之后，交汇能学到什么？</h1>
+<p>基础版只在相邻孔之间做乘法。它能学会部分输入间的关系，但没有在三类数据上稳定超越普通网络。手机动作识别中，保留时间顺序、汇总相邻变化，再训练一个小型输出层，效果更好。</p>
+<div class="stats">
+<div><b>55.6%</b><span>基础版的平衡准确率</span></div>
+<div><b>78.3%</b><span>时域完整版的平衡准确率</span></div>
+<div><b>5.13 nJ</b><span>精简版每次推理的估算动态能耗</span></div>
+</div>
+<p style="font-size:13px;margin:14px 0 0">以上均为手机动作识别，100 维、128 个训练窗口、5 次抽样。精简版平衡准确率为 76.7%。</p>
+</div></header>
+<main>
+<nav><a href="#curves">学习曲线</a><a href="#matrix">达标成本</a><a href="#power">推理能耗</a><a href="#control">分组复核</a><a href="#toy">去频率实验</a><a href="#method">方法与来源</a></nav>
+<section id="curves"><h2><span class="n">01</span>给定精度，需要多少训练样本？</h2>
+<p>逐类计算召回率，再取算术平均，得到平衡准确率。在测试过的样本档位中，首次有至少 4 次抽样达到目标，就记为达标。每个点有 5 次抽样。</p>
+<div class="controls">
+<label>数据集<select id="task"><option value="har">手机动作</option><option value="gas">气体跨批次</option><option value="digit">手写数字</option></select></label>
+<label>输入维数<select id="dim"><option>10</option><option>50</option><option selected>100</option></select></label>
+<label>目标平衡准确率<select id="target"></select></label>
+<label>同样本对照<select id="budget"></select></label>
+<label>对比组<select id="mode"></select></label>
+</div>
+<div class="legend" id="legend"></div>
+<div class="scroll" id="plot"></div>
+<div class="dim">点击图例可显示或隐藏曲线。点表示五次均值，虚线表示目标，浅色条表示选定样本量。均值超过目标时，仍可能有两次未达标。</div>
+<div class="call" id="goalInfo"></div>
+<div class="scroll" id="tab"></div>
+<p class="dim">表格左半为各自首次达标，右半为同一训练样本量下的均值、样本标准差和每行预测耗时。时间给出五次中位数。预测按整个测试集批量运行后折算，不能代替单次响应延迟。</p>
+<details><summary>查看全部模型和达标次数</summary><div class="scroll" id="complete"></div></details>
+</section>
+<section id="matrix"><h2><span class="n">02</span>三套数据，九种输入规模</h2>
+<p>每格为<strong>样本数 / 单次训练毫秒数</strong>。每行使用同一目标。为了能比较不同难度的数据，这里选了不同的展示门槛，均可在上方改动查看。破折号表示在测试范围内没有达标。</p>
+<div class="scroll" id="matrixTab"></div>
+<div class="twos"><div><h3>交汇什么时候起作用？</h3><p>100 维手机信号、1,024 个窗口，线性读出为 55.1%，加入自身平方后为 60.3%，加入邻孔乘积后为 66.6%。打乱孔位后仍有 64.8%。非线性项有用，特定排列的额外贡献较小。</p></div>
+<div><h3>哪些数据不适合固定邻接？</h3><p>相同维数与样本数下，气体数据的线性模型达到 73.3%，基础版只有 63.1%。50 维手写数字里，打乱孔位后的 91.5% 也高于固定邻接的 90.6%。输入列的先后关系要有实际含义。</p></div></div>
+</section>
+<section id="power"><h2><span class="n">03</span>手机动作识别的精度与能耗</h2>
+<p>100 维输入由 5 条通道组成，每条 20 个时间点。精简版每条通道只算均值、绝对值均值和相邻差分绝对值均值。完整版增加最大值、最小值和二阶差分绝对值均值。</p>
+<div class="controls"><label>训练预算<select id="powerMode"><option value="75">首次达到 75%</option><option value="80">首次达到 80%</option><option value="128">固定 128 个窗口</option></select></label>
+<label>树执行方式<select id="treeMode"><option value="path">只走命中路径</option><option value="all">树的所有节点并行求值</option></select></label>
+<label>每秒分类次数<select id="rate"><option value="1">1</option><option value="10" selected>10</option><option value="1000">1,000</option><option value="1000000">1,000,000</option></select></label></div>
+<div class="scroll" id="powerTab"></div>
+<p class="dim">“误差”指 1 减去定点平衡准确率。先按浮点结果选训练档，再核对定点达标次数。固定 128 个窗口时按 75% 计数。仅列参与硬件评估且有相应训练档的模型。动态功率按每次能耗乘以频率换算。</p>
+<div class="call" id="powerInfo"></div>
+<details open><summary>估算范围和硬件假设</summary>
+<p>以标准化后的输入到各类得分为范围。18 位有符号定点，10 位小数。逐级取整，差分取绝对值后先右移再累加，并在均值系数中补偿。各组定点重放均检查了溢出。使用 SKY130 HD 的典型工况、1.8 V、25 ℃、局部连线 8 μm。每个算子独立计输入输出寄存器和局部时钟，权重用静态寄存器，累加按顺序进行。</p>
+<p>从真实模型的每类算子中抽取最多 20 个实例，权重乘法最多 48 个，每个实例用随机排序的 256 个测试窗口驱动。先核对门级输出与定点运算，再按节点翻转与标准单元表计算平均动态能耗，乘以实际操作数。树的路径估算只计经过的比较及加法，沿用平均比较开销。全并行版本计算所有分支，含选择器。</p>
+<p>未含传感器、公共输入归一化、存储读写、索引控制、全局连线、时钟树、组合毛刺、待机漏电和末端分类选择。动态功率随吞吐量线性换算，不表示能达到所选时钟。不同方案可采用寄存器复用、流水线或节电门控，表中数值不能当成整机或芯片实测。</p></details>
+</section>
+<section id="control"><h2><span class="n">04</span>换一组人，优势还在吗？</h2>
+<p>固定 100 维和 128 个训练窗口。主实验按官方受试者拆分，另用官方训练集的 21 位受试者做五折分组复核。每一折再独立抽样五次，每格是五次平衡准确率的均值。不同折的受试者难度不同，两个实验分开解读。</p>
+<div class="scroll" id="sub"></div>
+<div class="call">给普通神经网络同一组 15 个时域统计量，精简版在官方拆分高 0.51 个百分点，在分组复核低 0.28 个百分点。两者精度接近。完整版采用 30 个统计量，按原时间顺序与打乱顺序的差距约为 4.4 个百分点，表明相邻时刻的信息值得保留。</div>
+</section>
+<section id="toy"><h2><span class="n">05</span>回到最初的二维函数</h2>
+<p>复用前版 6 类题各 32 组数据。每组 64 个有噪声训练点、32 个验证点、1,024 个无噪声测试点。表中为测试均方根误差，越小越好。用验证误差选择正则强度。</p>
+<div class="scroll" id="toyTab"></div>
+<p>去掉正弦和余弦后，两孔乘法最多级联两次时，输出只剩常数、x、y、xy、x²y、xy² 的线性组合。三类混频任务的平均误差从 0.0191 升至 0.7009。增加几项低阶乘积，很难表示需要反复起伏的函数。</p>
+<p class="dim">频率列取前版保存的 V6 立方体候选，使用宽松资源档、支线容量 2，按验证集选优。无频率列重拟合同一批样本对应的简化函数空间。结果衡量去掉频率表示后能学到多少，未做逐门等资源匹配。新分类任务全程没有采用傅里叶特征。</p>
+</section>
+<section id="method"><h2><span class="n">06</span>哪些结论属于立方体？</h2>
+<div class="twos"><div><h3>基础版保留局部乘法</h3><p>每个孔把信号送向相邻孔，在边的中点相遇并相乘。每个节点只做一次局部乘法。输出层使用岭回归拟合各类分数。</p>
+<p><code>分数 = b + Σaᵢxᵢ + Σbᵢxᵢ² + Σcᵢⱼxᵢxⱼ</code></p>
+<p>最后一项只取水平、垂直邻接的孔。100 维的 5 × 20 网格有 175 条边，共生成 375 个读出特征。这在数学上是稀疏二次回归。高维实验按特征等价式执行，未运行三维随机布线、反馈、跨窗口记忆或物理布通检查。</p></div>
+<div><h3>时域版换了局部规则</h3><p>沿同一通道的时间顺序做差和汇总。每个统计量保留原值，并在训练数据的 25%、50%、75% 分位点各生成一项 max(0, x − 阈值)。精简版将 15 项扩至 60 项，完整版将 30 项扩至 120 项。10 维时每个通道只有两个时间点，不能算二阶差分。</p>
+<p>学习的是输入归一化参数、分位点及输出权重。线路和汇总规则由设计者给定。去掉阈值就得到时域线性版。时域版的成绩不能归因于三维拓扑。</p></div></div>
+<h3>创新性判断</h3>
+<p>随机连接、非线性特征加线性读出、差分与多种汇总方式都有研究先例。这里验证了一个可实现的组合，尚未验证一条独有的学习规律。更有辨识度的方向，是让每条局部线路根据误差改善、乘法次数和增量线长决定是否保留，再与等成本的固定邻接和随机连接比较。</p>
+<h3>数据和复现实验</h3>
+<ul>
+<li><a href="https://doi.org/10.24432/C54S4K">UCI HAR · Reyes-Ortiz 等，2013</a>　6 类。原始时域文件中取三轴总加速度、两轴角速度，每个 128 点窗口等距取 2、10 或 20 个时间点。官方训练池 7,352，测试 2,947，人员互斥。窗口有重叠，样本数按窗口计。</li>
+<li><a href="https://doi.org/10.24432/C5RP6W">UCI Gas Sensor Array Drift · Vergara，2012</a>　6 类。从公开的 128 个传感器描述量等距选列，按行填入 5 行网格。前 7 批训练池 9,546，后 3 批测试 4,364。</li>
+<li><a href="https://doi.org/10.24432/C5SC8V">UCI Semeion Handwritten Digit，1998</a>　10 类。将 16 × 16 图像分成 2 × 5、5 × 10、10 × 10 的块并取均值。分层随机训练池 1,194，测试 399，未按书写者拆分。以上三套数据均按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 标注和再分发，数据包提供变换后的矩阵。</li>
+</ul>
+<details open><summary>统一训练条件和计时方式</summary>
+<p>每种模型共用五组分层抽样，每组中小样本是大样本的子集。训练规模从 32 逐级翻倍至 4,096，手写数字到 1,024。测试集固定。所有归一化、分位点与输出参数只用所选训练样本。输入标准化后截断到 ±6。岭回归采用 one-hot 标签，标准化特征的惩罚系数为 0.03 × 样本数。按行汇总版使用行均值、均方、水平差分均方和相邻行乘积均值。</p>
+<p>MLP 采用 scikit-learn 1.3.2，单隐藏层 64 个 ReLU 单元，Adam 最多 120 轮，学习率 0.003。XGBoost 2.1.4 使用 hist，最大深度 4，80 轮，每轮每类一棵树，学习率 0.1。未做逐模型超参数搜索。相同统计量的对照接收分段阈值展开之前的特征，分组复核另含完全相同的 120 项展开输入对照。</p>
+<p>运行环境为 Intel Core i7-12650H，CPU 单线程配置。训练时间含训练集标准化、特征构造、拟合，排除文件读取、预先抽取输入列和测试。不同批次部分并发，系统负载和库开销会影响计时。样本门槛在测试曲线上事后读取，精简设计也属探索性研究。这些数值衡量当前实现的单次拟合时间，不能推导训练电费或普适加速倍数。</p></details>
+<h3>相关方法与硬件来源</h3>
+<p class="dim"><a href="https://arxiv.org/abs/1904.01569">Xie 等，2019 · Exploring Randomly Wired Neural Networks</a>　·　<a href="https://doi.org/10.1038/s41467-021-25801-2">Gauthier 等，2021 · Next generation reservoir computing</a>　·　<a href="https://arxiv.org/abs/2102.00457">Tan 等 · MultiRocket</a>　·　<a href="https://github.com/google/skywater-pdk-libs-sky130_fd_sc_hd">SkyWater HD 标准单元</a>　·　<a href="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/blob/master/flow/platforms/sky130hd/setRC.tcl">OpenROAD 金属线参数</a></p>
+</section>
+<footer class="dim">V8　·　离线实验记录　·　4,710 次学习曲线拟合，192 组二维对照，另有受试者分组和定点重放。切换控件只读取内置结果。</footer>
+</main><script id="data" type="application/json">__DATA__</script>
+<script>__APP__</script></html>

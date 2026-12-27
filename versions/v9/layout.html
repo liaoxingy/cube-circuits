@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立方体分层学习实验室 V9</title>
+<style>
+:root{--text:#1b333d;--green:#046555;--light:#ebf4ee;--line:#d4e1da;--bg:#f4f5f0;--grey:#506470;--gold:#ac511e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.72 system-ui,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-variant-numeric:tabular-nums}
+main,header>div{width:min(1140px,93vw);margin:auto}header{padding:32px 0;background:#112d37;color:white}h1{font-size:clamp(29px,3.3vw,42px);line-height:1.32;margin:14px 0;font-weight:650}
+header p{color:#c3dade;max-width:815px}.eyebrow{letter-spacing:2px;color:#98ead0;font-size:13px;font-weight:700}.hero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-top:23px}.hero div{border-top:1px solid #44636a;padding-top:8px}.hero b{display:block;font-size:29px;font-weight:570;color:#98ead0}.hero span{font-size:13px;color:#d8e7e9}
+nav{display:flex;gap:10px 24px;flex-wrap:wrap;margin:18px 0;font-weight:600}nav a{text-decoration:none}a,strong{color:var(--green)}a{text-underline-offset:3px}
+section{background:white;border:1px solid var(--line);border-radius:15px;padding:clamp(14px,2.6vw,32px);margin:20px 0}h2{margin:0 0 10px;line-height:1.4;font-size:24px}h2 small{color:var(--green);font-size:14px;vertical-align:middle;letter-spacing:2px;margin-right:12px}h3{font-size:17px;margin:18px 0 5px}p{margin:9px 0 12px}summary{cursor:pointer;color:var(--green);font-weight:600}details{margin-top:14px}li{margin:9px 0}ul{padding-left:20px}footer,.note,details{font-size:13px;color:var(--grey)}footer{padding-bottom:40px}
+.controls{display:flex;gap:10px 16px;flex-wrap:wrap;padding:14px;background:var(--light);border-radius:10px;margin:16px 0;align-items:end}label{font-size:12px;font-weight:600;color:#475d61;display:flex;flex-direction:column;gap:4px}
+select,button{border:1px solid #aac3bb;border-radius:7px;background:white;font:500 14px system-ui,"Microsoft YaHei",sans-serif;color:#163c42;padding:8px 10px;cursor:pointer;min-height:37px}button{background:#086852;color:white;border-color:#086852}select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #d47c35;outline-offset:3px}select:disabled{opacity:.55}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right}thead tr{background:#ecf2ef;color:#455d62}th,td{padding:8px 10px;border-bottom:1px solid #e4ebe7}tbody tr{background:white}tbody tr:hover{background:#f4f9f8}th:first-child,td:first-child{position:sticky;left:0;text-align:left;background:inherit;z-index:1}tr.hi{background:#e3f4ec;font-weight:600;color:#055c4f}tr.hi:hover{background:#dcf0e6}.bar{background:linear-gradient(90deg,#bfe6d8 var(--x),transparent var(--x));padding:0 3px;border-radius:3px}
+.call{border-left:4px solid #148570;background:#f0f8f5;padding:12px 16px;margin:14px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}.pair>div{min-width:0}.trace{background:#113541;border-radius:12px;display:grid;grid-template-columns:1.23fr 1fr;gap:12px 24px;padding:20px;color:#d1e9ed;align-items:center}.trace svg{display:block;width:100%}.trace b{color:#9ff1d5}.trace #result{font-size:15px}.trace #result h3{font-size:23px;color:white;margin:3px 0}.trace .note{color:#bdd3d8}.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin-top:12px}.contact>div{border:1px solid var(--line);padding:10px 13px;border-radius:9px;font-size:13px}.contact b{color:var(--green)}.line{display:flex;justify-content:space-between;gap:10px;margin-top:5px}.math{font:500 16px/1.8 system-ui;color:var(--green);background:var(--light);padding:12px 16px;border-radius:9px}#traceTable{margin-top:12px}
+@media(max-width:740px){.pair,.hero,.trace{grid-template-columns:1fr}.hero{gap:8px}.hero b{display:inline-block;min-width:94px;font-size:21px}.hero div{padding-top:6px}header{padding:18px 0}h2{font-size:20px}body{font-size:14px}.controls{gap:8px;padding:10px}label{flex:1 0 44%}th,td{font-size:13px;padding:7px}.trace{padding:10px}nav{font-size:13px;gap:7px 13px}}@media print{nav,button{display:none}.scroll{overflow:visible}table,th,td{font-size:11px;padding:4px}section{break-inside:avoid}.trace,header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head>
+<body><header><div>
+<div class="eyebrow">立方体分层学习实验室　/　V9</div>
+<h1>哪些线值得保留，哪一层可以停？</h1>
+<p>单个输入再重要，也不一定需要邻居。两路信号必须共同作用时，孔位才更重要。分层扫描最明确的收益，是在可以判断时结束计算。</p>
+<div class="hero">
+<div><b>85.15%</b><span>评分选线后，统一拟合输出层的平衡准确率</span></div>
+<div><b>10.9%</b><span>加入成本项后，所选操作的连接距离总和降幅</span></div>
+<div><b>25.8%</b><span>动态分支提前结束后，计入的乘法次数降幅</span></div>
+</div>
+<p style="font-size:13px;margin:12px 0 0">手机动作识别 · 官方人员拆分 · 100 维 · 512 个训练窗口 · 等权 · 五次平均。三项对应不同对照。</p>
+</div></header>
+<main>
+<nav><a href="#live">逐层重放</a><a href="#weights">权重与孔位</a><a href="#real">三套真实数据</a><a href="#scans">扫描与反馈</a><a href="#more">完整计算对照</a><a href="#design">方法</a></nav>
+<section id="live"><h2><small>01</small>让一个真实的动作窗口穿过三层</h2>
+<p>选一段没有参与训练的手机信号。页面会用已训练好的参数重新计算各层分数。分数最高的类别是当前预测，前两名的分差用来决定是否继续计算。</p>
+<div class="controls">
+<label>测试窗口<select id="case"></select></label>
+<label>链接方式<select id="variant"><option value="early">动态分支＋提前结束</option><option value="dynamic">动态分支</option><option value="static">固定分支</option><option value="feedback">反馈到输入</option><option value="combo">动态分支＋反馈</option><option value="joint">选线后统一读出</option></select></label>
+<label>训练权重<select id="liveWeight"><option value="equal">等权</option><option value="priority">上下楼 10 倍</option></select></label>
+<label>退出分差<select id="gate"><option>0.25</option><option selected>0.50</option><option>0.75</option><option>1.00</option></select></label>
+<button id="next">下一段</button></div>
+<div class="trace"><div id="signal"></div><div id="result"></div></div>
+<div id="traceTable" class="scroll"></div><div id="contacts" class="contact"></div>
+<p class="note">分数为岭回归输出，可以小于零。每个交汇组按时间位置重复一类操作，列表中的数值是汇总结果。统一读出版只在末端给出预测。训练种子 1023，从官方测试集每类等间隔抽取 10 个示例。只有这里可以临时改变退出分差，汇总表使用原实验设置。</p>
+</section>
+<section id="weights"><h2><small>02</small>把“权重大”拆成两个问题</h2>
+<p>一个输入或乘积的系数是其他项的 10 倍，属于函数本身的属性。一个训练样本比另一个可信 100 倍，属于学习时的取舍。这里独立改变两者，保持信号方差一致。</p>
+<div class="controls"><label>真实函数<select id="family"><option value="near">近邻相乘</option><option value="linear">单孔线性相加</option><option value="far">远距离相乘</option></select></label>
+<label>最大系数与其余系数之比<select id="strength"><option value="1">1 倍</option><option value="10" selected>10 倍</option></select></label>
+<label>训练样本<select id="reliability"><option value="precision">按可靠度加权</option><option value="equal">等权</option></select></label></div>
+<div class="call" id="weightNote"></div><div class="scroll" id="weightsTable"></div>
+<p class="note">100 维、384 个训练样本、1,536 个独立无噪声测试样本。每格为新一批 12 次配对重复的均值。误差为 RMSE，越低越好。“找回率”是找回真实输入对的比例。旧版保留 100 个平方项和 180 个邻接乘积，新版只保留 12 个乘积，不含自身平方。</p>
+<details><summary>加权、置乱和线长怎么算</summary><p>每题由 12 项构成。近邻距离为 1，远距为至少 8 个网格步长。所有输入独立服从标准正态分布，系数向量归一化。四分之一样本的标签噪声标准差为 1，其余为 0.1。已知噪声方差时，按其倒数给 1 或 100 的相对权重。现实部署中需另有可靠度信息。固定交汇打乱后会换掉可用的输入对，自选线路打乱后仍能从全部配对中找回关系，只改变其距离成本。</p></details>
+</section>
+<section id="real"><h2><small>03</small>把重要类别的训练样本放大 10 倍</h2>
+<p>三套真实数据均使用 100 个输入。优先类别在评估时始终按 10 倍计算，同时保留等权的平衡准确率。分别查看等权训练和加权训练，可以直接看到代价。</p>
+<div class="controls"><label>数据集<select id="task"><option value="har">手机动作</option><option value="digit">手写数字</option><option value="gas">气体跨批次</option></select></label><label>训练规模<select id="n"><option>128</option><option selected>512</option></select></label><label>训练权重<select id="scheme"><option value="equal">等权</option><option value="priority" selected>优先类 10 倍</option></select></label></div>
+<div class="call" id="realNote"></div><div id="realTable" class="scroll"></div>
+<p class="note">优先类别按任务人为指定。训练把对应样本的损失权重放大 10 倍，并归一至平均为 1。平衡准确率是各类召回率均值，优先指标对各类召回率作 10∶1 加权。对照模型也接收相同的训练权重。这里没有时域汇总。</p>
+</section>
+<section id="scans"><h2><small>04</small>扫描后该反馈、改线，还是停止？</h2>
+<p>一个手机窗口分成五行，每行二十个时刻。先生成 15 项统计量，从 140 组候选操作中分三层各选 4 组。每层后都可以根据当前分数决定下一步。</p>
+<div class="controls"><label>验证拆分<select id="sg"><option value="test">官方测试集</option><option value="cv">训练池内按人员五折复核</option></select></label><label>训练窗口<select id="sn"><option>128</option><option selected>512</option></select></label><label>训练权重<select id="sw"><option value="equal">等权</option><option value="priority">上下楼 10 倍</option></select></label></div>
+<div id="scanTable" class="scroll"></div><div class="call" id="scanNote"></div>
+<h3>相同交汇特征交给不同分类器</h3>
+<p id="sameDesc"></p><div id="ctrlTable" class="scroll"></div>
+<p class="note">动态版每层备有两套线路，只执行其中一套。“固定首次选择”固定第一层判断的分支，后两层仍执行该分支各自的操作。对比它们可以检验重新路由的必要性。乘法列含实际执行的信号乘积、读出权重乘法及反馈映射。XGBoost 的树比较、寻址与访存另计，本表不拿其乘法数作总成本比较。</p>
+</section>
+<section id="more"><h2><small>05</small>如果直接把 155 项特征都用上呢？</h2>
+<p>增加一个更强的对照。让普通岭回归、神经网络和 XGBoost 使用同样的 15 项基础统计量与全部 140 组交汇。分层方案在不确定时也会计算完整特征，已算过的交汇会复用。</p>
+<div class="controls"><label>测试条件<select id="set"><option value="test-512-equal">官方 · 512 · 等权</option><option value="test-512-priority">官方 · 512 · 加权</option><option value="test-128-equal">官方 · 128 · 等权</option><option value="test-128-priority">官方 · 128 · 加权</option><option value="cv-512-equal">五折 · 512 · 等权</option></select></label><label>退出分差<select id="threshold"><option value="0.25">0.25</option><option selected value="0.5">0.50</option><option value="0.75">0.75</option></select></label></div>
+<div class="scroll" id="moreTable"></div><div id="moreNote" class="call"></div>
+<p class="note">“单次判断”只在基础统计量之后判断一次。“三层扫描”在基础统计量后及接下来的三层都能退出。分差要求越高，越多窗口继续到完整计算。重复的中间读出也有成本，分层方案的乘法次数有时超过直接全算。</p>
+</section>
+<section id="design"><h2><small>06</small>线路怎样打分</h2>
+<div class="math">S = 预计加权损失下降量 ÷（连接距离成本 ＋ 乘法成本 ＋ 其他运算成本）</div>
+<p>在训练集上，先求当前预测与目标的残差。保持原系数不动，估计新增一个特征能减少多少加权平方误差。把候选特征与残差的加权协方差平方求和，再除以特征方差和正则修正项。采用分段特征的版本对每组四列的单列收益求和，因此是近似评分。</p>
+<div class="pair"><div><h3>保住重要远线</h3><p>每次选一条时，先保留收益不低于最高收益 85% 的候选，再按成本评分。每次选四组时，将基准设成第四名的收益。85% 来自探索试验后的设计选择，随后用新随机种子复核。</p></div>
+<div><h3>反馈与动态分支</h3><p>反馈版将六个分数分别截断到 0 至 1，按它们加权求和训练集的动作均值向量，每层混合 75% 原信号与 25% 重构信号。动态版按前三个运动类的分数之和是否达到 0.5 选分支。两者都不读测试标签。</p></div></div>
+<details open><summary>资源和验证口径</summary><p>原始网格对计曼哈顿距离，成本为 0.65 ＋ 0.35 × 距离。时域汇总按各操作沿时间重复的位置累加连接距离，加入乘法与其他运算成本，权重依次为 0.35、0.45、0.20。距离指逻辑信号连接，未计全局读出、复用、开关和反馈布线。乘法不含可并入系数的常量缩放、加法、绝对值、选择器或内存开销。这些数不是实测功耗、面积或实际布线长度。</p>
+<p>三种数据沿用 V8 的 100 维矩阵。官方手机测试包含 2,947 个窗口，训练和测试人员互斥。主结果在同一测试集上做五次配对抽样。复核另取官方训练池的 21 人分五折，每折三次抽样。两者分开报告。窗口有重叠，重复次数不代表独立测试人数。结果属于探索性比较。</p>
+<p>MLP 为单隐层 64 个 ReLU 单元，使用 NumPy 实现加权交叉熵和 Adam，整批训练 120 轮。XGBoost 2.1.4 使用 80 轮、深度 4、hist。训练与预测计时取中位数。测量来自当前单线程 CPU 实现，部分任务并发执行。训练含特征选择和拟合，排除数据加载。预测耗时按整批测试折算到每个窗口。</p></details>
+<h3>来源与相关方法</h3>
+<p class="note">UCI 数据按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 提供，本实验抽取时域采样点、选取传感器描述列或图像分块均值。<a href="https://doi.org/10.24432/C54S4K">手机动作 · Reyes-Ortiz 等，2013</a>　<a href="https://doi.org/10.24432/C5RP6W">传感器漂移 · Vergara，2012</a>　<a href="https://doi.org/10.24432/C5SC8V">Semeion 手写数字，1998</a></p>
+<p class="note">成本敏感的特征选择与提前退出已有先例。可对照 <a href="https://arxiv.org/abs/1206.6451">The Greedy Miser</a>、<a href="https://arxiv.org/abs/1709.01686">BranchyNet</a> 和 <a href="https://arxiv.org/abs/2102.00457">MultiRocket</a>。本实验尚未单独证明三维空间本身的优势。</p>
+</section><footer>立方体实验 V9　·　2026 年 12 月 27 日　·　数据与模型内嵌，可离线运行。</footer></main>
+<script id="evidence" type="application/json">__DATA__</script>
+<script>__LOGIC__</script></body></html>

@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立方体自主生长实验室 V10</title>
+<style>
+:root{--ink:#182f3f;--jade:#046f61;--blue:#375f9e;--line:#d9e4e6;--paper:#f2f5f4;--sub:#526570;--ice:#ebf6f3;--warm:#ad4d21}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.72 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#0e2939;color:white;padding:36px 0 28px}main,header>div{width:min(1140px,93vw);margin:auto}h1{font-size:clamp(26px,3.4vw,42px);margin:12px 0 8px;line-height:1.28;font-weight:650}h2{font-size:23px;line-height:1.45;margin:0 0 10px;font-weight:680}h2 small{display:inline-block;color:var(--jade);font-size:14px;margin-right:14px;vertical-align:middle}h3{font-size:17px;margin:16px 0 7px}p{margin:8px 0 12px}header p{max-width:860px;color:#d7e8e9}.tag{font-size:13px;font-weight:700;letter-spacing:2px;color:#8cedd0}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:22px 0 14px}.hero>div{border-top:1px solid #436071;padding-top:9px}.hero b{font:600 33px/1.5 system-ui;color:#90eacb;display:block}.hero>div:last-child b{color:#ffc59d}.hero span,.hero+p{font-size:13px;color:#d2e6e8}
+nav{display:flex;flex-wrap:wrap;gap:6px 25px;margin:19px 0;font-weight:600}nav a{text-decoration:none}a,strong{color:var(--jade)}a{text-underline-offset:3px}
+section{background:#fff;padding:clamp(14px,2.45vw,30px);margin:18px 0;border:1px solid var(--line);border-radius:14px}.note,details,footer{color:var(--sub);font-size:13px}summary{color:#174d57;font-weight:650;cursor:pointer}details{margin-top:14px}footer{padding:5px 0 40px}
+.controls{display:flex;gap:12px 16px;align-items:end;flex-wrap:wrap;margin:18px 0;padding:14px;background:#edf5f4;border-radius:10px}label{font-size:12px;color:#405861;display:flex;flex-direction:column;gap:4px;font-weight:600}select,button{padding:8px 10px;background:white;border:1px solid #b4c8ca;border-radius:7px;color:var(--ink);font:500 14px system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;min-height:36px}button{background:#126753;color:white;border-color:#126753}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled){background:#0c554b;color:white}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d2834c;outline-offset:2px}input[type=range]{height:29px;accent-color:#09765c}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid #e6ecec}thead tr{background:#eef3f4;color:#455e67}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit;z-index:1}tbody tr{background:white}tbody tr:hover{background:#f3f9f7}tr.hi{color:#07594f;background:#e2f4ef;font-weight:650}tr.hi:hover{background:#daf1eb}
+.call{background:var(--ice);border-left:4px solid #118675;padding:11px 15px;margin:14px 0}.tagline{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;color:var(--sub);font-size:13px;margin:9px 0}.tagline span{display:inline-flex;align-items:center;gap:5px}.tagline i,.dot{display:inline-block;height:10px;width:10px;border-radius:50%;background:var(--c)}.dot{margin-right:6px}.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}.grid>div,.twocol>div{min-width:0}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:20px}.stat{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 10px}.stat span{flex:1 0 88px;font-size:13px;padding:9px;background:#f2f6f6;border-radius:8px;color:#48626b}.stat b{display:block;color:#153645;font-size:22px;line-height:1.3}
+#stage{background:#102e3d;border-radius:12px;padding:13px}#stage .tagline{color:#cee0e6}#stage svg{display:block;width:100%;min-width:480px}#stage g[role=button]{cursor:pointer;outline:none}#stage g[role=button]:hover rect,#stage g[role=button]:focus rect{stroke:#fff;stroke-width:2.4px}.card{padding:15px;border:1px solid var(--line);border-radius:10px}.card h3{margin:4px 0}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:31px;font-size:13px;background:white;color:#24414c;border-color:var(--line);padding:4px 8px}.chips button[aria-pressed=true]{background:#ebf6f1;border-color:#79bbaa}.chips button[aria-pressed=false]{opacity:.62;border-style:dashed}.chips button:hover:not(:disabled){background:#dff1ec;color:var(--jade)}.thin{font-size:13px;color:var(--sub)}.bar{padding:0 3px;background:linear-gradient(90deg,#d6eae3 var(--v),transparent var(--v))}#plot svg{display:block;min-width:580px;width:100%}ul{padding-left:19px}li{margin:8px 0}#detail dl{margin:6px 0;display:grid;grid-template-columns:1fr 1fr;font-size:14px}dt{color:#506470}dd{margin:0;text-align:right}dt,dd{padding:6px 0;border-bottom:1px solid var(--line)}
+@media(max-width:790px){.hero,.grid,.twocol{grid-template-columns:1fr;gap:10px}.hero b{font-size:21px;display:inline-block;min-width:96px}.hero>div{padding-top:6px}.hero{margin:17px 0 4px}header{padding:22px 0 14px}body{font-size:14px}h2{font-size:20px}.controls{gap:8px;padding:9px}label{flex:1 0 42%}select{max-width:100%}td,th{font-size:13px;padding:7px}#stage{padding:8px}nav{font-size:13px;gap:5px 14px}}
+@media print{header,#stage{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav,.chips,button{display:none}section{break-inside:avoid}.scroll{overflow:visible}th,td{font-size:10px;padding:4px}}
+</style></head><body>
+<header><div><div class="tag">立方体自主生长实验室　/　V10</div>
+<h1>让节点自己决定保留哪些连接</h1>
+<p>在手机动作识别中，局部生长可以减少搜索和推理工作。全特征岭回归依然更省训练样本。下面用同一准确率门槛，把训练和部署的成本分开比较。</p>
+<div class="hero"><div><b>−57.1%</b><span>比 V9 统一读出版少用的训练时间</span></div><div><b>−62.3%</b><span>比全特征岭回归低的估算功耗</span></div><div><b>+71.5%</b><span>比全特征岭回归多用的训练时间</span></div></div>
+<p>以上为 V10 折叠宽版，84% 平衡准确率门槛，20 次中至少 16 次达标。功耗按每秒 10 个窗口、算术单元常通电估算。</p></div></header>
+<main>
+<nav><a href="#matched">同精度成本</a><a href="#grow">生长过程</a><a href="#curves">学习曲线</a><a href="#controls">结构对照</a><a href="#method">方法与局限</a></nav>
+<section id="matched"><h2><small>01</small>达到同一目标，训练和推理各花多少？</h2>
+<p>以每类召回率的平均值衡量精度。先找各模型首次满足条件的训练样本档，再比较该档的拟合耗时和推理功耗。不同模型达标后的平均精度可以略有差异。</p>
+<div class="controls">
+<label>目标平衡准确率<select id="goal"></select></label>
+<label>达标条件<select id="protocol"><option value="audit">追加抽样 ≥ 16 / 20</option><option value="main">主实验 ≥ 4 / 5</option><option value="mean">主实验五次平均</option></select></label>
+<label>处理速率<select id="rate"><option value="1">每秒 1 个窗口</option><option value="10" selected>每秒 10 个窗口</option><option value="1000">每秒 1,000 个窗口</option><option value="1000000">每秒 100 万个窗口</option></select></label>
+<label>功耗估算<select id="power"><option value="on">动态功耗＋静态漏电</option><option value="dyn">仅动态功耗</option></select></label></div>
+<div id="rangeNote" class="note"></div>
+<div class="scroll" id="match"></div>
+<div class="call" id="verdict"></div>
+<p class="note">“未达”表示测试范围内没有达标。额外抽样用 20 个新训练种子，测试人员不变。耗时和功耗由相同档位的主实验取得。训练时间包括标准化、试探、评分、生长与读出拟合。处理速率只用于换算平均功耗，不能据此推断硬件最大吞吐量。</p>
+<details open><summary>为什么 84% 和 85% 的结论会变化？</summary>
+<p>在 512 个窗口下，V10 折叠宽版 20 次有 20 次达到 84%，但只有 10 次达到 85%。改用 1,024 个窗口后，V10 有 17 次达到 85%，V9 统一读出版有 15 次。两者的平均准确率分别为 85.66% 和 85.62%。一个达标次数的差距，足以让离散的样本档位发生变化。</p></details>
+</section>
+<section id="grow"><h2><small>02</small>查看一个模型怎样生长和淘汰节点</h2>
+<p>每一行代表一个局部区域。初始有两个节点，候选节点只能从现有节点的相邻时间延迟或相邻传感器通道产生。点击节点，查看它在这一轮的贡献、活跃度和后续分裂。</p>
+<div class="controls">
+<label>生长规则<select id="growth"></select></label>
+<label>训练抽样<select id="seed"></select></label>
+<label style="flex:1;min-width:150px"><span id="stepName">扫描轮次</span><input id="step" type="range" min="0" max="6" value="2" step="1"></label>
+<button id="prev">上一轮</button><button id="next">下一轮</button><button id="play">自动播放</button></div>
+<div id="counts" class="stat"></div>
+<div class="grid"><div id="stage"><div id="graph" class="scroll"></div>
+<div class="tagline"><span><i style="--c:#7fe1bf"></i>保留</span><span><i style="--c:#ffd084"></i>将产生子节点</span><span><i style="--c:#fd9290"></i>本轮淘汰</span><span>＋ 本轮新生</span></div></div>
+<div class="card" id="detail"></div></div>
+<div class="call" id="lineInfo"></div>
+<p class="note">每一轮按局部得分重新排列，方框是寄存位置，相同编号表示同一个节点。分裂产生的子节点在下一轮接受评价。重放取自 512 个训练窗口的真实记录。活动度按节点响应离均值超过半个标准差的样本比例计算。分数只在同一区域比较。</p>
+<details><summary>局部规则如何运行</summary><p>五个局部区域共享六个类别的残差，每个区域只利用自己的信号及局部协方差矩阵估计单个节点的独立贡献。上一轮的记忆占 28%，当前贡献占 72%，再结合活跃度和操作代价。低于本区最高分 3.5% 或超过容量的节点淘汰。每区每轮最多两位有空闲相邻位置的父节点各产生一个子节点。子节点继承输入位置规则，独立占用时间延迟抽头，父节点被淘汰后它仍能取到信号。</p>
+<p>生长最多经历六次分裂和七次扫描。训练中的前 192 个窗口用于试探，小数据档使用所有可用训练窗口。结构冻结后用全体训练窗口拟合统一岭回归读出。推理先读取基础 15 项特征，第一、第二名分差达到 0.45 就结束，否则启用保留的交汇节点。这一实现含全局误差信号与统一读出。</p></details>
+</section>
+<section id="curves"><h2><small>03</small>训练窗口增加后，优势还能保持吗？</h2>
+<p>曲线采用 18 位定点预测在五组主实验上的均值。图例可切换模型。下表同时给出五次抽样的标准差，以及同一档位的耗时、每次动态能耗和静态功耗。</p>
+<div id="legend" class="chips"></div><div class="scroll" id="plot"></div>
+<div class="controls"><label>固定训练样本数<select id="budget"></select></label><label>对比组<select id="group"><option value="main">主要版本</option><option value="local">局部生长对照</option><option value="all">全部 17 种配置</option></select></label></div>
+<div class="scroll" id="fixed"></div><p class="note">训练耗时是五个种子与三次交错计时共 15 次的中位数。预测耗时为浮点整批测试折算的每窗口用时。动态能耗按实际激活路径估算，静态功耗按独立算子常驻计算。</p>
+</section>
+<section id="controls"><h2><small>04</small>局部学习和空间排布分别贡献了什么？</h2>
+<p>固定 512 个训练窗口，对比不分裂的固定线路、随机保留、只按自身贡献评分、局部联合评分，以及改变相邻关系的不同布局。</p>
+<div id="ablation" class="scroll"></div>
+<div class="twocol"><div><h3>局部评分有用</h3><p>额外 20 次抽样中，折叠宽版的平均平衡准确率约 84.99%，同容量随机淘汰约 83.49%。有选择地保留节点带来了约 1.50 个百分点的收益。</p></div>
+<div><h3>同方向配对没有稳定领先</h3><p>按传感器方向折叠后的宽版与单排宽版接近，乱序折叠宽版反而达到约 85.41%。这次没有找到特定三维排列独有的精度优势。</p></div></div>
+<p class="note">“人员复核”使用官方训练池内按受试者划分的五折，每折三组训练抽样。第一折参与了早期工程试验，表中只汇报其余四折的平均值。额外 20 组与人员复核分开统计，破折号表示该项未做额外重复。</p>
+</section>
+<section id="method"><h2><small>05</small>实验定义与适用范围</h2>
+<details open><summary>数据、模型与训练时间</summary>
+<p>数据来自 <a href="https://doi.org/10.24432/C54S4K">UCI Human Activity Recognition Using Smartphones</a>，Reyes-Ortiz 等，2013，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可处理。沿用 V9 的 100 维矩阵。三轴总加速度和两轴角速度各取 20 个时间点。官方训练池 7,352 个窗口，测试 2,947 个窗口，受试者不重叠。窗口有部分重叠。重抽样只改变训练行，不能看成多套独立的测试集。</p>
+<p>全特征岭回归读取 15 项基础统计和 140 组交汇统计。V9 统一版筛选 12 组，再将 27 个统计量以分段方式展开成 108 项。V9 提前退出版每层备两套线路。V10 用局部拓扑限定候选，主版本直接读出保留的统计量。小型、标准和宽版每区域分别容纳 3、5、8 个节点。各模型使用同一输入和训练划分，非线性展开及推理方式不同。</p>
+<p>单排将五条传感器通道依次相邻。折叠将加速度和角速度排成两列，方向排成三行，第三个角速度位置空置，时间沿另一维延伸。节点操作包括局部时间差、跨轴差、曲率、极值和乘积。候选来自 140 组时域运算，未在所有 4,950 对原始输入上做全局搜索。</p>
+<p>训练计时在 Intel Core i7-12650H 上将数值库限制为单线程，不计数据加载、测试及硬件仿真。没有测量 CPU 训练电量。阈值是对已经测试的离散档位作比较，设计属于探索性验证。</p></details>
+<details open><summary>功耗如何估算</summary>
+<p>所有模型使用同一套有符号 18 位定点算术，小数 10 位。按训练出的分支、权重和输入实际取值重放测试集。加法、减法、绝对值、比较、取极值、分段展开、平均、乘法、读出和提前退出判断都参与计数。每种操作按活跃次数抽取最多 20 个实例，权重乘法最多 48 个，每实例使用 256 次输入激励。</p>
+<p>门级逻辑映射到 <a href="https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/README.html">SKY130 HD</a> 标准单元，典型工况 1.8 V、25 ℃、8 μm 局部线。逐项比对定点与门级输出，按翻转和单元表估计动态能耗。功耗（μW）＝ 静态漏电（μW）＋ 每窗口动态能耗（nJ）× 每秒窗口数 ÷ 1,000。只显示动态功耗时不含第一项。</p>
+<p>默认每个算子独立、常通电、空闲时关闭动态切换。各算子含独立输入输出寄存器。未计传感器、公共输入归一化、最终选类、SRAM、路由控制、全局互连、毛刺与电源管理，未做整芯片综合。硬件复用和深度断电会改变结果，几个百分点的差异需用样机确认。</p></details>
+</section>
+<footer>立方体实验 V10　·　2026 年 12 月 27 日　·　所有曲线、功耗和节点记录均内嵌，可离线查看。</footer></main>
+<script id="data" type="application/json">__DATA__</script><script>__APP__</script></body></html>
