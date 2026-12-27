@@ -16,11 +16,11 @@ RMSE is root mean squared error. Lower is better. For repeated experiments we re
 
 ## v1 · A thought experiment
 
-Start with n ports on the top face. Each port sends out four branches, one in each compass direction. A branch can move sideways or down and turns at a boundary. When branches from different ports meet, the earlier route contributes to the later route in one direction, with gain falling as the reciprocal of distance. The bottom face sums the signals. Suppose we keep generating layouts at random until one answers several examples correctly. Will it also answer an unseen example?
+In the [original thought experiment](research.en.md), each port sends four branches across the top face. Depth distinguishes a meeting from a crossing seen from above. After one horizontal step, a branch can move sideways or down and turns at a wall. When wires from different ports meet, one keeps its signal and adds its current value divided by the straight-line distance from its port to the other wire. The floor sums the signals. Draw entire circuits until one answers all the given examples correctly. Will that same circuit answer a new question correctly?
 
 Once the paths and gains are fixed, every operation is an addition or a multiplication by a constant. For nine ports, feed a unit signal into each port in turn with the other eight set to zero. The nine responses `w₁ … w₉` determine the output for every input, `y = Σ wᵢxᵢ`. This gives a simple test and a clear limit. Adding more junctions of this kind can never multiply two inputs together.
 
-The first archived implementation with trial data is the [v2 nine-port reconstruction](../versions/v2/README.md). The random streams and boundary rules changed, so reusing an earlier seed does not guarantee the same layout.
+The first archived implementation with trial data is the [v2 nine-port reconstruction](../versions/v2/README.md). V2 specifies transfer from earlier to later wires and bounds horizontal travel on each layer. The random streams and boundary rules changed, so reusing an earlier seed does not guarantee the same layout.
 
 ## v2 · Adjust a single junction
 

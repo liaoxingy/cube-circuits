@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1068 458" width="1068" height="458" role="img">
+<title>Two wires meet twice</title>
+<desc>Seed 892. Disabling only A to B at P changes the output from 0.428876 to 0.309975.</desc>
+<rect width="1068" height="458" rx="18" fill="#f7f8f4"/>
+<g font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="56,100 200,196 200,420 56,324" fill="#edf2ee"/>
+<polygon points="392,116 200,196 200,420 392,340" fill="#e5eeea"/>
+<polygon points="56,324 248,244 392,340 200,420" fill="#dce9e4"/>
+<polygon points="56,100 248,20 392,116 200,196" fill="#fbfdfb"/>
+<polyline points="74,112 266,32" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="80,90 224,186" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="92,124 284,44" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="104,80 248,176" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="110,136 302,56" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="128,70 272,166" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="128,148 320,68" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="152,60 296,156" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="146,160 338,80" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="176,50 320,146" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="164,172 356,92" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="200,40 344,136" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="182,184 374,104" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="224,30 368,126" fill="none" stroke="#deebe5" stroke-width="1"/>
+<polyline points="56,100 248,20 392,116 200,196 56,100" fill="none" stroke="#98afa9" stroke-width="1.7"/>
+<polyline points="56,324 200,420 392,340" fill="none" stroke="#98afa9" stroke-width="1.7"/>
+<polyline points="56,324 248,244 392,340" fill="none" stroke="#98afa9" stroke-width="1.3" stroke-dasharray="5 6"/>
+<polyline points="56,100 56,324" fill="none" stroke="#98afa9" stroke-width="1.6"/>
+<polyline points="248,20 248,244" fill="none" stroke="#98afa9" stroke-width="1.1" stroke-dasharray="5 6"/>
+<polyline points="392,116 392,340" fill="none" stroke="#98afa9" stroke-width="1.6"/>
+<polyline points="200,196 200,420" fill="none" stroke="#98afa9" stroke-width="1.6"/>
+<circle cx="98" cy="102" r="4.8" fill="#839b96" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="170" cy="72" r="4.8" fill="#839b96" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="242" cy="42" r="4.8" fill="#839b96" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="152" cy="138" r="4.8" fill="#839b96" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="224" cy="108" r="4.8" fill="#839b96" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="296" cy="78" r="4.8" fill="#839b96" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="206" cy="174" r="4.8" fill="#839b96" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="278" cy="144" r="4.8" fill="#839b96" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="350" cy="114" r="4.8" fill="#839b96" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="170,72 194,62" fill="none" stroke="#00796f" stroke-width="2.5"/>
+<polyline points="170,72 188,84" fill="none" stroke="#00796f" stroke-width="2.5"/>
+<polyline points="170,72 146,82" fill="none" stroke="#00796f" stroke-width="2.5"/>
+<polyline points="170,72 152,60" fill="none" stroke="#00796f" stroke-width="2.5"/>
+<polyline points="170,72 188,84 188,112 164,122 182,134 182,162 182,190 200,202 224,192 224,220 206,208 188,196 188,224 164,234 182,246 182,274 158,284 158,312 134,322 116,310 116,338" fill="none" stroke="white" stroke-width="8.5"/>
+<polyline points="170,72 188,84 188,112 164,122 182,134 182,162 182,190 200,202 224,192 224,220 206,208 188,196 188,224 164,234 182,246 182,274 158,284 158,312 134,322 116,310 116,338" fill="none" stroke="#00796f" stroke-width="4.8"/>
+<circle cx="170" cy="72" r="7.7" fill="#00796f" stroke="white" stroke-width="2"/>
+<circle cx="116" cy="338" r="5.3" fill="#00796f" stroke="white" stroke-width="1.8"/>
+<polyline points="224,108 248,98" fill="none" stroke="#b9461f" stroke-width="2.5"/>
+<polyline points="224,108 242,120" fill="none" stroke="#b9461f" stroke-width="2.5"/>
+<polyline points="224,108 200,118" fill="none" stroke="#b9461f" stroke-width="2.5"/>
+<polyline points="224,108 206,96" fill="none" stroke="#b9461f" stroke-width="2.5"/>
+<polyline points="224,108 200,118 200,146 200,174 200,202 176,212 176,240 176,268 152,278 134,266 134,294 134,322 152,334 128,344 128,372" fill="none" stroke="white" stroke-width="8.5"/>
+<polyline points="224,108 200,118 200,146 200,174 200,202 176,212 176,240 176,268 152,278 134,266 134,294 134,322 152,334 128,344 128,372" fill="none" stroke="#b9461f" stroke-width="4.8"/>
+<circle cx="224" cy="108" r="7.7" fill="#b9461f" stroke="white" stroke-width="2"/>
+<circle cx="128" cy="372" r="5.3" fill="#b9461f" stroke="white" stroke-width="1.8"/>
+<polyline points="165,67 146,44" fill="none" stroke="#00796f" stroke-width="1.8"/>
+<text x="127" y="42" font-size="21" font-weight="750" fill="#00796f" text-anchor="start">A</text>
+<polyline points="230,104 258,89" fill="none" stroke="#b9461f" stroke-width="1.8"/>
+<text x="263" y="94" font-size="21" font-weight="750" fill="#b9461f" text-anchor="start">B</text>
+<polyline points="200,202 131,188" fill="none" stroke="#142d37" stroke-width="1.5"/>
+<circle cx="200" cy="202" r="8.3" fill="#ffda79" stroke="#142d37" stroke-width="2.5"/>
+<text x="78" y="195" font-size="20" font-weight="750" fill="#142d37" text-anchor="start">P</text>
+<text x="78" y="218" font-size="16" font-weight="500" fill="#47616a" text-anchor="start">(3, 4, 3)</text>
+<polyline points="134,322 271,319" fill="none" stroke="#142d37" stroke-width="1.5"/>
+<circle cx="134" cy="322" r="8.3" fill="#ffda79" stroke="#142d37" stroke-width="2.5"/>
+<text x="282" y="326" font-size="20" font-weight="750" fill="#142d37" text-anchor="start">Q</text>
+<text x="282" y="349" font-size="16" font-weight="500" fill="#47616a" text-anchor="start">(1, 3, 7)</text>
+<text x="233" y="440" font-size="16" font-weight="550" fill="#47616a" text-anchor="middle">9 ports  ·  2 of 36 wires traced</text>
+<polyline points="464,32 464,426" fill="none" stroke="#cbd9d3" stroke-width="1.5"/>
+<text x="501" y="50" font-size="29" font-weight="720" fill="#142d37" text-anchor="start">Two wires meet twice</text>
+<text x="1028" y="48" font-size="17" font-weight="600" fill="#47616a" text-anchor="end">v2  /  seed 892</text>
+<text x="502" y="98" font-size="20" font-weight="650" fill="#00796f" text-anchor="start">A    Port 2, south</text>
+<text x="757" y="98" font-size="22" font-weight="650" fill="#00796f" text-anchor="start">0.8 ÷ 4 = 0.2</text>
+<text x="502" y="134" font-size="20" font-weight="650" fill="#b9461f" text-anchor="start">B    Port 5, west</text>
+<text x="757" y="134" font-size="22" font-weight="650" fill="#b9461f" text-anchor="start">−0.5 ÷ 4 = −0.125</text>
+<polyline points="502,158 1028,158" fill="none" stroke="#cbd9d3" stroke-width="1.5"/>
+<text x="502" y="194" font-size="20" font-weight="650" fill="#142d37" text-anchor="start">P  ·  A keeps 0.2 and adds a share to B</text>
+<text x="541" y="230" font-size="24" font-weight="600" fill="#b9461f" text-anchor="start">−0.125 + 0.2 / √19 ≈ −0.079117</text>
+<text x="502" y="272" font-size="20" font-weight="650" fill="#142d37" text-anchor="start">Q  ·  Measure again from the same port</text>
+<text x="541" y="308" font-size="24" font-weight="600" fill="#b9461f" text-anchor="start">−0.079117 + 0.2 / √62 ≈ −0.053717</text>
+<rect x="499" y="334" width="533" height="98" rx="12" fill="#142d37"/>
+<text x="521" y="370" font-size="19" font-weight="600" fill="#ffffff" text-anchor="start">Sum of all 36 branches</text>
+<text x="1010" y="372" font-size="26" font-weight="700" fill="#8bf2d7" text-anchor="end">0.428876</text>
+<text x="521" y="408" font-size="18" font-weight="500" fill="#d6e4e0" text-anchor="start">Only A → B at P disabled</text>
+<text x="1010" y="408" font-size="21" font-weight="600" fill="#ffffff" text-anchor="end">0.309975</text>
+</g></svg>

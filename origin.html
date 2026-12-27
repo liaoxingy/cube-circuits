@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>两路信号，一个交点 · Cube Circuits v2</title>
+<title>两路信号，两次相遇 · Cube Circuits v2</title>
 <style>
 :root{--paper:#f7f8f4;--ink:#142d37;--sub:#526971;--edge:#d8e1dc;--a:#00796f;--b:#c14e25;--lighta:#61e2ca;--lightb:#ffa67d;--sun:#ffda79}
 *{box-sizing:border-box}
@@ -18,7 +18,7 @@ header svg{width:27px;height:27px}
 button,input{font:inherit;cursor:pointer}
 button{background:white;border:1px solid var(--edge);color:var(--ink);border-radius:9px;padding:.5em 1em;font-size:14px;font-weight:600}
 button:hover{border-color:var(--a);color:var(--a)}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #58bcb0;outline-offset:4px}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #58bcb0;outline-offset:4px}
 nav{gap:4px}
 nav button{border:0;background:none;padding:6px 11px}
 nav button[aria-pressed=true]{color:white;background:var(--ink)}
@@ -26,7 +26,13 @@ nav button[aria-pressed=true]{color:white;background:var(--ink)}
 .kicker{color:var(--a);font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
 h1,h2,p{margin:0}
 h1{font-size:clamp(29px,4vw,44px);line-height:1.24;letter-spacing:-.035em;margin:6px 0 10px}
-.intro p{max-width:79ch;color:var(--sub)}
+.intro p{max-width:86ch;color:var(--sub)}
+.rules{margin-top:13px;font-size:14px}
+.rules summary{color:var(--a);font-weight:700;cursor:pointer;width:fit-content}
+.rules summary:hover{text-decoration:underline;text-underline-offset:4px}
+.rules .steps{margin-top:14px;padding:18px 22px;border:1px solid var(--edge);border-radius:14px;background:white;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.steps h2{font-size:16px;margin-bottom:6px}
+.steps p+p{margin-top:6px}
 .layout{display:grid;grid-template-columns:1.23fr 1fr;gap:22px}
 .stage,.panel{border-radius:20px;min-width:0}
 .stage{display:flex;flex-direction:column;background:radial-gradient(ellipse at 48% 48%,#204752 0%,#142d37 68%);color:#f1faf7;padding:21px 24px 19px}
@@ -69,6 +75,11 @@ output,.num,code{font-family:ui-monospace,Consolas,"Liberation Mono",monospace;f
 .contrib .a,.contrib .b{color:var(--tint)}
 .contrib output{font-weight:700}
 .annotation{margin:22px 0;display:grid;gap:24px;grid-template-columns:1fr 1fr;background:#ebf0eb;padding:24px;border-radius:18px}
+.annotation article{min-width:0}
+.annotation article:nth-child(n+3){border-top:1px solid #ccdad4;padding-top:20px}
+.spot{display:inline-block;border-radius:50%;background:var(--sun);color:var(--ink);width:27px;line-height:27px;text-align:center;margin-right:8px;font-size:16px}
+.math{display:block;color:var(--a);font-size:15px;font-weight:700;margin:12px 0 4px}
+.annotation .muted{font-size:13px;color:var(--sub)}
 .annotation p{color:#3c535c;font-size:14px;margin-top:8px}
 .equation{display:flex;flex-wrap:wrap;column-gap:8px;font-size:18px;align-items:center;font-weight:650;line-height:1.3;margin-top:15px}
 .equation .a{color:var(--a)}.equation .b{color:#aa401d}
@@ -85,7 +96,8 @@ footer{padding-block:22px 35px;font-size:14px;gap:12px;flex-wrap:wrap}
   .actions button{font-size:13px}
 }
 @media(max-width:700px){
-  .layout,.annotation{grid-template-columns:1fr}
+  .layout,.annotation,.rules .steps{grid-template-columns:1fr}
+  .rules .steps{gap:12px;padding:14px}
   header{height:58px}
   header a{font-size:15px}
   nav button{padding:5px 8px}
@@ -112,8 +124,23 @@ footer{padding-block:22px 35px;font-size:14px;gap:12px;flex-wrap:wrap}
 <main>
   <section class="intro">
     <div class="kicker" data-en="v2 · Interactive principle demo">v2 · 原理演示</div>
-    <h1 data-en="Two signals, one junction">两路信号，一个交点</h1>
-    <p data-en="Change two inputs and follow their paths through a fixed cube. At the yellow marker, A adds part of its signal to B. A keeps its own signal.">改变两个输入，沿着固定线路看信号怎样传递。在黄色标记处，A 把一部分信号加到 B 上，A 本身保持不变。</p>
+    <h1 data-en="Two signals meet twice">两路信号，两次相遇</h1>
+    <p data-en="Why a cube? Each horizontal layer gives the signals room to spread out. Depth lets the same two branches meet, separate and meet again. Follow the bold paths from A and B to the yellow markers P and Q.">为什么用立方体？每一层都让信号向四周散开，深度让两条线相遇、分开后还能再次相遇。沿着 A 和 B 的粗线往下看，黄色的 P 和 Q 就是这两次相遇。</p>
+    <details class="rules">
+      <summary data-en="How the original idea works and what v2 specifies">最初的运行规律与 v2 补充的规则</summary>
+      <div class="steps">
+        <article>
+          <h2 data-en="The thought experiment">最初的设想</h2>
+          <p data-en="Each of n top ports splits its input equally among four branches, initially heading east, south, west and north. They move sideways or down, turning at walls. When branches from different ports meet, one keeps its value s and adds s/d to the other. Here d is the straight-line distance from the donor’s port. All branches feed one output at the bottom.">顶面的 n 个孔各把输入平分成四份，先向东、南、西、北各走一步。随后可以横移或下行，碰壁就拐弯。不同孔的线相遇时，一方保留自身信号 s，并把 s/d 加给另一方。d 是交点距供体输入孔的直线距离。到底面后，所有支线汇成一个输出。</p>
+          <p data-en="Generate random layouts until one answers several examples correctly. Freeze it and try an unseen input. Did the layout capture the rule?">反复随机生成线路，直到同一张图答对几道例题。把它固定下来，再给一个新输入，它还能答对吗？</p>
+        </article>
+        <article>
+          <h2 data-en="The v2 implementation">v2 怎样把设想变成程序</h2>
+          <p data-en="This run fixes nine ports and 36 branches. After the first step, each branch descends and can take at most two sideways steps per interior layer. It always reaches the bottom. Only branches occupying the same 3D grid point interact. Rotate the view to check apparent crossings.">本例固定九个孔、36 条支线。起步后先下行，内部每层最多横移两步，保证能走到底。只有在同一三维格点相遇才会传递信号。旋转视角可以辨认投影上看似相交的线路。</p>
+          <p data-en="The earlier branch in the construction order gives to the later one. With seed 892, A’s south branch is second and B’s west branch is twelfth. A gives to B at both meetings. The gain slider changes only A → B at P.">v2 规定先铺的支线向后铺的支线注入。种子 892 下，A 向南的支线第 2 个铺设，B 向西的支线第 12 个铺设。两次相遇都由 A 传给 B，滑块只调整 P 处 A 传给 B 的比例。</p>
+        </article>
+      </div>
+    </details>
   </section>
   <noscript>请启用 JavaScript 来运行演示。 Enable JavaScript to run the demo.</noscript>
   <p hidden id="missing" role="alert" data-en="The v2 engine could not load. Keep this page next to the versions folder and open it again.">无法载入 v2 引擎。请把本页与 versions 文件夹放在同一目录后重新打开。</p>
@@ -125,13 +152,13 @@ footer{padding-block:22px 35px;font-size:14px;gap:12px;flex-wrap:wrap}
       </div>
       <svg id="cube" viewBox="0 0 540 480" role="img" aria-labelledby="diagramTitle diagramDesc" xmlns="http://www.w3.org/2000/svg">
         <title id="diagramTitle" data-en="The v2 circuit with two highlighted branches">v2 立方体的两条高亮支线</title>
-        <desc id="diagramDesc" data-en="The branch from port 2 contributes to the branch from port 5 at grid coordinate (3, 4, 3). The controls below change signal strengths and the selected gain.">第 2 孔的支线在网格坐标 (3, 4, 3) 处向第 5 孔的支线注入信号。可用下方控件调整输入及该交点的增益。</desc>
+        <desc id="diagramDesc" data-en="Port 2’s south branch gives to port 5’s west branch at P (3, 4, 3) and Q (1, 3, 7). The sliders change the inputs and the gain at P.">第 2 孔向南的支线在 P (3, 4, 3) 和 Q (1, 3, 7) 两处向第 5 孔向西的支线注入信号。滑块可调整输入及 P 的增益。</desc>
         <g id="scene" stroke-linecap="round" stroke-linejoin="round"></g>
       </svg>
       <div class="legend">
-        <span><i class="dot ca"></i><span data-en="A · Port 2">A · 2 号孔</span></span>
-        <span><i class="dot cb"></i><span data-en="B · Port 5">B · 5 号孔</span></span>
-        <span><i class="dot"></i><span data-en="One-way transfer">单向注入</span></span>
+        <span><i class="dot ca"></i><span data-en="A · Port 2 south">A · 2 号孔向南</span></span>
+        <span><i class="dot cb"></i><span data-en="B · Port 5 west">B · 5 号孔向西</span></span>
+        <span><i class="dot"></i><span data-en="P, Q · A → B">P、Q · A → B</span></span>
       </div>
       <label class="rotate" for="angle"><span data-en="Rotate view">旋转视角</span><input type="range" min="-180" max="180" value="35" id="angle"><output for="angle" id="degrees"></output></label>
     </section>
@@ -152,9 +179,9 @@ footer{padding-block:22px 35px;font-size:14px;gap:12px;flex-wrap:wrap}
       </div>
       <div class="rule"></div>
       <div class="control gain">
-        <div class="row"><label for="gain" data-en="Junction gain g">交点增益 g</label><output id="valueG" for="gain"></output></div>
+        <div class="row"><label for="gain" data-en="A → B gain at P">P 处 A → B 的增益 g</label><output id="valueG" for="gain"></output></div>
         <input type="range" id="gain" min="0" max="2" step=".05" value="1">
-        <p class="muted" data-en="Set g to zero to turn off this transfer. All other junctions keep their original gains.">调到 0 可关闭这一次注入，其余交点的增益保持不变。</p>
+        <p class="muted" data-en="Set the gain to zero. A stops adding to B at P. Transfers to a third wire at P and the second meeting at Q stay active.">把 g 调到 0，A 就不再在 P 处给 B 加值。P 处传给第三根线的通路和 Q 处的传递都还在。</p>
       </div>
       <div class="rule"></div>
       <div class="result">
@@ -169,10 +196,24 @@ footer{padding-block:22px 35px;font-size:14px;gap:12px;flex-wrap:wrap}
   </div>
   <section class="annotation" id="notes">
     <article>
-      <h2 data-en="At the yellow junction">黄色交点发生了什么</h2>
-      <p data-en="Each input splits equally into four branches. The straight-line distance from port A to this junction is √19 grid units. The receiving branch adds A’s local value times g / √19.">每个输入平分为四支。此处距离 A 的输入孔为 √19 格。把 A 在这里的支线值乘以 g / √19，再加到 B 的支线上。</p>
+      <h2><span class="spot">P</span><span data-en="First meeting · (3, 4, 3)">第一次相遇 · (3, 4, 3)</span></h2>
+      <p data-en="Port A is at (4, 1, 0). Its south branch carries A/4. The straight-line distance to P is √(1² + 3² + 3²) = √19. B receives the following amount, while A keeps its value.">A 孔在 (4, 1, 0)，向南的支线带着 A/4。到 P 的直线距离是 √(1² + 3² + 3²) = √19 格。A 的值保持不变，B 得到下面这份增量。</p>
+      <div class="num math" id="transferP"></div>
       <div class="equation num"><span id="before" class="b"></span><span>+</span><span id="delta" class="a"></span><span>=</span><span id="after" class="b"></span></div>
-      <p class="muted" data-en="B before transfer + contribution from A = B after transfer">注入前的 B 支线值 + 来自 A 的增量 = 注入后的 B 支线值</p>
+      <p class="muted" data-en="B before P + transfer at P = B after P">B 到达 P 时的值 + P 的注入量 = B 离开 P 时的值</p>
+    </article>
+    <article>
+      <h2><span class="spot">Q</span><span data-en="Second meeting · (1, 3, 7)">第二次相遇 · (1, 3, 7)</span></h2>
+      <p data-en="The same two branches meet again four layers lower. The distance from A’s port is now √62. The gain at Q stays at 1. Change the gain at P and watch what B brings to Q.">两条支线分开后，又在下方四层处相遇。这里离 A 孔有 √62 格，Q 的增益固定为 1。改变 P 的增益，观察 B 带到 Q 的信号怎样变化。</p>
+      <div class="num math" id="transferQ"></div>
+      <div class="equation num"><span id="beforeQ" class="b"></span><span>+</span><span id="deltaQ" class="a"></span><span>=</span><span id="afterQ" class="b"></span></div>
+      <p class="muted" data-en="B before Q + transfer at Q = B after Q">B 到达 Q 时的值 + Q 的注入量 = B 离开 Q 时的值</p>
+    </article>
+    <article>
+      <h2 data-en="How much does P change the output?">P 对总输出的影响有多大？</h2>
+      <p data-en="After P, the receiving branch can pass the change on to others. In this layout, P can affect six branch endpoints. Compare the current output with the same inputs and only A → B at P switched off.">经过 P 后，B 支线还会把这份变化传给其他支线。这张图上，P 能影响六个支线末端。保持输入不变，单独关闭 P 处的 A → B，就能算出它对总输出的影响。</p>
+      <div class="equation num"><span id="withP"></span><span>−</span><span id="withoutP"></span><span>=</span><span id="effectP" class="a"></span></div>
+      <p class="muted" data-en="Current output − output without A → B at P = change">当前总输出 − 关闭 P 处 A → B 后的总输出 = 这次传递的影响</p>
     </article>
     <article>
       <h2 data-en="Why the total stays linear">为什么总输出保持线性</h2>
@@ -181,7 +222,7 @@ footer{padding-block:22px 35px;font-size:14px;gap:12px;flex-wrap:wrap}
       <p class="muted" data-en="These coefficients include every downstream transfer in the cube.">这里的两个系数已计入全图所有下游注入。</p>
     </article>
   </section>
-  <p class="meta" data-en="This is a v2 principle demo, separate from the v15 learning experiments. It uses seed 892, turning boundaries and inverse-distance coupling. The two bold paths meet at (3, 4, 3). The other seven input ports are zero. The output always sums all 36 branches, even when some are hidden.">这是 v2 原理演示，与 v15 学习实验分开。线路种子为 892，碰壁转向，按距离倒数耦合。加粗的两条支线交于 (3, 4, 3)，其余七孔输入为 0。隐藏支线只改变显示，总输出始终汇总全部 36 条支线。</p>
+  <p class="meta" data-en="This v2 demo is separate from the v15 learning experiments. It uses seed 892, turning boundaries and inverse-distance coupling. The other seven input ports are zero. Hiding branches changes only the view. All 36 endpoints always contribute to the sum.">这是 v2 原理演示，与 v15 学习实验分开。线路种子为 892，碰壁转向，按距离倒数耦合。其余七孔输入为 0。隐藏支线只改变显示，总输出始终汇总全部 36 条支线。</p>
 </main>
 <footer>
   <a href="index.html" class="back" data-en="← Back to the project">← 返回项目首页</a>
@@ -205,9 +246,16 @@ language(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh'
 
 function init(C) {
   const grid = C.build({seed:892,wall:'turn',kernel:'power',p:1});
-  const eventIndex = grid.events.findIndex(e => e.src === 1 && e.dst === 4 && e.point.join() === '3,4,3');
+  // Direction indices use the v2 engine's east, south, west, north order.
+  const junction = xyz => grid.events.findIndex(e =>
+    e.src === 1 && e.dst === 4 && grid.nodes[e.from].id === 5 &&
+    grid.nodes[e.to].id === 18 && e.point.join() === xyz);
+  const eventIndex = junction('3,4,3'), q = grid.events[junction('1,3,7')];
   const e = grid.events[eventIndex], donor = grid.nodes[e.from], receiver = grid.nodes[e.to];
   const gains = C.vec(grid.events.length).fill(1);
+  // Recompute the entire circuit without A -> B at P. Q and all downstream transfers stay enabled.
+  gains[eventIndex] = 0;
+  const off = C.forward(grid,gains);
   const nodes = grid.paths.map(() => []);
   for (const node of grid.nodes) nodes[node.id].push(node.index);
   const fmt = (n, digits=4) => (Math.abs(n) < .5 * 10 ** -digits ? 0 : n).toFixed(digits).replace('-','−');
@@ -222,11 +270,17 @@ function init(C) {
     model = C.forward(grid,gains);
     const wa = model.w[e.src], wb = model.w[e.dst];
     const before = local(receiver.prev), delta = local(donor.index) * e.k * g;
+    const deltaQ = local(q.from) * q.k;
+    const total = C.dot(model.w,x), baseline = C.dot(off.w,x);
     put('valueA',fmt(a,2)); put('valueB',fmt(b,2)); put('valueG',fmt(g,2));
-    put('partA',fmt(wa*a)); put('partB',fmt(wb*b)); put('total',fmt(C.dot(model.w,x)));
+    put('partA',fmt(wa*a)); put('partB',fmt(wb*b)); put('total',fmt(total));
     put('termA','A  ' + fmt(wa) + ' × ' + paren(a,2));
     put('termB','B  ' + fmt(wb) + ' × ' + paren(b,2));
+    put('transferP',fmt(local(e.from)) + ' × ' + fmt(g,2) + ' / √19 ≈ ' + fmt(delta));
+    put('transferQ',fmt(local(q.from)) + ' × 1 / √62 ≈ ' + fmt(deltaQ));
     put('before',fmt(before)); put('delta',paren(delta)); put('after',fmt(local(receiver.index)));
+    put('beforeQ',fmt(local(grid.nodes[q.to].prev))); put('deltaQ',paren(deltaQ)); put('afterQ',fmt(local(q.to)));
+    put('withP',fmt(total)); put('withoutP',paren(baseline)); put('effectP',fmt(total-baseline));
     put('weightA',fmt(wa) + ' A'); put('weightB',fmt(wb) + ' B');
     paint();
   }
@@ -284,11 +338,18 @@ function init(C) {
         s += circle(u,v,14,color,'#142d37',2.5) + label(u,v+5,i===e.src?'A':'B','#102f36',16);
       } else s += circle(u,v,4,'#142d37','#8bb2ba',1.5);
     }
-    const [u,v] = project(e.point), side=u<270 ? -1 : 1, tx=side<0 ? 72 : 468, ty=v+40;
-    s += line('M'+u+','+v+'l'+(side*40)+',40H'+tx,sun,1.3,.9);
-    s += '<rect x="'+(tx-63)+'" y="'+(ty-17)+'" width="126" height="34" rx="9" fill="#142d37" stroke="'+sun+'" stroke-opacity=".7"/>';
-    s += label(tx,ty+5,'A → B   ×'+fmt(e.k*gains[eventIndex],3),sun,14);
-    s += circle(u,v,13,'none',sun,1.5) + circle(u,v,7,gains[eventIndex]===0?'#142d37':sun,'#142d37',2);
+    function mark(event,name,gain) {
+      const [u,v] = project(event.point), side=u<270 ? -1 : 1, tx=side<0 ? 72 : 468, ty=v+35;
+      const bend = Math.min(35,Math.abs(tx-u)-65);
+      s += line('M'+u+','+v+'l'+(side*bend)+',35H'+tx,sun,1.3,.9);
+      s += '<rect x="'+(tx-63)+'" y="'+(ty-17)+'" width="126" height="34" rx="9" fill="#142d37" stroke="'+sun+'" stroke-opacity=".7"/>';
+      s += label(tx,ty+5,'A → B   ×'+fmt(event.k*gain,3),sun,15);
+      s += circle(u,v,15,gain===0?'#142d37':sun,'#142d37',2);
+      if (gain===0) s += circle(u,v,14,'none',sun,2);
+      s += label(u,v+6,name,gain===0?sun:'#142d37',17);
+    }
+    mark(e,'P',gains[eventIndex]);
+    mark(q,'Q',1);
     $('scene').innerHTML = s;
   }
   for (const id of ['inputA','inputB','gain']) $(id).oninput = update;

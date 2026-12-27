@@ -2,7 +2,19 @@
 
 [简体中文](README.md) · **English**　｜　[Download ZIP](https://github.com/liaoxingy/cube-circuits/archive/refs/heads/main.zip) · [Reproduce the experiments](docs/reproduce.en.md) · [Contribute](CONTRIBUTING.md)
 
-A wire runs through a cube. When it meets another wire, it passes along a fraction of its signal. Could we discover a rule by drawing random circuits until one answers a few examples correctly? Would it still work on new inputs?
+Someone hides an arithmetic rule and shows us a few examples with their answers. **Could we draw random circuits until a single one answers every example correctly, then use that same circuit on unseen problems?** That question started Cube Circuits.
+
+## Why a cube?
+
+Each port on the top face splits a value into four shares. Four wires take one step each, one in each compass direction. They can then move sideways or descend, turning at a wall. Two paths that cross when viewed from above can miss at different depths. A transfer requires wires from distinct ports to meet at the same point in space.
+
+One wire keeps its signal and adds a fraction to the other. The fraction is the reciprocal of the straight-line distance from the donor’s port to the meeting. The floor sums every branch into one answer. Without contacts we get the sum of the inputs. With contacts, **changing the wiring alone can change how much each input contributes**.
+
+![Two wires from ports 2 and 5 meet at two depths. The trace shows the first transfer and the final output.](assets/origin.en.svg)
+
+[Follow the thought experiment and work through both wires](docs/research.en.md) · [Nine-port results](docs/early.en.md) · [Interactive demo after download](origin.html?lang=en)
+
+## From finding a circuit to continual learning
 
 The project now asks a more concrete question. **Can a model keep many computation paths available, activate only a few for each input, and keep learning as samples arrive?** The early experiments simulate wires on a 3D lattice. The later ones apply local computation to smartphone sensor signals.
 
