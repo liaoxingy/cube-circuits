@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两路信号，一个交点 · Cube Circuits v2</title>
+<style>
+:root{--paper:#f7f8f4;--ink:#142d37;--sub:#526971;--edge:#d8e1dc;--a:#00796f;--b:#c14e25;--lighta:#61e2ca;--lightb:#ffa67d;--sun:#ffda79}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+main,header,footer{max-width:1136px;margin:auto;padding-inline:28px}
+header,nav,.row,.legend,.actions,.pair,.stageTop,footer{display:flex;align-items:center}
+header,.row,.stageTop,footer{justify-content:space-between}
+header{height:70px;border-bottom:1px solid var(--edge)}
+a{color:var(--a);text-underline-offset:4px}
+header a{display:flex;gap:9px;align-items:center;text-decoration:none;color:var(--ink);font-weight:750}
+header svg{width:27px;height:27px}
+button,input{font:inherit;cursor:pointer}
+button{background:white;border:1px solid var(--edge);color:var(--ink);border-radius:9px;padding:.5em 1em;font-size:14px;font-weight:600}
+button:hover{border-color:var(--a);color:var(--a)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #58bcb0;outline-offset:4px}
+nav{gap:4px}
+nav button{border:0;background:none;padding:6px 11px}
+nav button[aria-pressed=true]{color:white;background:var(--ink)}
+.intro{padding:34px 0 24px}
+.kicker{color:var(--a);font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,4vw,44px);line-height:1.24;letter-spacing:-.035em;margin:6px 0 10px}
+.intro p{max-width:79ch;color:var(--sub)}
+.layout{display:grid;grid-template-columns:1.23fr 1fr;gap:22px}
+.stage,.panel{border-radius:20px;min-width:0}
+.stage{display:flex;flex-direction:column;background:radial-gradient(ellipse at 48% 48%,#204752 0%,#142d37 68%);color:#f1faf7;padding:21px 24px 19px}
+.stageTop{gap:12px;flex-wrap:wrap;font-weight:650;font-size:15px}
+.stageTop label{display:flex;gap:7px;align-items:center;color:#d5e5e6;font-size:13px;font-weight:400;cursor:pointer}
+input[type=checkbox]{margin:0;width:17px;height:17px;accent-color:var(--lighta)}
+#cube{width:100%;margin:auto;display:block;touch-action:pan-y;cursor:ew-resize;user-select:none}
+#cube text{font-family:system-ui,sans-serif;font-weight:750}
+@keyframes flow{to{stroke-dashoffset:-38}}
+.flow{stroke-dasharray:1.5 36.5;animation:flow 2.8s linear infinite}
+@media(prefers-reduced-motion:reduce){.flow{animation:none;display:none}}
+.legend,.pair{gap:8px}
+.legend{justify-content:center;flex-wrap:wrap;column-gap:20px;color:#e0edef;font-size:13px}
+.dot{display:inline-block;border-radius:50%;width:9px;height:9px;background:var(--sun);margin-right:6px}
+.ca{background:var(--lighta)}.cb{background:var(--lightb)}
+.rotate{--tint:#a3cacc;display:flex;align-items:center;gap:15px;color:#c8dbdf;font-size:13px;margin-top:12px}
+.rotate span{white-space:nowrap}
+.rotate input{accent-color:#a3cacc;margin:0;min-width:50px;flex:1;height:28px}
+.panel{display:flex;flex-direction:column;background:white;border:1px solid var(--edge);padding:22px 25px;gap:14px}
+.panel h2,.annotation h2{font-size:18px;line-height:1.3}
+.panel .row{font-size:15px;font-weight:650}
+.control{--tint:var(--ink)}
+.control label{display:flex;align-items:center;gap:8px;color:var(--tint);font-size:14px}
+.a{--tint:var(--a)}.b{--tint:var(--b)}
+.token{font-size:14px;font-weight:700;background:var(--tint);color:white;min-width:25px;text-align:center;border-radius:50%;line-height:25px}
+.control output{font-size:18px;color:var(--tint)}
+input[type=range]{display:block;margin:1px 0 0;width:100%;height:26px;accent-color:var(--tint)}
+output,.num,code{font-family:ui-monospace,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+.actions{gap:7px;flex-wrap:wrap}
+.actions button{flex:1;padding:7px 5px;white-space:nowrap}
+.actions button:last-child{background:#eaf3f0;border-color:#eaf3f0;color:var(--a)}
+.rule{height:1px;background:var(--edge)}
+.muted{color:var(--sub);font-size:13px;line-height:1.55}
+.gain,.result{padding-top:2px}
+.result{margin-top:auto}
+.result .row output{font-size:clamp(24px,3vw,31px);letter-spacing:-.04em;line-height:1.25}
+.contrib{padding:10px 14px;margin:9px 0 7px;border-radius:12px;background:var(--paper)}
+.contrib .row{font-size:14px;font-weight:500;flex-wrap:wrap;column-gap:4px}
+.contrib .row+.row{margin-top:4px}
+.contrib .a,.contrib .b{color:var(--tint)}
+.contrib output{font-weight:700}
+.annotation{margin:22px 0;display:grid;gap:24px;grid-template-columns:1fr 1fr;background:#ebf0eb;padding:24px;border-radius:18px}
+.annotation p{color:#3c535c;font-size:14px;margin-top:8px}
+.equation{display:flex;flex-wrap:wrap;column-gap:8px;font-size:18px;align-items:center;font-weight:650;line-height:1.3;margin-top:15px}
+.equation .a{color:var(--a)}.equation .b{color:#aa401d}
+.meta{font-size:13px;color:var(--sub);line-height:1.7}
+footer{padding-block:22px 35px;font-size:14px;gap:12px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:820px){
+  main,header,footer{padding-inline:18px}
+  .layout{grid-template-columns:1fr 1fr;gap:12px}
+  .panel,.stage{padding:17px}
+  .intro{padding:24px 0 18px}
+  .panel{gap:11px}
+  .annotation{gap:18px;padding:19px}
+  .actions button{font-size:13px}
+}
+@media(max-width:700px){
+  .layout,.annotation{grid-template-columns:1fr}
+  header{height:58px}
+  header a{font-size:15px}
+  nav button{padding:5px 8px}
+  .intro p{font-size:14px}
+  .stage{padding:14px 15px}
+  #cube{max-height:350px}
+  .stageTop{font-size:14px}
+  .rotate{margin-top:5px}
+  .legend{font-size:12px;column-gap:14px}
+  .panel{gap:9px}
+  .annotation{margin:13px 0}
+  .annotation article+article{border-top:1px solid #ccdad4;padding-top:18px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="back">
+    <svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M15 2 27 8.5v13L15 28 3 21.5v-13zM3 8.5 15 15l12-6.5M15 15v13"/><path d="m9 5.3 12 6.4v13" stroke="#00796f"/></svg>
+    Cube Circuits
+  </a>
+  <nav aria-label="Language"><button id="zh" lang="zh-CN" aria-pressed="true">中文</button><button id="en" lang="en" aria-pressed="false">English</button></nav>
+</header>
+<main>
+  <section class="intro">
+    <div class="kicker" data-en="v2 · Interactive principle demo">v2 · 原理演示</div>
+    <h1 data-en="Two signals, one junction">两路信号，一个交点</h1>
+    <p data-en="Change two inputs and follow their paths through a fixed cube. At the yellow marker, A adds part of its signal to B. A keeps its own signal.">改变两个输入，沿着固定线路看信号怎样传递。在黄色标记处，A 把一部分信号加到 B 上，A 本身保持不变。</p>
+  </section>
+  <noscript>请启用 JavaScript 来运行演示。 Enable JavaScript to run the demo.</noscript>
+  <p hidden id="missing" role="alert" data-en="The v2 engine could not load. Keep this page next to the versions folder and open it again.">无法载入 v2 引擎。请把本页与 versions 文件夹放在同一目录后重新打开。</p>
+  <div class="layout" id="lab">
+    <section class="stage">
+      <div class="stageTop">
+        <span data-en="9 × 9 × 9 grid">9 × 9 × 9 网格</span>
+        <label><input id="all" type="checkbox" checked><span data-en="Show all 36 branches">显示全部 36 条支线</span></label>
+      </div>
+      <svg id="cube" viewBox="0 0 540 480" role="img" aria-labelledby="diagramTitle diagramDesc" xmlns="http://www.w3.org/2000/svg">
+        <title id="diagramTitle" data-en="The v2 circuit with two highlighted branches">v2 立方体的两条高亮支线</title>
+        <desc id="diagramDesc" data-en="The branch from port 2 contributes to the branch from port 5 at grid coordinate (3, 4, 3). The controls below change signal strengths and the selected gain.">第 2 孔的支线在网格坐标 (3, 4, 3) 处向第 5 孔的支线注入信号。可用下方控件调整输入及该交点的增益。</desc>
+        <g id="scene" stroke-linecap="round" stroke-linejoin="round"></g>
+      </svg>
+      <div class="legend">
+        <span><i class="dot ca"></i><span data-en="A · Port 2">A · 2 号孔</span></span>
+        <span><i class="dot cb"></i><span data-en="B · Port 5">B · 5 号孔</span></span>
+        <span><i class="dot"></i><span data-en="One-way transfer">单向注入</span></span>
+      </div>
+      <label class="rotate" for="angle"><span data-en="Rotate view">旋转视角</span><input type="range" min="-180" max="180" value="35" id="angle"><output for="angle" id="degrees"></output></label>
+    </section>
+    <section class="panel">
+      <h2 data-en="Set the inputs">调节输入</h2>
+      <div class="control a">
+        <div class="row"><label for="inputA"><span class="token">A</span><span data-en="Donor port">供体输入孔</span></label><output for="inputA" id="valueA"></output></div>
+        <input type="range" id="inputA" min="-1" max="1" step=".01" value=".8">
+      </div>
+      <div class="control b">
+        <div class="row"><label for="inputB"><span class="token">B</span><span data-en="Receiving port">接收输入孔</span></label><output for="inputB" id="valueB"></output></div>
+        <input type="range" id="inputB" min="-1" max="1" step=".01" value="-.5">
+      </div>
+      <div class="actions">
+        <button id="onlyA" data-en="A only">只开 A</button>
+        <button id="onlyB" data-en="B only">只开 B</button>
+        <button id="reset" data-en="Reset">恢复初始值</button>
+      </div>
+      <div class="rule"></div>
+      <div class="control gain">
+        <div class="row"><label for="gain" data-en="Junction gain g">交点增益 g</label><output id="valueG" for="gain"></output></div>
+        <input type="range" id="gain" min="0" max="2" step=".05" value="1">
+        <p class="muted" data-en="Set g to zero to turn off this transfer. All other junctions keep their original gains.">调到 0 可关闭这一次注入，其余交点的增益保持不变。</p>
+      </div>
+      <div class="rule"></div>
+      <div class="result">
+        <div class="row"><h2 data-en="Total output">底面总输出</h2><output id="total" for="inputA inputB gain"></output></div>
+        <div class="contrib">
+          <div class="row a"><span class="num" id="termA"></span><output id="partA" for="inputA gain"></output></div>
+          <div class="row b"><span class="num" id="termB"></span><output id="partB" for="inputB gain"></output></div>
+        </div>
+        <p class="muted" data-en="Each row is the output from one port alone. The two contributions add up to the total, apart from display rounding.">每行是单独开启一个孔时的输出。两项相加得到总输出，显示值有舍入误差。</p>
+      </div>
+    </section>
+  </div>
+  <section class="annotation" id="notes">
+    <article>
+      <h2 data-en="At the yellow junction">黄色交点发生了什么</h2>
+      <p data-en="Each input splits equally into four branches. The straight-line distance from port A to this junction is √19 grid units. The receiving branch adds A’s local value times g / √19.">每个输入平分为四支。此处距离 A 的输入孔为 √19 格。把 A 在这里的支线值乘以 g / √19，再加到 B 的支线上。</p>
+      <div class="equation num"><span id="before" class="b"></span><span>+</span><span id="delta" class="a"></span><span>=</span><span id="after" class="b"></span></div>
+      <p class="muted" data-en="B before transfer + contribution from A = B after transfer">注入前的 B 支线值 + 来自 A 的增量 = 注入后的 B 支线值</p>
+    </article>
+    <article>
+      <h2 data-en="Why the total stays linear">为什么总输出保持线性</h2>
+      <p data-en="Hold the gain fixed and try each input alone. The routes only multiply signals by constants and add them. Set both inputs to zero and the output vanishes. No A × B term appears.">固定增益，试试分别单开两个输入。线路只会把信号乘以常数再相加。两孔输入都为零时，总输出也为零。这里没有 A × B 这样的乘积项。</p>
+      <div class="equation num"><span>y =</span><span class="a" id="weightA"></span><span>+</span><span class="b" id="weightB"></span></div>
+      <p class="muted" data-en="These coefficients include every downstream transfer in the cube.">这里的两个系数已计入全图所有下游注入。</p>
+    </article>
+  </section>
+  <p class="meta" data-en="This is a v2 principle demo, separate from the v15 learning experiments. It uses seed 892, turning boundaries and inverse-distance coupling. The two bold paths meet at (3, 4, 3). The other seven input ports are zero. The output always sums all 36 branches, even when some are hidden.">这是 v2 原理演示，与 v15 学习实验分开。线路种子为 892，碰壁转向，按距离倒数耦合。加粗的两条支线交于 (3, 4, 3)，其余七孔输入为 0。隐藏支线只改变显示，总输出始终汇总全部 36 条支线。</p>
+</main>
+<footer>
+  <a href="index.html" class="back" data-en="← Back to the project">← 返回项目首页</a>
+  <div class="pair"><a href="versions/v2/cube.js" data-en="v2 engine">v2 计算引擎</a><span>·</span><a href="versions/v2/README.md" data-en="Experiment notes (中文)">实验说明</a></div>
+</footer>
+<script src="versions/v2/cube.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const copy = [...document.querySelectorAll('[data-en]')].map(el => [el, el.textContent]);
+function language(lang) {
+  const english = lang === 'en';
+  document.documentElement.lang = english ? 'en' : 'zh-CN';
+  for (const [el, zh] of copy) el.textContent = english ? el.dataset.en : zh;
+  document.title = document.querySelector('h1').textContent + ' · Cube Circuits v2';
+  for (const key of ['zh','en']) $(key).setAttribute('aria-pressed',String(key === lang));
+  for (const link of document.querySelectorAll('.back')) link.href = 'index.html?lang=' + lang;
+}
+for (const key of ['zh','en']) $(key).onclick = () => language(key);
+language(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh');
+
+function init(C) {
+  const grid = C.build({seed:892,wall:'turn',kernel:'power',p:1});
+  const eventIndex = grid.events.findIndex(e => e.src === 1 && e.dst === 4 && e.point.join() === '3,4,3');
+  const e = grid.events[eventIndex], donor = grid.nodes[e.from], receiver = grid.nodes[e.to];
+  const gains = C.vec(grid.events.length).fill(1);
+  const nodes = grid.paths.map(() => []);
+  for (const node of grid.nodes) nodes[node.id].push(node.index);
+  const fmt = (n, digits=4) => (Math.abs(n) < .5 * 10 ** -digits ? 0 : n).toFixed(digits).replace('-','−');
+  const paren = (n, digits=4) => n < 0 ? '(' + fmt(n,digits) + ')' : fmt(n,digits);
+  const put = (key, value) => { $(key).textContent = value; };
+  let model, x;
+  const local = i => C.dot(model.v.subarray(i * C.N,(i+1) * C.N),x);
+  function update() {
+    const a = +$('inputA').value, b = +$('inputB').value, g = +$('gain').value;
+    x = C.vec(); x[e.src] = a; x[e.dst] = b;
+    gains[eventIndex] = g;
+    model = C.forward(grid,gains);
+    const wa = model.w[e.src], wb = model.w[e.dst];
+    const before = local(receiver.prev), delta = local(donor.index) * e.k * g;
+    put('valueA',fmt(a,2)); put('valueB',fmt(b,2)); put('valueG',fmt(g,2));
+    put('partA',fmt(wa*a)); put('partB',fmt(wb*b)); put('total',fmt(C.dot(model.w,x)));
+    put('termA','A  ' + fmt(wa) + ' × ' + paren(a,2));
+    put('termB','B  ' + fmt(wb) + ' × ' + paren(b,2));
+    put('before',fmt(before)); put('delta',paren(delta)); put('after',fmt(local(receiver.index)));
+    put('weightA',fmt(wa) + ' A'); put('weightB',fmt(wb) + ' B');
+    paint();
+  }
+  function paint() {
+    const angle = +$('angle').value, r = angle * Math.PI/180, co = Math.cos(r), si = Math.sin(r);
+    const show = $('all').checked, cyan = '#61e2ca', orange = '#ffa67d', sun = '#ffda79';
+    put('degrees',angle + '°');
+    function project([x,y,z]) {
+      const u=x-4, v=y-4;
+      return [270 + 37*(co*u-si*v), 240 + 16*(si*u+co*v) + 33*(z-4)];
+    }
+    const point = p => project(p).map(n=>n.toFixed(2)).join(',');
+    const path = pts => 'M' + pts.map(point).join('L');
+    const line = (d,color,width,opacity=1) => '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" opacity="'+opacity+'"/>';
+    const circle = (u,v,r,fill,stroke='none',w=0) => '<circle cx="'+u+'" cy="'+v+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+    const label = (u,v,s,color,size=15) => '<text x="'+u+'" y="'+v+'" font-size="'+size+'" text-anchor="middle" fill="'+color+'">'+s+'</text>';
+    let s = '';
+    for (const z of [8,0]) {
+      const face=path([[0,0,z],[8,0,z],[8,8,z],[0,8,z]])+'Z';
+      s += '<path d="'+face+'" fill="#99c6c8" fill-opacity=".04" stroke="#a4c7cc" stroke-width="1.3" stroke-opacity=".52"/>';
+      for (let i=1;i<8;i++) {
+        s += line(path([[i,0,z],[i,8,z]])+path([[0,i,z],[8,i,z]]),'#a4c7cc',.85,.16);
+      }
+    }
+    for (const u of [0,8]) for (const v of [0,8]) s += line(path([[u,v,0],[u,v,8]]),'#acd5d9',1.3,.48);
+    const focused = p => p.id === donor.id || p.id === receiver.id;
+    const order = grid.paths.slice().sort((p,q) => Number(focused(p))-Number(focused(q)));
+    for (const p of order) {
+      const strong = focused(p);
+      if (!show && !strong) continue;
+      const color = p.port === e.src ? cyan : p.port === e.dst ? orange : '#b2d8de';
+      s += line(path(p.points), strong ? color : '#b6dbe1', strong ? 3.4 : 1.1, strong ? .28 : .14);
+      let lit = [];
+      function flush() {
+        if (lit.length > 1) {
+          const d=path(lit);
+          s += line(d,color,strong ? 4.2 : 1.85,strong ? 1 : .49);
+          if (strong) s += '<path class="flow" d="'+d+'" stroke="#fff" stroke-width="3" fill="none"/>';
+        }
+        lit=[];
+      }
+      for (let j=0;j<p.points.length-1;j++) {
+        const value = j < 2 ? x[p.port]/4 : local(nodes[p.id][j-2]);
+        if (Math.abs(value) < 1e-12) { flush(); continue; }
+        if (!lit.length) lit.push(p.points[j]);
+        lit.push(p.points[j+1]);
+      }
+      flush();
+      if (strong) s += circle(...project(p.points.at(-1)),4.5,color,'#142d37',1.5);
+    }
+    for (let i=0;i<C.ports.length;i++) {
+      const [u,v] = project([...C.ports[i],0]);
+      if (i === e.src || i === e.dst) {
+        const color = i===e.src ? cyan : orange;
+        s += circle(u,v,14,color,'#142d37',2.5) + label(u,v+5,i===e.src?'A':'B','#102f36',16);
+      } else s += circle(u,v,4,'#142d37','#8bb2ba',1.5);
+    }
+    const [u,v] = project(e.point), side=u<270 ? -1 : 1, tx=side<0 ? 72 : 468, ty=v+40;
+    s += line('M'+u+','+v+'l'+(side*40)+',40H'+tx,sun,1.3,.9);
+    s += '<rect x="'+(tx-63)+'" y="'+(ty-17)+'" width="126" height="34" rx="9" fill="#142d37" stroke="'+sun+'" stroke-opacity=".7"/>';
+    s += label(tx,ty+5,'A → B   ×'+fmt(e.k*gains[eventIndex],3),sun,14);
+    s += circle(u,v,13,'none',sun,1.5) + circle(u,v,7,gains[eventIndex]===0?'#142d37':sun,'#142d37',2);
+    $('scene').innerHTML = s;
+  }
+  for (const id of ['inputA','inputB','gain']) $(id).oninput = update;
+  $('onlyA').onclick = () => { $('inputB').value=0; if (+$('inputA').value===0) $('inputA').value=.8; update(); };
+  $('onlyB').onclick = () => { $('inputA').value=0; if (+$('inputB').value===0) $('inputB').value=-.5; update(); };
+  $('reset').onclick = () => {
+    $('inputA').value=.8; $('inputB').value=-.5; $('gain').value=1;
+    $('angle').value=35; $('all').checked=true; update();
+  };
+  $('angle').oninput=paint; $('all').onchange=paint;
+  let start=null;
+  $('cube').onpointerdown = ev => {
+    if (!ev.isPrimary) return;
+    start={x:ev.clientX,angle:+$('angle').value};
+    $('cube').setPointerCapture(ev.pointerId);
+  };
+  $('cube').onpointermove = ev => {
+    if (!start || !ev.isPrimary) return;
+    const n = start.angle + (ev.clientX-start.x)*.6;
+    $('angle').value=Math.round(((n+180)%360+360)%360-180); paint();
+  };
+  $('cube').onlostpointercapture = () => { start=null; };
+  update();
+}
+if (window.Cube) init(window.Cube);
+else { $('missing').hidden=false; $('lab').hidden=true; $('notes').hidden=true; }
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cube Circuits · 立方体线路实验室</title>
+<link rel="stylesheet" href="assets/lab.css">
+<script defer src="assets/results.js"></script><script defer src="assets/lab.js"></script>
+</head>
+<body>
+<header><a class="brand" href="index.html" aria-label="Cube Circuits"><svg viewBox="0 0 36 40" width="34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M18 2 34 11 34 29 18 38 2 29 2 11Z M2 11 18 20 34 11 M18 20V38 M10 6.5 26 15.5V24.5L18 29"/></g><circle fill="#c14e25" r="3.75" cx="18" cy="20"/></svg>Cube Circuits</a>
+<nav><a id="demo" href="origin.html"></a><button id="language" type="button">English</button></nav></header>
+<main>
+<section class="intro">
+<div class="tag">15 / UCI HAR &nbsp; · &nbsp; SKY130 HD</div>
+<h1 id="title"></h1><p id="lead"></p>
+</section>
+<section class="control" aria-label="Comparison">
+<label><span id="baseline"></span><select id="ref"></select></label>
+<label><span id="budget"></span><select id="group"></select></label>
+<label><span id="frequency"></span><select id="rate"><option>0.78125</option><option>1</option><option selected>10</option><option>100</option><option>1000</option></select></label>
+</section>
+<section aria-live="polite">
+<div class="legend" id="legend"></div>
+<div class="panels" id="stats"></div>
+<p id="note"></p>
+</section>
+<section class="learn"><div><div class="tag">01 / 02</div><h2 id="curve-title"></h2><p id="curve-text"></p></div><div><div id="plot"></div><div class="axis" id="axis"></div></div></section>
+<section class="learn"><div><div class="tag">02 / 02</div><h2 id="risk-title"></h2><p id="risk-text"></p></div><div class="risk" id="risk"></div></section>
+<section id="library"><h2 id="archive"></h2><p id="about"></p><div id="labs"></div></section>
+</main>
+<footer><a href="https://github.com/liaoxingy/cube-circuits">GitHub ↗</a><a href="versions/v15/results/final15.csv">final15.csv</a><a href="versions/v15/results/ordered15.csv">ordered15.csv</a><a href="mailto:yangziyu537@gmail.com">yangziyu537@gmail.com</a></footer>
+</body></html>
+
