@@ -1,0 +1,5 @@
+* -text
+*.npz binary
+*.png binary
+*.cmd -text
+
