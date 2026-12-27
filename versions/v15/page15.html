@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立方体 V15 · 零岭回归持续学习</title>
+<style>
+:root{--bg:#f3f5f2;--paper:white;--ink:#132d31;--mid:#486368;--soft:#dce6e3;--teal:#006e67;--tint:#dff3eb;--gold:#955519;--coral:#b44d3b;--indigo:#575b9d}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.75 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#103438;color:#fff;padding:38px 0 32px;border-top:6px solid #68d1ab}main,.inside{width:min(1180px,94%);margin:auto}h1,h2,h3,p{margin:0 0 .7em}h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.04em;line-height:1.32;font-weight:650;margin:.32em 0}h2{font-size:21px;letter-spacing:-.03em}h3{font-size:16px}header p{color:#d5eee9;margin:0;max-width:840px}small,.sub{font-size:13px;color:var(--mid)}.tag{letter-spacing:.16em;font-size:12px;color:#90e2c3}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.cards div,section{border:1px solid var(--soft);background:var(--paper);border-radius:14px;padding:22px}.cards div{padding:15px 18px;display:flex;flex-direction:column}.cards b{font-size:29px;line-height:1.6;font-weight:600;letter-spacing:-.04em}.cards span{color:var(--mid);font-size:13px}section{margin:16px 0}.row{display:flex;gap:12px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}.buttons{display:flex;flex-wrap:wrap;gap:5px}button,select,input{font:inherit;color:inherit;background:white;border:1px solid #b6c8c6;border-radius:8px;padding:5px 10px}button{cursor:pointer}button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}button:hover{border-color:var(--teal)}.note{color:#415d5d;font-size:14px;background:#f0f7f4;padding:12px 16px;border-radius:9px;margin:12px 0 0}.scroll{overflow:auto;max-width:100%;margin:.75em 0}table{border-spacing:0;width:100%;white-space:nowrap;font-size:14px;text-align:right}td,th{padding:10px 12px;border-bottom:1px solid #e6ece9}th{font-size:13px;color:#4c6467;background:#f6f8f7;font-weight:500}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff}tr.top td{background:var(--tint);font-weight:600}tbody tr:hover td{background:#eef6f8}.good{color:#007161}.bad{color:#a84432}.two{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}.two>*{min-width:0}.hero{color:var(--teal)}label{font-size:14px}label select{margin-left:7px}input{width:95px}svg{width:100%;height:auto}svg text{font-family:inherit;font-size:12px;fill:#486368}.bars{display:grid;gap:14px;margin-top:20px}.barrow{display:grid;grid-template-columns:135px 1fr auto;font-size:14px;align-items:center;gap:8px}.bar{height:10px;background:#ebefee;border-radius:3px}.bar div{height:10px;background:var(--teal);border-radius:3px}.stat{font-size:29px;font-weight:600;color:var(--teal);letter-spacing:-.04em}details{padding:.9em 0;border-bottom:1px solid var(--soft)}summary{cursor:pointer;font-weight:bold}details p{color:var(--mid);margin:.7em 0 0}a{color:var(--teal)}footer{margin:25px 0 60px;font-size:13px;color:var(--mid)}.slot{display:inline-block;background:#d4eee5;border:1px solid #bdded2;border-radius:5px;text-align:center;width:25px;font-size:11px;color:#154338;margin-right:3px}.slot.new{background:#fae5c5;border-color:#f0d2a5}.slot.off{background:#f2f3f5;color:#a0a9ae;border-color:#edf0f0}.sections{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}.sections a{text-decoration:none;color:var(--mid)}.sections a:hover{text-decoration:underline}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr);gap:7px}.cards div{padding:12px}.cards b{font-size:25px}.two{grid-template-columns:1fr}section{padding:14px}td,th{padding:8px 10px}body{font-size:14px}.barrow{grid-template-columns:113px 1fr auto}header{padding:24px 0}.barrow{font-size:13px}h2{font-size:18px}}
+</style></head><body>
+<header><div class="inside"><div class="tag">V15　/　持续学习实验　·　UCI HAR</div>
+<h1>768 个样本，能否稳定达到 84%？</h1>
+<p>紧凑版采用三次共享反馈和一轮局部校正，新增 100 次抽样中有 97 次过线。保持同样的样本，只将同一人的数据集中输入，过线次数降到 38 次。所有 V15 配置都不求解全局或区域矩阵。</p></div></header>
+<main>
+<div class="cards" id="cards"></div>
+<nav class="sections"><a href="#bench">成本对比</a><a href="#curve">样本曲线</a><a href="#abl">机制开销</a><a href="#region">区域变化</a><a href="#stress">持续学习</a><a href="#energy">训练能耗情景</a><a href="#methods">口径</a></nav>
+<section id="bench"><div class="row"><h2>达到同一门槛要花多少成本</h2>
+<div id="tabs" class="buttons"><button data-key="fresh" aria-pressed="true">按达标样本量</button><button data-key="same">固定 768 个</button></div></div>
+<p class="sub" id="scope"></p>
+<div class="row"><label>立方体方案<select id="focus"><option value="mini3">紧凑版 · 三次</option><option value="mini2">紧凑版 · 两次</option><option value="h3">宽版 · 三次</option></select></label>
+<label>对照模型<select id="base"></select></label>
+<label>训练方式<select id="tim"><option value="stream">持续更新累计</option><option value="once">只发布一次</option></select></label>
+<label>每秒推理<select id="hz"><option>10</option><option>0.78125</option><option>1</option><option>100</option><option>1000</option></select></label></div>
+<div id="delta" class="note"></div><div class="scroll" id="table"></div>
+<p class="sub">CPU 训练时间为实测中位数。推理功耗为部署后电路估算，含分级休眠、重新供电与参数恢复。模型发布时只保留训练好的线路和读出权重。训练模块的运行与存储另列。</p></section>
+<section id="curve"><h2>多一次反馈能改善多少</h2><div class="two"><div><div id="plot"></div><div class="sub">各训练规模分档展示。纵轴是达到 84% 的抽样占比，虚线是 80% 的稳定性标准。</div></div>
+<div><h3>新增 100 次 · 固定 768 个训练窗口</h3><div id="bars" class="bars"></div><div class="note" id="feedback"></div></div></div>
+<div class="scroll" id="replication"></div><div class="sub">初始 20 次参与了方案探索。新增 40 次和最后 60 次在同一训练池重抽，测试人员保持不变，均未增加独立测试人数。最后 60 次用于再次复核。</div></section>
+<section id="abl"><h2>四项机制分别带来了什么</h2>
+<p>固定 768 个样本，每行单独改动紧凑三次反馈版的一处设置。精度基于新增 100 次，成本按同一组 20 个种子计算。训练耗时差按“关闭该项后耗时减去完整版本耗时”计算。各机制会相互影响，差额不能直接相加。</p>
+<div id="ablation" class="scroll"></div><div id="cost" class="note"></div>
+<div class="scroll" id="events"></div><p class="sub">请求由每区自己的历史误差与本区输出决定。公共残差来自六类总得分和监督标签。单条记录可能在不同轮次反复发送，反馈量按实际送达的区域数累计。</p></section>
+<section id="region"><div class="row"><h2>哪些线路在学习中留下来</h2><label>抽样种子<select id="seed"></select></label><label>训练窗口<select id="stage"></select></label></div>
+<div id="trace" class="scroll"></div><p class="sub">紧凑三次反馈版实录。绿色为固定的 8 个根交汇，橙色为已学会并发布的分支，灰色为未发布的候选项。区域按自身误差选择生长或淘汰，累计生长数包含等待下一批学习的节点。</p></section>
+<section id="stress"><div class="row"><h2>如果数据按人连续到达</h2></div><p class="sub">同一组 100 个种子，每次保留完全相同的 768 个窗口，前 128 个顺序固定，只把余下 640 个按训练人员分组。测试集和评估口径保持不变。</p><div class="scroll" id="order"></div></section>
+<section id="energy"><h2>训练功率还需要实测</h2>
+<p>当前没有处理器能量计数器读数。下面仅按输入的 CPU 增量功率换算一次训练的能耗。耗时相同的两次训练也可以有不同功率。此处不加入部署电路的推理功耗。</p>
+<div class="row"><label>立方体运行时假设功率 W　<input id="cpu" type="number" value="1" min=".01" step=".1"></label><label>对照运行时假设功率 W　<input id="refW" type="number" value="1" min=".01" step=".1"></label></div>
+<div id="scenario" class="note"></div><p class="sub">使用上方所选模型与训练方式。1 W 是单位换算示例。能耗 mJ ＝ 增量功率 W × 训练耗时 ms。</p></section>
+<section id="limit"><h2>每个区域只留一个新增交汇，能省多少</h2>
+<p>补充试验将每区交汇上限从 12 个降到 9 个，保留 8 个根交汇，同时把请求反馈的门槛从 0.34 降到 0.18。保留 6 个候选位置，子节点要等父节点生效才有资格加入。紧凑版可用的第一个位置有限，在原 20 次中均生长 5 个、淘汰 0 个。宽版平均生长 27 个、淘汰 7 个。两个设置一起改变，结果只能归于组合。原 20 次和新增 100 次已有过探索，另用一组新抽的 60 次复核。</p>
+<div id="limits" class="scroll"></div><p class="sub">表内固定 768 个样本，推理电路均按每秒 10 次。单次反馈对照使用宽版的相同配置，尚未在最后 60 次追加复核。</p></section>
+<section id="methods"><h2>方法和边界</h2>
+<details open><summary>模型实际能看到什么</summary><p>5 个区域各管一路信号的 20 个时域采样点。每区的活动阈值为 0.18，低活动与高活动分别学习均值、绝对均值和相邻绝对差的权重。跨通道候选只取指定相邻通道。初始 128 个样本确定尺度，后续按批更新。</p>
+<p>每次共享反馈先汇总 6 类得分。各区只用自身赢家、是否活跃、该情形的历史误差和少量定期探测来决定是否索取残差。短期权重先学习，长期权重按节点生存时间积累。末轮按本区能量分配残差，再独立更新本区权重。训练输入仍有标签，共同得分、误差和特征总能量仍需通信。各 V15 路线的全局求解、区域求解和逆矩阵递推均为零。</p></details>
+<details><summary>达标与数据划分</summary><p>UCI HAR 官方分组。训练池 21 人的 7,352 个窗口，测试 9 人的 2,947 个窗口。加速度三轴和角速度两轴，每轴等距抽取 20 点，无频谱预处理。每类召回率求平均。训练前缀按类别分层，在 9 档中找最早有至少 80% 抽样达到 84% 平衡准确率的一档。该定义比较同一门槛，各模型的均值有差别。</p><p>这是同一批测试人员上的重复抽样评估，过线率反映训练子集变化。项目此前多次看过同一测试集，当前新增抽样未覆盖新的人群和设备。压力试验只改变训练流。</p></details>
+<details><summary>训练计时与对照</summary><p>i7-12650H 单线程。热身后每种方法每个种子交错计时 9 次，取种子内再取 20 个种子间的中位数。新增 100 次用于判断训练档位，在原 20 个种子的对应档位测成本。含标准化、生成候选、局部试算、生长和淘汰、维护记忆、误差预测、校正和生成部署权重。排除数据读取、编译、选参、测试和功耗仿真。V13 按原方式重复训练，V14 使用上版 C 内核。</p><p>全特征增量岭回归维护充分统计量，发布时求解。递推最小二乘（RLS）在前 128 个窗口初始化，然后每行更新完整逆矩阵，正则强度固定。全特征含 155 个读出特征，另一个 RLS 使用 V14 的每区 7 个交汇节点。全特征模型都由同一 100 维时域输入产生。</p></details>
+<details><summary>功耗覆盖到哪里</summary><p>沿用 SKY130 HD 标准单元估算。1.8 V、25 °C、18 位定点，10 位小数，局部线 8 µm，模拟运算与时钟使能的开关活动。深睡残余漏电按 5%，参数恢复按 20 pJ/位。平均推理功率等于静态漏电加每次动态能耗乘推理频率，频率改变时重新核算休眠。</p><p>这里采用训练后生成部署线路的计算块，按实际发布的节点估算漏电和开关。固定可重构硬件中的闲置备用单元、训练控制器、常驻学习状态、传感器、全局布线、外部供电以及输入标准化均未计入。训练主机的实际功率未测，不能由耗时推断整机省电比例。</p></details>
+</section><footer>算法、输入数据、原始逐次记录、验证与构建脚本均附在源码包。　<a href="https://doi.org/10.24432/C54S4K">UCI HAR 数据来源</a>　<a href="https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/README.html">SKY130 HD 标准单元</a></footer></main>
+<script>const db=__DATA__;</script><script>__SCRIPT__</script></body></html>
