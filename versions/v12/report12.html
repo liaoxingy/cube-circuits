@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立方体动态唤醒实验室 V11</title>
+<style>
+:root{--navy:#112e3b;--text:#183846;--sub:#506879;--paper:#f3f5f2;--rule:#dce5e2;--jade:#006b59;--aqua:#bee8d7;--coral:#af422b;--sun:#fac981;--blue:#38668c;--mint:#e7f5ef}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--text);font:15px/1.62 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{width:min(1160px,93%);margin:auto}header{background:var(--navy);color:#f6fffe;padding:25px 0 30px}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px}h1{font-weight:670;margin:8px 0;font-size:clamp(26px,4.15vw,44px);letter-spacing:.02em;line-height:1.25}
+h2{font-size:23px;line-height:1.4;margin:0 0 6px;font-weight:700}h3{font-size:17px;margin:12px 0 4px}p{margin:5px 0 10px}
+header p{color:#d6e6e9;max-width:690px;margin-bottom:0}header svg{width:210px;flex-shrink:0}.kicker,small{font-size:12px;font-weight:700;letter-spacing:.14em;color:#88e2c3}small{display:block;color:var(--jade);margin-bottom:7px}
+nav{display:flex;gap:12px 26px;flex-wrap:wrap;padding:15px 0 0}a{color:var(--jade);text-underline-offset:4px}nav a{font-size:14px;text-decoration:none;color:var(--sub);font-weight:600}nav a:hover{color:var(--jade);text-decoration:underline}
+section{background:white;border:1px solid var(--rule);border-radius:17px;padding:clamp(15px,2.2vw,29px);margin:17px 0;scroll-margin-top:12px}
+.note{color:var(--sub);font-size:13px;line-height:1.7}.hint{background:#f2f6f6;padding:12px 15px;border-radius:9px;margin:12px 0 2px}.panel{background:var(--mint);border-left:4px solid var(--jade);padding:13px 16px;margin:16px 0;border-radius:0 8px 8px 0}
+.ctrl{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}
+label{display:grid;gap:4px;font-size:13px;color:var(--sub);font-weight:600}
+select,button{border:1px solid #b8cbcf;background:#fff;font:inherit;font-size:14px;padding:8px 11px;border-radius:7px;color:var(--text);min-height:40px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--jade)}button[aria-pressed="true"]{background:var(--navy);color:white}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #3575ba;outline-offset:2px}
+.scroller{overflow:auto;border:1px solid var(--rule);border-radius:10px}
+table{border-spacing:0;width:100%;border-collapse:separate;text-align:right;font-size:14px;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #e5ebe9}th{background:#eff4f4;font-size:13px;color:#48606d}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1}th:first-child{background:#eff4f4}td:first-child{font-weight:600}tr:last-child td{border:0}tr.key td{color:#005644;background:#e5f5ef;font-weight:700}tr.ref td{background:#edf3fc;color:#294b72}tr.dim td{color:#657985}tbody tr:hover td{background:#edf5ef}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:13px 0 20px}.meter{display:grid;gap:7px}
+.meterhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline}.meterhead strong{font-size:19px}.mini{display:grid;grid-template-columns:3.2em minmax(20px,1fr) 5.5em;align-items:center;gap:8px;font-size:13px}.mini b{text-align:right;font-weight:600}
+.line{height:10px;background:#edf2f1;border-radius:2px;overflow:hidden}.bar{display:block;height:100%;background:var(--jade)}.bar.c{background:var(--blue)}.save{color:var(--jade)}.loss{color:var(--coral)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--sub)}.legend i{display:inline-block;width:10px;height:10px;background:var(--jade);margin-right:5px;border-radius:2px}.legend .b{background:var(--blue)}
+#explain{font-size:15px}.grid{display:grid;grid-template-columns:1.38fr 1fr;gap:24px;align-items:start}.matrix{display:grid;grid-template-columns:minmax(42px,.8fr) repeat(7,1fr);gap:5px;align-items:center;font-size:13px;text-align:center}
+.matrix button{padding:5px 0;border:1px solid transparent;font-size:14px;border-radius:6px;min-height:38px;background:var(--mint);font-weight:600}
+.matrix button.more{background:#b3dfd0}.matrix button.full{background:#267b6d;color:#fff}.matrix button.off{background:#f5e2db;color:#84331f}.matrix button.pick{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy);position:relative}.matrix button:hover{outline:2px solid var(--navy)}
+.pad{background:#f6f8f7;border-radius:12px;padding:16px;min-width:0}.pad h3{margin-top:0}.tilebox{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:10px}.tilebox button{min-width:46px;padding:7px 10px;font-size:13px;font-weight:600;background:#d6eee4;color:#005845;border:1px solid transparent}.tilebox button.dead{background:#f7e1d9;color:#8a2f18}.tilebox button[aria-pressed="true"]{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+#detail dl{display:grid;grid-template-columns:1fr auto;margin:7px 0}dt,dd{border-bottom:1px solid var(--rule);padding:5px 0}dd{text-align:right;font-weight:600;margin:0}
+summary{font-weight:600;cursor:pointer;color:var(--jade);padding:8px 0}details p{max-width:960px}
+footer{padding:0 2px 28px}code{overflow-wrap:anywhere}.pill{border-radius:20px;background:#e4efeb;padding:3px 9px;font-size:13px;white-space:nowrap}.short{max-width:940px}
+@media(max-width:840px){.metrics,.grid{grid-template-columns:1fr}.metrics{gap:15px}.ctrl{gap:9px}.ctrl label{flex:1 1 140px;min-width:0}header svg{width:130px}.mini{grid-template-columns:3em 1fr 6em}}
+@media(max-width:580px){header svg{display:none}section{padding:14px;border-radius:12px}body{font-size:14px}main,.wrap{width:94%}td,th{padding:9px 8px}h2{font-size:20px}.matrix{gap:3px;font-size:12px}.matrix button{min-height:40px}nav{gap:8px 14px}.pad{padding:12px}select{font-size:14px}.ctrl label{flex-basis:130px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.wrap,main{width:100%}section{break-inside:avoid;padding:10px}nav,header svg,.ctrl{display:none}.scroller{overflow:visible}table{font-size:10px}td,th{padding:4px;font-size:10px}.metrics{grid-template-columns:repeat(3,1fr)}body,header,header p{color:black;background:white}}
+
+#channels .chan{padding:9px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:38px 1fr 64px 80px;align-items:center;gap:8px}
+#channels b{font-weight:600}.muted{color:var(--sub)}.on{color:var(--jade);font-weight:600}.off{color:var(--coral)}
+.trackbar{height:13px;background:#e6eeeb;position:relative}.trackbar i{position:absolute;height:100%;background:#168671}.trackbar .low{background:#c17a56}
+.trackbar em{position:absolute;top:-3px;height:19px;border-left:2px solid var(--navy)}
+#frames{display:grid;gap:4px;grid-template-columns:repeat(12,1fr);margin:12px 0}#frames button{padding:1px;min-width:0;border:0;min-height:36px;font-size:13px}#frames .f0{background:#e7eeee;color:#4c6468}#frames .f1{background:#a6e4ce;color:#16433b}#frames .f2{background:#117968;color:white}#frames [aria-pressed=true]{outline:2px solid #c35a23;outline-offset:1px}
+#scene{min-height:90px}.stepper{display:flex;gap:9px;align-items:center;margin:6px 0}.stepper input{min-width:55px;flex:1;accent-color:var(--jade)}.num{text-align:right}
+#distribution{display:flex;flex-direction:column;gap:10px}.perf{display:grid;grid-template-columns:68px 1fr 68px;align-items:center;gap:10px}
+.ctrl label{max-width:100%}.panel strong{font-weight:700}
+@media(max-width:600px){#frames{grid-template-columns:repeat(8,1fr)}.ctrl{gap:7px}.ctrl label{flex-basis:125px}.stepper button{font-size:12px;padding:6px}#channels .chan{grid-template-columns:24px 1fr 48px 66px;font-size:13px;gap:5px}}
+</style></head><body><header><div class="wrap"><div><div class="kicker">立方体学习实验室　/　版本 12</div>
+<h1>每次预测，哪些区域需要醒来？</h1><p>五个传感器通道各自做一次判断，按需打开交汇线路。比较准确率、激活数量、训练时间，以及计入唤醒开销后的推理能耗。</p></div><svg viewBox="0 0 210 164" role="img" aria-label="五个传感器位置的三层断面示意"><defs><g id="layer"><path d="M15 34 111 2 194 27 98 60Z" fill="#245160" fill-opacity=".8" stroke="#649caa"/><path d="M58 47 153 15M62 18 146 43" stroke="#508594" fill="none"/><g fill="#90eaca"><circle cx="49" cy="32" r="4"/><circle cx="82" cy="21" r="4"/><circle cx="113" cy="11" r="4"/><circle cx="91" cy="45" r="4"/><circle cx="124" cy="34" r="4"/></g></g></defs><use href="#layer" y="93"/><use href="#layer" y="47"/><use href="#layer" y="1"/><path d="M49 33V79L91 138M113 12V58L124 127M91 46V92L49 125M82 22V68" stroke="#8de1c9" fill="none" stroke-width="1.7"/><circle cx="82" cy="68" r="5" fill="#fac981"/></svg></div></header>
+<main><nav><a href="#match">同精度对比</a><a href="#bill">唤醒开销</a><a href="#play">真实窗口</a><a href="#same">同样本对比</a><a href="#method">实验方法</a></nav>
+<section id="match"><small>01　/　同一精度下限</small><h2>激活得少，能省多少电</h2>
+<p class="note">UCI 手机动作识别 · 100 维 · 六类。每个样本档分层重抽 20 次，使用相同的 2947 个跨人测试窗口。按六类平均召回率，取首个满足要求的训练样本档。</p>
+<div class="ctrl"><label>读出参数<select id="track"><option value="alt" selected>训练内校准 0.01 · 7 组</option><option value="orig">原参数 0.03 · 16 组</option></select></label>
+<label>平衡准确率下限<select id="goal"></select></label><label>至少达标次数<select id="pass"><option>12</option><option selected>16</option><option>18</option><option>20</option></select></label>
+<label>每秒推理次数<select id="rate"><option value="0.78125">0.78</option><option selected>10</option><option>100</option><option>1000</option><option>10000</option></select></label>
+<label>额外唤醒能耗 nJ/次<select id="extra"><option selected>0</option><option>0.1</option><option>1</option><option>5</option><option>10</option><option>50</option></select></label>
+<label>比较模型<select id="methodA"></select></label><label>参照模型<select id="methodB"></select></label></div>
+<div class="panel" id="verdict" aria-live="polite"></div>
+<p id="lowest" class="hint"></p>
+<div class="note" id="break"></div><div class="legend" id="legend"></div><div class="metrics" id="bars"></div>
+<div class="scroller"><table><thead><tr><th>模型</th><th>窗口</th><th>平均精度</th><th>达标</th><th>平均激活</th><th>常驻交汇</th><th>训练 ms</th><th>动态 nJ/次</th><th>功耗 µW</th></tr></thead><tbody id="targetRows"></tbody></table></div>
+<p class="note"><span id="timing"></span>节点只计可跳过的交汇特征。所有模型还需 15 项常开基础统计。V12 的五个局部检测器另算能耗，复用项不重复计作节点。常驻交汇按 20 次训练平均。额外唤醒能耗默认设为零，门控电路仍照常计费。调高此值可模拟每个模块从关到开时另需恢复数据的开销。</p>
+<details><summary>各个版本有哪些差别</summary><p>V12 标准、宽版和精简版分别沿用 V11 的标准、轻度和高成本生长配置，读出层增加五个唤醒标记。加强版为已唤醒区另拟合本通道三项基础统计的修正系数。它复用已有的数值，会增加乘加运算和电路。无标记版仅按掩码屏蔽交汇。仅标记和仅基础修正两组不使用任何交汇节点。</p>
+<p>V11 轻度与标准版、V10 两版以及全特征加早退版，先做基础读出，得分最高的两类之差小于 0.45 时整组唤醒。V11 单次读出版始终计算全部存活交汇。全特征岭回归每次计算 15 项基础统计和全部 140 项时域交汇。切换读出参数会改变各模型的符合档位，额外校准批次不改变局部判断。</p></details>
+</section>
+<section id="bill"><small>02　/　逐项计费</small><h2>一次唤醒如何计入功耗</h2>
+<div class="ctrl"><label>V12 结构<select id="detailKind"></select></label><label>固定训练窗口<select id="n"></select></label></div>
+<p class="note">开销表、窗口预测及同样本对照随读出参数联动。每秒推理次数和额外唤醒能耗与上方联动。</p>
+<div class="panel" id="expense"></div>
+<div class="grid"><div><h3>每个输入窗口的动态能耗</h3><div class="scroller"><table><thead><tr><th>组成</th><th>nJ / 窗口</th><th>占比</th></tr></thead><tbody id="costs"></tbody></table></div></div>
+<div><h3>六类动作的平均激活数</h3><div id="distribution"></div><p class="note" id="idle"></p></div></div>
+<div id="standby" class="hint note"></div>
+</section>
+<section id="play"><small>03　/　实际推理回放</small><h2>逐窗口查看五个区域的开关状态</h2>
+<p class="note"><span id="trackLabel"></span>以下为真实测试数据，训练种子为 46201。对同一窗口切换方案，观察每区常驻与激活的节点数量。实验预测只读取信号。动作标签用于事后核对结果。</p>
+<div class="ctrl"><label>结构<select id="traceKind"></select></label><label>训练窗口<select id="traceN"><option>512</option><option selected>768</option><option>1024</option></select></label><label>动作筛选<select id="action"></select></label><button id="mixed">定位到部分唤醒</button></div>
+<div class="grid"><div><div id="scene" class="hint"></div><div class="stepper"><button id="back">上一个</button><input id="index" type="range" min="0" max="2946" value="0" aria-label="测试窗口序号"><button id="forward">下一个</button></div>
+<div id="frames"></div><div class="note">每格为一个测试窗口，数字为该次激活的交汇节点数。浅灰表示零激活，浅绿表示部分激活，深绿表示所有已安装交汇均参与计算。</div></div>
+<div class="pad"><h3>只看本通道的相邻采样变化</h3><div class="note">竖线是定点阈值 184 / 1024。右侧显示变化值、激活数和常驻数。</div><div id="channels"></div><p id="state" class="note"></p></div></div>
+</section>
+<section id="same"><small>04　/　固定训练样本</small><h2>减少激活后，精度会怎样变化</h2>
+<div class="ctrl"><label>训练窗口<select id="fixedSize"></select></label><label>配对对照<select id="pair"></select></label></div>
+<div id="diff" class="panel"></div><div class="scroller"><table><thead><tr><th>结构</th><th>平衡准确率</th><th>训练池跨人复核</th><th>平均激活</th><th>激活 P90</th><th>零激活比例</th><th>每次乘法</th><th>训练 ms</th><th>功耗 µW</th></tr></thead><tbody id="compare"></tbody></table></div>
+<p class="note"><span id="fixedLabel"></span>本节使用全档位计时。P90 表示合并 20 次训练的所有测试窗口后，至少 90% 的窗口不会超过的交汇激活数。复核仅在原参数 0.03 的 512 和 1024 两档进行，取另三个人员分组折的平均。所有配对区间均按训练种子配对重抽 5000 次，仅反映固定训练档的抽样变化，不包含受试者或选档的不确定性。</p></section>
+<section id="method"><small>05　/　复现实验</small><h2>模型边界和计费假设</h2>
+<p>训练沿用五区生长、节点生存成本、七次扫描和最终联合岭回归。推理中每个区域只读取本通道 20 个标准化采样点的平均相邻绝对差，这项统计本来就需要计算。大于等于阈值时开启本区交汇，否则该分支不计算。结构学习与残差汇总仍需全局信息。</p>
+<details><summary>训练、测试与校准</summary><p>以 UCI 官方受试者拆分，7352 个训练窗口，2947 个测试窗口。总加速度三轴、角速度两轴各取 20 个点。原始窗口有重叠。九个训练规模，最少 128，最多 2048。主实验比较 16 种结构。附加七组复核在训练池的前两个人员分组折从五个候选中选择最后一层的正则参数，七组均选出 0.01。测试集反复使用，属于同一批受试者上的探索性对照。</p><p>训练使用单线程浮点 CPU，按训练种子在三次随机交错计时中取中位数，再对 20 个种子取中位数。包含归一化、试探、生长及拟合，排除文件读取、测试、前期调参和电路模拟。两个参数批次独立计时，比较时请在同一批内进行。0.01 组的 84% 和 85% 门槛另将通过的规模与模型一起交错计时，每个种子重复 11 次。选 16 次达标时，表中优先展示该追加计时。训练耗电未测量。</p></details>
+<details><summary>硬件与唤醒成本</summary><p>从标准化输入算到分类得分，18 位有符号定点含 10 位小数。SKY130 HD 标准单元，1.8 V、25 °C、局部连线 8 µm。对每种算子抽样并复核其逻辑值，按实际操作次数计动态能耗。门控部分包括比较、使能寄存和分发、六路输出隔离、标记偏置和分区累加。每组使能分发代理电路最多控制八个算术字，按测试顺序逐受试者统计开关变化。旧版早退也计入集中控制和输出选择。</p><p>已安装模块采用时钟门控，停用仍计漏电。假设每个模型可以按生长后结构定制，未安装的算子不占面积。功耗为常驻漏电加单次动态能耗乘每秒推理次数。未建模实际全局时钟树、外部存储、跨区布线、传感器、输入归一化、毛刺或断电重启。额外开销选项仅为敏感性估算。</p></details>
+</section><footer class="note">数据来源　<a href="https://doi.org/10.24432/C54S4K">UCI Human Activity Recognition Using Smartphones</a>，Reyes-Ortiz 等，CC BY 4.0。电路参数　<a href="https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/README.html">SKY130 HD</a>。所有数据内嵌，支持离线使用。</footer></main>
+<script id="data" type="application/json">__DATA__</script><script>__APP__</script></body></html>

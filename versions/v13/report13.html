@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立方体实验室 13 · 分级休眠与按需恢复</title>
+<style>
+:root{--ink:#132e35;--muted:#4e6569;--paper:#f3f5f1;--edge:#dce4df;--deep:#103e40;--green:#0a705d;--mint:#dcf5ea;--gold:#805518;--sand:#fff3d8;--night:#334c67}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.75 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}header{background:#10393c;color:white}.wrap,main{max-width:1180px;margin:auto;padding:0 28px}header .wrap{display:flex;gap:35px;align-items:center;justify-content:space-between;padding-top:42px;padding-bottom:44px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4.3vw,47px);line-height:1.25;margin:12px 0 15px;font-weight:700;letter-spacing:.01em}header p{max-width:710px;color:#d5e6e3}header svg{width:225px;flex:none}.tag,small{font-size:12px;font-weight:700;letter-spacing:.11em}.tag{color:#99e1c0}small{color:var(--green)}nav{display:flex;flex-wrap:wrap;gap:6px 26px;margin:17px 0}a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}nav a{text-decoration:none;font-size:14px}a:hover{text-decoration:underline}
+section{background:#fff;padding:27px 31px 30px;border:1px solid var(--edge);margin-bottom:20px;border-radius:18px}h2{font-size:clamp(21px,2.6vw,27px);margin:4px 0 5px;line-height:1.45}h3{font-weight:650;font-size:16px;margin:17px 0 9px}.note,details,footer{font-size:13px;color:var(--muted)}.note{margin:8px 0}.row{display:flex;align-items:end;flex-wrap:wrap;gap:12px 18px;margin:19px 0}label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:13px;flex:1;min-width:143px}select,button{border:1px solid #c8d5cf;background:#fafbf9;color:var(--ink);border-radius:9px;min-height:40px;font:inherit;font-size:14px;cursor:pointer;padding:7px 12px}button:hover,select:hover{border-color:var(--green)}button:disabled{opacity:.43;cursor:default}button.focus{color:#fff;background:var(--green);border-color:var(--green)}input{accent-color:var(--green)}
+.triplet,.double{display:grid;gap:14px;margin:16px 0;grid-template-columns:repeat(3,minmax(0,1fr))}.double{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px}.box{background:#f3f7f5;border-radius:12px;padding:14px 16px}.box span{color:var(--muted);font-size:13px}.box strong{font-size:26px;display:block;line-height:1.4;margin-top:4px}.box b{font-size:13px;font-weight:500}.save{color:#006b4d}.loss{color:#a14729}.info,.warning{padding:14px 18px;background:#e8f5ef;border-radius:10px;margin:12px 0;line-height:1.85}.warning{background:#faf4e6;color:#674a1d}.scroll{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;font-size:13.5px;text-align:right;white-space:nowrap;width:100%}th{background:#edf2ef;color:var(--muted);font-weight:600}th,td{padding:9px 10px;border-bottom:1px solid #e8ede9}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#f9faf8}tr.pick,tr.pick td{background:#dcf4eb;color:#074c3b;font-weight:650}tr.ref,tr.ref td{background:#fff1d8}tr.dim td{color:#6d7b7e}tr:hover td{box-shadow:inset 0 -1px #abcfc3}
+.energy{display:grid;grid-template-columns:112px auto 97px;align-items:center;gap:10px;margin:11px 0;font-size:13px}.energy b{text-align:right;font-weight:500}.rail{height:13px;background:#edf1ed;border-radius:4px;overflow:hidden}.rail i{height:100%;display:block;background:#297762;border-radius:4px}.rail i.gold{background:#cc8f3d}.legend{display:flex;flex-wrap:wrap;gap:7px 17px;font-size:13px;color:var(--muted);margin:15px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.s0{background:#2a9974}.s1{background:#aed8c9}.s2{background:#2a455d}.s3{background:#f2a745}.s4{background:#e7e9e7}
+.map{min-width:640px;display:grid;grid-template-columns:45px repeat(32,minmax(12px,1fr));gap:3px;align-items:center;margin:12px 0 16px}.map button{min-height:24px;padding:0;border-radius:3px;border:0;width:100%}.map button[aria-pressed=true]{outline:2px solid #111;outline-offset:0}.map button:hover{opacity:.7}.map b{font-size:13px}.control{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.control input{flex:1;min-width:120px}details{border-top:1px solid var(--edge);padding:13px 0}summary{cursor:pointer;font-weight:bold;color:var(--ink);font-size:14px}details p{margin-top:8px}footer{padding:4px 6px 36px}
+@media(max-width:810px){header svg{display:none}.wrap,main{padding:0 14px}header .wrap{padding:32px 19px}section{padding:20px 16px;border-radius:15px}.double{grid-template-columns:1fr}.row{gap:12px}nav{gap:6px 17px}.triplet{gap:7px}.box{padding:10px}.box strong{font-size:20px}}@media(max-width:560px){.triplet{grid-template-columns:1fr}.box strong{display:inline;font-size:19px;margin:0 10px}.energy{grid-template-columns:95px auto 83px}.map{min-width:570px}th,td{padding:8px}header p{font-size:14px}}
+</style></head><body>
+<header><div class="wrap"><div><div class="tag">立方体学习实验室　/　V13</div>
+<h1>哪些区域值得断电？</h1>
+<p>在五个传感器通道上，逐窗口比较浅睡、深睡和重新供电。用相同的训练样本抽签和跨人测试，追踪每一次跳过计算、恢复参数和等待的代价。</p></div>
+<svg viewBox="0 0 240 152" aria-hidden="true"><defs><g id="plate"><path d="M18 38 117 4 219 34 120 70Z" fill="#245859" stroke="#79b4ae"/><path d="m49 27 102 32m-68-44 103 32M51 49 150 14M85 60 184 24" stroke="#689d9c" fill="none"/></g></defs>
+<use href="#plate" y="78"/><use href="#plate" y="39"/><use href="#plate"/><path d="M51 38V116M118 37V114M151 26V103M185 37V114" stroke="#7fdec0" stroke-width="2" fill="none" stroke-dasharray="4 3"/><g fill="#8debc8"><circle cx="51" cy="38" r="5"/><circle cx="118" cy="37" r="5"/><circle cx="185" cy="37" r="5"/></g><circle cx="151" cy="26" r="6" fill="#ffa952"/><circle cx="86" cy="49" r="5" fill="#203a51" stroke="#bad5d7"/></svg></div></header>
+<main><nav><a href="#match">同精度对照</a><a href="#bill">功耗与延迟</a><a href="#film">休眠回放</a><a href="#slots">定期断电</a><a href="#train">训练规模</a><a href="#methods">方法</a></nav>
+<section id="match"><small>01　/　同一精度下限</small><h2>少算的交汇能省下多少时间和电</h2>
+<p class="note">六类手机动作识别，平衡准确率取六类召回率的平均。九个训练档各抽 20 次，按最少 16 次过线选取第一档。下表默认每秒推理 10 次，按文件原序回放，功耗采用参考档。</p>
+<div class="row">
+<label>精度门槛<select id="goal"><option value="84">84% · 16 / 20</option><option value="85">85% · 16 / 20</option></select></label>
+<label>V13 方案<select id="method"></select></label>
+<label>参照模型<select id="ref"></select></label>
+<label>交汇计算实现<select id="clock"><option value="native">共享 C 内核</option><option value="ms">NumPy</option></select></label></div>
+<div id="mainSummary" role="status" class="info"></div><div class="triplet" id="top"></div>
+<div class="scroll"><table><thead><tr><th>模型</th><th>样本</th><th>平均精度</th><th>达标次数</th><th>平均激活</th><th>常驻</th><th>训练交汇量</th><th>训练 ms</th><th>动态 nJ</th><th>总功耗 µW</th></tr></thead><tbody id="first"></tbody></table></div>
+<p id="interval" class="note"></p>
+<details><summary>版本之间改变了什么</summary>
+<p>V13 宽版、标准版保留相应 V12 的搜索过程，在训练后段只计算活跃样本。逐次核对保留结构和量化系数，所以分类输出一致。V13 全程版从结构生长的第一轮就引入局部开关，基于开启标记修正残差。七次扫描、节点生存成本与区域费用仍保留。四个短程试验将生长压缩到三次扫描，试探上限分别为 96、384、192、96 行，最后一档提高节点单价。</p>
+<p>V11 轻度先做基础读出，再由分类置信度决定是否整组唤醒。V11 单次读出直接计算保留的全部交汇。岭回归使用 15 项基础统计和所有 140 个候选交汇。激活量只统计交汇节点。训练交汇量是训练过程中实际求值的“样本 × 交汇”个数，不含基础统计、索引和线性求解。训练耗时包括这些步骤。</p></details>
+</section>
+<section id="bill"><small>02　/　供电与参数恢复</small><h2>在什么条件下，断电不再合算</h2>
+<p class="note" id="scenarioName"></p>
+<div class="row"><label>每秒推理次数<select id="rate"><option value="0.78125">0.78 · 原始步长</option><option selected>10</option><option>100</option><option>1000</option><option>10000</option></select></label>
+<label>窗口顺序<select id="order"><option value="file">文件原序</option><option value="shuffle">按人打乱</option></select></label>
+<label>硬件假设<select id="profile"><option value="base">参考</option><option value="low">低开销</option><option value="high">高开销</option></select></label>
+<label>本地断电条件<select id="policy"><option value="history">空闲历史与回本时长</option><option value="direct">空闲立即断电</option><option value="timeout">浅睡两窗后断电</option></select></label></div>
+<div id="powerMsg" class="info"></div>
+<div class="double"><div><h3>功耗账本 · µW</h3><div id="ledger"></div><div id="cycle" class="note"></div></div>
+<div><h3>每个输入窗口的动态能耗</h3><div id="energy"></div><div class="note" id="transition"></div></div></div>
+<div id="delays" class="triplet"></div><p id="assume" class="note"></p>
+<div class="scroll"><table><thead><tr><th>次数 / 秒</th><th>只浅睡 µW</th><th>分级后 µW</th><th>总功耗变化</th><th>深睡比例</th><th>平均等待 µs</th><th>P99 µs</th></tr></thead><tbody id="curve"></tbody></table></div>
+<p class="note">开关策略只控制供电，不改变本次计算所需的特征。打乱顺序时固定基础算子能耗，单独重算分级休眠和恢复的增量。文件原序含长串相似动作，无法代表所有佩戴者的使用频率。</p></section>
+<section id="film"><small>03　/　真实窗口</small><h2>看一次断电后的恢复过程</h2>
+<p class="note" id="replayName"></p><div class="legend" id="legend"></div>
+<div class="scroll"><div id="matrix" class="map"></div></div><div class="control"><button id="back">上一个</button><input type="range" id="pos" value="0" min="0" max="2946" aria-label="窗口序号"><button id="next">下一个</button><button class="focus" id="revive">下次恢复</button><button id="peak">最长等待</button></div>
+<div id="now" class="info"></div>
+<div class="scroll"><table><thead><tr><th>区域</th><th>相邻绝对差均值</th><th>状态</th><th>激活 / 常驻</th><th>读取位数</th><th>额外等待 µs</th></tr></thead><tbody id="zone"></tbody></table></div>
+<p class="note">阈值为 184 / 1024。检测器只读取本通道的 20 个标准化采样点。达到阈值后，该区可以使用其他通道的数据计算交汇。动作标签仅用于核对。共享总线按区域串行恢复。</p></section>
+<section id="slots"><small>04　/　定时输入的补充对照</small><h2>如果旧模型也能定时断电</h2>
+<p class="note">独立假设每 100 ms 来一个窗口，每次唤醒后预留 1 ms 完成运算，再断电。所有模型都计算整块掉电的成本，V13 另算只恢复必要区域的效果。此处的控制器与常驻备份、额外等待均重新计费。</p>
+<div id="slotMsg" class="info"></div><div class="scroll"><table><thead><tr><th>模型</th><th>整块恢复 µW</th><th>实际采用的方式</th><th>估计功耗 µW</th><th>平均等待 µs</th><th>P99 µs</th></tr></thead><tbody id="slotRows"></tbody></table></div><p class="note">此方案要求已知输入到达间隔，所有计算能在预留时长内完成。1 ms 是情景假设。表中等待只计重新供电与恢复参数。</p></section>
+<section id="train"><small>05　/　训练开销</small><h2>固定训练窗口数的对照</h2>
+<div class="row"><label>训练窗口数<select id="size"></select></label></div>
+<div id="training" class="warning"></div>
+<div class="scroll"><table><thead><tr><th>模型</th><th>平均精度</th><th>训练池跨人复核</th><th>试探节点</th><th>交汇求值</th><th>跳过比例</th><th>训练 ms</th><th>功耗 µW</th></tr></thead><tbody id="fixed"></tbody></table></div>
+<p class="note">本表使用全档位 NumPy 计时，按种子交错 3 次。上方达标对照为独立的 11 次交错复测。跳过比例的参照是相同候选路径、不跳过任何窗口的交汇求值量。</p>
+</section>
+<section id="methods"><small>06　/　复核</small><h2>如何解读这些数字</h2>
+<details open><summary>采样与精度</summary><p>UCI HAR 的加速度三轴及角速度两轴各等距取 20 个点。官方训练池 21 人 7352 个窗口，测试集 9 人 2947 个窗口，两组没有共同人员。训练样本按类别分层取嵌套前缀，共用 20 个随机种子。窗口有重叠。沿用 V12 的 0.01 读出正则。</p>
+<p>短程及全程配置在训练池前两个人员分组折上试选。另三折对 512、768、1024 窗口做人员复核。此前多个版本使用过同一测试集，按测试结果选档是探索性比较。区间基于固定所选规模和测试者，按训练种子配对重抽 5000 次。</p></details>
+<details><summary>训练计时与分级逻辑</summary><p>单线程 CPU，先取同一种子的训练中位数，再取种子间中位数。计入特征处理、生长、启停、索引、装配和求解，排除读盘、预先调参、测试、编译和电路回放。训练按样本跳过交汇，不对 CPU 模拟物理断电。没有测量训练电能。</p>
+<p>每区先算一次断电加恢复需要多少个空闲窗口的漏电节省才能回本，向上取整为 B，最小 1。历史空闲时长是已完成空闲段的指数平均，新段占 25%，初值零。历史值至少 2B+2 时先浅睡 B 窗，否则先浅睡 2B 窗，之后深睡。休眠区首次被需要时加载参数。每人开始时令各区已载入，末尾不人为唤醒。</p></details>
+<details><summary>硬件边界与公式</summary><p>前版电路模型使用 SKY130 HD 典型角，1.8 V、25 °C，局部线 8 µm。18 位定点含 10 位小数。以采样门级翻转估算动态能耗，已计入检测、分发、输出选择与隔离。深睡仅扣本区交汇及其读出和标记电路对应的漏电。控制逻辑仍计费。</p>
+<p>供电电容是本区逻辑负载总和乘可调系数。电源端充电耗能为 CV²/效率。唤醒等待为固定准备时间加 CV/I 和总线取数时间。冻结参数无脏写回。每区的 18 位参数按 32 位总线对齐，读取能耗包含备份读取、传输、写入工作寄存器。平均总功耗等于漏电加每次动态能耗乘频率。一次恢复的耗时计入所在窗口，该窗口按上电漏电计满。</p>
+<p>供电电容、限流、存储耗能、残余漏电和控制开销为情景假设。未做实物功率及延迟测量。未包含传感器、输入归一化、全局时钟树、跨区布线和毛刺。所有功耗是推理计算块估计值。</p></details>
+</section>
+<footer>数据与工艺　<a href="https://doi.org/10.24432/C54S4K">UCI HAR · CC BY 4.0</a>　<a href="https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/README.html">SKY130 HD</a>　全部实验数据已内嵌，可离线查看。</footer></main>
+<script type="application/json" id="data">__DATA__</script><script>__APP__</script></body></html>

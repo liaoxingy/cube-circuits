@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立方体实验室 14 · 局部持续学习</title>
+<style>
+:root{--ink:#132e35;--muted:#4e6569;--paper:#f3f5f1;--edge:#dce4df;--deep:#103e40;--green:#0a705d;--mint:#dcf5ea;--gold:#805518;--sand:#fff3d8;--night:#334c67}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.75 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}header{background:#10393c;color:white}.wrap,main{max-width:1180px;margin:auto;padding:0 28px}header .wrap{display:flex;gap:35px;align-items:center;justify-content:space-between;padding-top:42px;padding-bottom:44px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4.3vw,47px);line-height:1.25;margin:12px 0 15px;font-weight:700;letter-spacing:.01em}header p{max-width:710px;color:#d5e6e3}header svg{width:225px;flex:none}.tag,small{font-size:12px;font-weight:700;letter-spacing:.11em}.tag{color:#99e1c0}small{color:var(--green)}nav{display:flex;flex-wrap:wrap;gap:6px 26px;margin:17px 0}a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}nav a{text-decoration:none;font-size:14px}a:hover{text-decoration:underline}
+section{background:#fff;padding:27px 31px 30px;border:1px solid var(--edge);margin-bottom:20px;border-radius:18px}h2{font-size:clamp(21px,2.6vw,27px);margin:4px 0 5px;line-height:1.45}h3{font-weight:650;font-size:16px;margin:17px 0 9px}.note,details,footer{font-size:13px;color:var(--muted)}.note{margin:8px 0}.row{display:flex;align-items:end;flex-wrap:wrap;gap:12px 18px;margin:19px 0}label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:13px;flex:1;min-width:143px}select,button{border:1px solid #c8d5cf;background:#fafbf9;color:var(--ink);border-radius:9px;min-height:40px;font:inherit;font-size:14px;cursor:pointer;padding:7px 12px}button:hover,select:hover{border-color:var(--green)}button:disabled{opacity:.43;cursor:default}button.focus{color:#fff;background:var(--green);border-color:var(--green)}input{accent-color:var(--green)}
+.triplet,.double{display:grid;gap:14px;margin:16px 0;grid-template-columns:repeat(3,minmax(0,1fr))}.double{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px}.box{background:#f3f7f5;border-radius:12px;padding:14px 16px}.box span{color:var(--muted);font-size:13px}.box strong{font-size:26px;display:block;line-height:1.4;margin-top:4px}.box b{font-size:13px;font-weight:500}.save{color:#006b4d}.loss{color:#a14729}.info,.warning{padding:14px 18px;background:#e8f5ef;border-radius:10px;margin:12px 0;line-height:1.85}.warning{background:#faf4e6;color:#674a1d}.scroll{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;font-size:13.5px;text-align:right;white-space:nowrap;width:100%}th{background:#edf2ef;color:var(--muted);font-weight:600}th,td{padding:9px 10px;border-bottom:1px solid #e8ede9}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#f9faf8}tr.pick,tr.pick td{background:#dcf4eb;color:#074c3b;font-weight:650}tr.ref,tr.ref td{background:#fff1d8}tr.dim td{color:#6d7b7e}tr:hover td{box-shadow:inset 0 -1px #abcfc3}
+.energy{display:grid;grid-template-columns:112px auto 97px;align-items:center;gap:10px;margin:11px 0;font-size:13px}.energy b{text-align:right;font-weight:500}.rail{height:13px;background:#edf1ed;border-radius:4px;overflow:hidden}.rail i{height:100%;display:block;background:#297762;border-radius:4px}.rail i.gold{background:#cc8f3d}.legend{display:flex;flex-wrap:wrap;gap:7px 17px;font-size:13px;color:var(--muted);margin:15px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.s0{background:#2a9974}.s1{background:#aed8c9}.s2{background:#2a455d}.s3{background:#f2a745}.s4{background:#e7e9e7}
+.map{min-width:640px;display:grid;grid-template-columns:45px repeat(32,minmax(12px,1fr));gap:3px;align-items:center;margin:12px 0 16px}.map button{min-height:24px;padding:0;border-radius:3px;border:0;width:100%}.map button[aria-pressed=true]{outline:2px solid #111;outline-offset:0}.map button:hover{opacity:.7}.map b{font-size:13px}.control{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.control input{flex:1;min-width:120px}details{border-top:1px solid var(--edge);padding:13px 0}summary{cursor:pointer;font-weight:bold;color:var(--ink);font-size:14px}details p{margin-top:8px}footer{padding:4px 6px 36px}
+@media(max-width:810px){header svg{display:none}.wrap,main{padding:0 14px}header .wrap{padding:32px 19px}section{padding:20px 16px;border-radius:15px}.double{grid-template-columns:1fr}.row{gap:12px}nav{gap:6px 17px}.triplet{gap:7px}.box{padding:10px}.box strong{font-size:20px}}@media(max-width:560px){.triplet{grid-template-columns:1fr}.box strong{display:inline;font-size:19px;margin:0 10px}.energy{grid-template-columns:95px auto 83px}.map{min-width:570px}th,td{padding:8px}header p{font-size:14px}}
+.energy{grid-template-columns:minmax(90px,145px) 1fr 86px}.rail i.grey{background:#51698a}details p{max-width:1000px}.segments{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}.segments button{flex:1;padding:6px 10px}td:first-child{font-weight:500}.eq{color:#526563}.triplet b{font-weight:500}.box strong{font-size:24px}.btnrow{display:flex;gap:12px;align-items:center}.btnrow input{flex:1}h3{line-height:1.5}@media(max-width:540px){.energy{grid-template-columns:110px 1fr 70px}.box strong{font-size:18px}}
+</style></head><body>
+<header><div class="wrap"><div><div class="tag">立方体学习实验室　/　V14</div>
+<h1>少做全局求解，训练能快多少？</h1>
+<p>追踪五个区域的学习、冻结与重新启动。查看关闭岭回归的代价，以及需要频繁更新模型时，哪种读出方法更省时间。</p></div>
+<svg viewBox="0 0 240 152" aria-hidden="true"><defs><g id="plate"><path d="M18 38 117 4 219 34 120 70Z" fill="#245859" stroke="#79b4ae"/><path d="m49 27 102 32m-68-44 103 32M51 49 150 14M85 60 184 24" stroke="#689d9c" fill="none"/></g></defs>
+<use href="#plate" y="78"/><use href="#plate" y="39"/><use href="#plate"/><path d="M51 38V116M118 37V114M151 26V103M185 37V114" stroke="#7fdec0" stroke-width="2" fill="none" stroke-dasharray="4 3"/><g fill="#8debc8"><circle cx="51" cy="38" r="5"/><circle cx="118" cy="37" r="5"/><circle cx="185" cy="37" r="5"/></g><circle cx="151" cy="26" r="6" fill="#ffa952"/><circle cx="86" cy="49" r="5" fill="#203a51" stroke="#bad5d7"/></svg></div></header>
+<main><nav><a href="#one">同门槛对照</a><a href="#two">岭回归依赖</a><a href="#three">发布频率</a><a href="#four">区域记忆</a><a href="#five">样本顺序</a><a href="#six">方法与边界</a></nav>
+<section id="one"><small>01　/　实测时间与推理估算</small><h2>达到相同精度下限的成本</h2>
+<p class="note">各训练档使用相同的 20 次分层抽样，至少 16 次达到平衡准确率下限才通过。表中选择第一个通过的训练档。平均精度仍有差异。</p>
+<div class="row">
+<label>比较批次<select id="batch"><option value="main">主实验 · 前后版本</option><option value="second">复测 · 相同线路与回放</option></select></label>
+<label>精度下限<select id="goal"><option value="83">83%</option><option value="84" selected>84%</option><option value="85">85%</option></select></label>
+<label>训练方式<select id="mode"><option value="stream">按档连续发布</option><option value="cold">只发布最终模型</option></select></label>
+<label>每秒推理次数<select id="rate"><option value="0.78125">0.78</option><option selected>10</option><option>100</option><option>1000</option></select></label>
+</div><div class="row"><label>V14 方案<select id="chosen"></select></label><label>参照模型<select id="ref"></select></label></div>
+<div class="info" id="verdict" role="status"></div><div id="metrics" class="triplet"></div>
+<div class="scroll"><table><thead><tr><th>模型</th><th>训练窗口</th><th>平均精度</th><th>达标 / 20</th><th>发布次数</th><th>全局求解</th><th>训练 ms</th><th>活跃交汇</th><th>功耗 µW</th></tr></thead><tbody id="results"></tbody></table></div>
+<div class="note" id="range"></div>
+<p class="note">训练耗时为单线程 CPU 实测。功耗是部署后推理电路的估计，不含持续训练主机。全局求解按一次处理六个类别的线性方程组计，区域小矩阵另列。两个批次独立交错计时，请在同批内比较。</p>
+<details><summary>各方案的区别</summary>
+<p>紧凑版每区 7 个交汇，常规版每区 8 个，短训练版减少每批更新轮数。纯局部 8 与常规版共用拓扑，纯局部 7 与紧凑版共用拓扑，都关掉应急求解。精简 6 无应急校正。分支版从各区的 12 个候选中按活跃行的标签协方差与节点成本选择 7 个。继承版在前 128 个窗口内执行 V13 生长，带一次全局拟合和最多 35 个局部小矩阵求逆。</p>
+<p>复测中加入 128 个历史窗口的随机优先级缓存。每个新批次后追加一次旧缓存回放，再更新缓存。6 节点校正版每区采用紧凑版的前六个交汇。相同线路岭回归复用紧凑版的局部信号，仅改变读出训练方式。</p>
+<p>V12 与 V13 均用原生长和联合读出，每次发布从当前前缀重新训练。全特征岭回归使用 15 项公共统计和 140 个交汇，重训版重新标准化和拟合，增量版固定前 128 行的输入标准化，累积二阶统计，仅在发布时求解。</p>
+</details></section>
+<section id="two"><small>02　/　固定样本量</small><h2>关掉岭回归之后还剩多少学习能力</h2>
+<div class="row"><label>训练窗口数<select id="budget"></select></label><label>单项对照<select id="test"></select></label></div>
+<div class="info" id="conclusion"></div>
+<div class="double"><div><h3>平均平衡准确率</h3><div id="accuracies"></div></div><div><h3>累计训练时间</h3><div id="durations"></div></div></div>
+<div class="scroll"><table><thead><tr><th>模型</th><th>达 84% 次数</th><th>全局求解</th><th>区域求逆</th><th>应急求解</th><th>跳过学习</th><th>区域冻结</th><th>实际更新</th></tr></thead><tbody id="solveRows"></tbody></table></div>
+<p id="solverNote" class="note"></p><p class="note">跳过学习按训练遍历次数计，包含重复遍历。冻结、更新两个比例按已激活区域的学习机会计。样本跳过和区域冻结会重叠。基础通道与偏置作为公共部分单独更新。配对区间固定当前训练档与测试人员，按训练种子重抽 5000 次。</p></section>
+<section id="three"><small>03　/　频繁更新</small><h2>多久需要一份新模型</h2>
+<p class="note">独立补充试验。固定 768 个训练窗口，先接收 128 个，随后每次到达 8 个。改变中间读出次数，校验各方案最终定点参数不随发布频率改变。每组重复计时 5 次。</p>
+<div class="segments" id="pubs"></div><div class="info" id="frequency"></div>
+<div class="double"><div id="pubBars"></div><div class="scroll"><table><thead><tr><th>模型</th><th>精度</th><th>求解</th><th>时间 ms</th></tr></thead><tbody id="pubTable"></tbody></table></div></div>
+<p class="note">同线路递推最小二乘先求一次全局逆矩阵，再逐样本更新完整逆协方差矩阵和权重。初始正则强度固定，已同对应的批量直接求解核对。少做全局求解不代表学习完全局部。各模型的精度与内存需求不同。</p></section>
+<section id="four"><small>04　/　局部更新记录</small><h2>哪些区域停止了学习</h2>
+<div class="row"><label>结构<select id="traceK"></select></label><label>训练种子<select id="seed"></select></label></div>
+<div class="btnrow"><button id="back">上一档</button><input type="range" id="step" min="0" max="8" value="6" aria-label="累计训练窗口档位"><button id="next">下一档</button></div>
+<div id="record" class="info"></div><div class="scroll"><table><thead><tr><th>区域</th><th>当前状态</th><th>需求记忆</th><th>累计活跃</th><th>实际更新</th><th>本档新增更新</th></tr></thead><tbody id="regions"></tbody></table></div>
+<p class="note">冻结只停止本区交汇和标记权重的学习，不会关闭预测。每区保留本地活动强度与共同残差形成的指数平均值。持续低于阈值后冻结，需求上升或出现强误差时重启。这里只展示每个发布档结束时的快照。</p></section>
+<section id="five"><small>05　/　顺序敏感性</small><h2>换一个人的信号，先预测再学习</h2>
+<p class="note">固定同一组 2048 个训练窗口和相同的前 128 个窗口。随后保留原分层混合顺序，或按受试者再按文件顺序排列。每次只用之前的模型预测下一段，再接收标签。未见人员的最终精度另行统计。本节使用浮点读出。</p>
+<div class="scroll"><table><thead><tr><th>模型</th><th>下段 · 混合</th><th>下段 · 按人</th><th>最终 · 混合</th><th>最终 · 按人</th><th>最终差值 / 百分点</th></tr></thead><tbody id="moves"></tbody></table></div>
+<p class="warning" id="shiftNote"></p></section>
+<section id="six"><small>06　/　复现</small><h2>方法与适用范围</h2>
+<details open><summary>如何减少全局求解</summary><p>局部模型采用带归一化步长的均方误差更新，对遍历后的权重取时间平均。每次学习只向被启用且未冻结的区域写入修正。六类残差和归一化用的总信号能量仍需汇总。应急模式在至少 512 个窗口后检查已标注批次的表现，连续两个批次未改善至少约一个百分点、当前错误率达到 14%，且离上次校正至少 512 个窗口时，才在最近 8 个批次上做一次岭回归残差校正。严格关闭校正后，纯局部版从初始化到结束不调用岭回归。</p></details>
+<details><summary>样本、精度和时间</summary><p>UCI HAR 数据，五个传感器通道各 20 点，6 类召回率取平均。官方训练池 21 人 7352 个窗口，测试 9 人 2947 个窗口。重叠窗口按人隔离。前 128 个训练窗口确定标准化与线路，V14 后续只更新读出。训练配置参考训练池内分组试验。测试集已在多版反复使用，门槛是回顾性选档。</p>
+<p>主表与复测各自使用 CPU 单线程交错计时，预热后每个种子重复 7 次，取种子内中位数再取 20 个种子的中位数。包含数据处理、局部学习、求解、生成权重，不含加载样本、试选、编译、测试和功耗计算。各版本都用原生交汇运算，流式方案再合并批内标准化和特征计算，计时同时反映实现方式。</p></details>
+<details><summary>推理功耗和唤醒</summary><p>沿用 V13 的 18 位定点门级活动模型和分区休眠参数，SKY130 HD 典型角、1.8 V、25 °C、局部连线 8 µm。电容按逻辑负载的一半，深睡漏电取 5%，32 位总线 20 MHz，每位恢复 20 pJ，按文件顺序结算。包含开关、重新供电和参数恢复。V12 只做时钟门控。全特征采用同口径的完整计算电路。未计传感器、输入归一化、全局布线、训练用缓存和主机耗电。各项功耗均为估算。</p></details></section>
+<footer>数据与方法　<a href="https://doi.org/10.24432/C54S4K">UCI HAR · CC BY 4.0</a>　<a href="https://www.mathworks.com/help/dsp/ref/lmsfilter.html">归一化 LMS</a>　<a href="https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/README.html">SKY130 HD</a>　页面支持离线使用。</footer></main>
+<script type="application/json" id="data">__DATA__</script><script>__APP__</script></body></html>

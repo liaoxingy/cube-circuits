@@ -1,0 +1,11 @@
+SKY130 High Density Digital Standard Cells
+Copyright 2020 The SkyWater PDK Authors
+Licensed under the Apache License, Version 2.0. See LICENSE-Apache-2.0.txt.
+
+The sky130.json numerical model is a modified, reduced set of selected
+typical-corner characteristics. Opposite-edge propagation and transition
+tables were combined by maximum. Internal energy tables were averaged.
+Original cell source URLs and Git blob identifiers are recorded in the file.
+The met2 per-unit resistance and capacitance parameters are from OpenROAD-flow-scripts,
+flow/platforms/sky130hd/setRC.tcl. The circuit generator, inertial timing simulator,
+comparison logic, logic-only example cell models and report are separate work.
