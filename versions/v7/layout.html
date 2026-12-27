@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立方体硬件实验室 7.0 · 面积、功耗和延迟</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#122e3d;font:14px/1.52 "Microsoft YaHei UI","PingFang SC",sans-serif}
+:root{--green:#007a63;--line:#dce4e6;--soft:#59707d;--navy:#0a2534;--mono:ui-monospace,Consolas,monospace}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1px}h2{font-size:18px;font-weight:650}
+a{color:var(--green)}button,select{color:inherit;font:inherit;cursor:pointer;background:#fff;border:1px solid #cbd7d9;border-radius:8px;padding:8px 10px}button:hover,select:hover{border-color:#09846d}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #68d4b2}
+header{background:white;border-bottom:1px solid var(--line)}.frame{width:min(1200px,94%);margin:auto}
+.line,.brand,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.head{padding:14px 0}
+.brand{font-weight:680;font-size:18px;gap:9px}.version{background:#e5f4ef;color:var(--green);padding:3px 8px;font:600 13px var(--mono);border-radius:6px}
+.tools{font-size:13px}.solid{background:var(--green);border-color:var(--green);color:white}
+.intro{padding:28px 0 19px}.intro p,small,.note{color:var(--soft)}.intro p{margin-top:4px}small{font-size:12px}
+.tech{color:var(--green);font:600 13px var(--mono);display:flex;gap:13px;align-items:center}
+.box,.dark{border:1px solid var(--line);border-radius:15px;padding:21px 22px;min-width:0;background:white;margin-bottom:16px}
+.filters{display:grid;grid-template-columns:1.2fr 1.3fr 1fr 1fr 1.2fr;gap:11px 18px;padding:16px 21px}
+label{font-size:12px;color:var(--soft);display:grid;gap:5px;min-width:0}select{width:100%;font-size:14px;color:#173140}
+.dark{background:linear-gradient(116deg,#102e40,#0a2432);border-color:#0f2c3b;color:#f4fbff;padding:22px 25px}.dark small{color:#b9ced6}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:21px 0 13px}.cards>div+div{border-left:1px solid #395565;padding-left:8%}
+.cards b{font:600 clamp(24px,3vw,36px) var(--mono);display:block;margin:4px 0}.cards b i{font:500 13px var(--mono);color:#adc5cc;margin-left:7px}
+.cards em{font-style:normal;font-size:14px;font-weight:600}.good{color:var(--green)}.bad{color:#ae4a14}.dark .good{color:#60e7bf}.dark .bad{color:#ffb272}
+#headline em{color:#8ab7d0;font-style:normal;font-weight:400;margin:0 5px}.dark .note{color:#b5cdd8;border-top:1px solid #34505d;padding-top:13px}
+.scroll{overflow-x:auto;margin:13px 0 10px}table{width:100%;border-spacing:0;text-align:right;white-space:nowrap}
+th,td{padding:10px 11px;border-bottom:1px solid #e9eeef}th{font-weight:500;color:var(--soft);background:#f1f5f6;font-size:12px}td{font:14px var(--mono)}
+td:first-child,th:first-child{text-align:left;font-family:inherit}tr.active td{background:#e4f5ee;color:#0b735f;font-weight:600}
+tr.pick td{background:#f1f6fa}tr:last-child td{border-bottom:none}.note{font-size:13px;line-height:1.77}
+.gauge{height:5px;border-radius:2px;background:#e4eaed;margin-top:4px;overflow:hidden}.gauge i{height:100%;display:block;background:#73a4c4}
+.active .gauge i{background:#009678}.pick .gauge i{background:#336782}
+#savings td.good,#savings td.bad{font-weight:600;font-family:inherit;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hint{padding:12px 15px;background:#eaf6f2;border-radius:9px;color:#145a4e;font-size:13px;line-height:1.7;margin-top:15px}
+#barchart{margin:15px 0}.seg{height:18px;display:flex;border-radius:4px;overflow:hidden;background:#edf2f4;margin:7px 0 14px}
+.legend{display:flex;gap:8px 14px;font-size:12px;flex-wrap:wrap;color:#49626d}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+summary{font-size:16px;font-weight:650;cursor:pointer}.box p{margin-top:11px}details p{color:#455f6f;line-height:1.85}footer{padding:5px 0 35px;font-size:12px;color:var(--soft)}
+@media(max-width:950px){.filters{grid-template-columns:repeat(3,1fr);gap:12px}.grid{grid-template-columns:1fr;gap:0}.box,.dark{padding:17px}.cards{gap:10px}.intro{padding:20px 0}.tech{display:none}.brand{font-size:16px}}
+@media(max-width:620px){.filters{grid-template-columns:1fr 1fr;gap:10px}select{font-size:13px;padding:7px 4px}.box,.dark{padding:14px;margin-bottom:12px}h2{font-size:16px}.line{gap:8px}.cards{grid-template-columns:1fr;gap:3px;margin:13px 0}.cards>div,.cards>div+div{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;padding:5px 0;gap:4px;border:0}.cards b{font-size:20px;margin:0}.cards em{font-size:12px;text-align:right}.cards b i{font-size:10px;margin-left:3px}.brand{font-size:15px;gap:5px}.brand svg{width:24px}.tools{gap:5px}.tools button{font-size:12px;padding:6px 7px}.intro p,.note,details p{font-size:12px}th,td{padding:9px 8px}.version{font-size:11px;padding:2px 4px}.head{padding:12px 0}}
+</style></head>
+<body>
+<header><div class="frame line head"><div class="brand"><svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M15 1 29 9V25L15 33 1 25V9ZM1 9 15 17 29 9 M15 17V33"/><path stroke="#00876f" d="M7 14V21L23 12V20"/><circle cx="7" cy="14" r="1.8" fill="#009c80" stroke="none"/><circle cx="23" cy="20" r="1.8" fill="#009c80" stroke="none"/></svg>立方体硬件实验室 <span class="version">7.0</span></div>
+<div class="tools"><button id="reset">重置</button><button class="solid" id="save">导出配对数据</button></div></div></header>
+<main class="frame">
+<div class="intro line"><div><h1>相同误差门槛下的硬件成本</h1><p>192 组实验 · 18 位定点 · 1 MHz 推理速率 · 门级估算</p></div><span class="tech">SKY130 HD　/　TT　1.8 V　25 °C</span></div>
+<section class="filters box" id="controls"></section>
+<section class="dark">
+<div class="line"><h2 id="headline"></h2><small id="match"></small></div>
+<div class="cards" id="cards"></div><div class="note" id="caption"></div>
+</section>
+<section class="box">
+<div class="line"><h2>和各网络相比能省多少</h2><small>逐行配对 · 以对照方法为分母</small></div>
+<div class="scroll" id="savings"></div><p class="note" id="counts"></p>
+<p class="hint" id="policy"></p>
+</section>
+<section class="box"><div class="line"><h2>各自达标模型的实际用量估计</h2><small>平均值 · 各行的任务组成可能不同</small></div>
+<div class="scroll" id="absolute"></div>
+<p class="note">只统计本方法独立达标的模型。跨方法的节省率请使用上方配对表。最慢一级是两组寄存器之间的最长组合路径，含触发器发射和建立时间。端到端延迟还计入采样节拍和 15% 设计余量。</p></section>
+<div class="grid">
+<section class="box"><h2>增加一级寄存器的代价</h2><div class="scroll" id="pipe"></div><div class="note" id="effect"></div></section>
+<section class="box"><h2>面积和动态能量花在哪</h2><div id="barchart"></div><div id="legend" class="legend"></div><p class="note" id="groupnote"></p></section>
+</div>
+<section class="box"><div class="line"><h2>只改变一格线路的长度</h2><small>保持电路与信号翻转次数不变</small></div><div class="scroll" id="wires"></div><p class="note">网格是逻辑拓扑。每格默认折算成 150 μm 的平面 met2 等效走线，另算半长和双倍长度。重算输出负载、时延和开关能量，沿用默认长度的翻转记录。这里没有物理堆叠或硅通孔。</p></section>
+<section class="box"><div class="line"><h2>逐项测试，哪些函数能通过</h2><small>每类 32 轮 · 当前权重类型与误差上限</small></div><div id="cover" class="scroll"></div><p class="note">显示验证与测试都达标的轮数。该表始终覆盖六类任务。查表和 ReLU 各按一次非线性调用计，混频产生后续频率的实数乘法全部展开。</p></section>
+<section class="box"><h2>把精度差异完全排除</h2><p class="note" id="strict"></p><div id="bit" class="scroll"></div>
+<p class="note">独立固定实验，忽略上方筛选项。只比较相同权重的四乘复数算法，固定 150 μm 走线、固化权重、两路、20 次非线性预算和 RMSE ≤ 0.05。常规比较还允许三个乘法的实现，定点舍入可能会引入微小差异。</p></section>
+<details class="box"><summary>比较方法、数据来源与适用范围</summary>
+<p>每轮使用相同的 64 个训练点、32 个验证点和 1,024 个独立测试点。训练及验证标签含标准差 0.03 的高斯噪声，测试用无噪声真值。三类混频、连续变频、低频平滑和分段线性任务各 32 轮，同编号共用底板和采样种子。</p>
+<p>复用第六版候选权重，统一使用 15³ 格点、每个节点每次推理最多一次实数乘法、每段最多两个实数信号。设乘法上限 48、加减法与乘法合计上限 96、通道线长 550 格、存储 120 字、非线性上限默认 20 次。先用定点验证误差筛选候选，再按选定的硬件成本排序。测试失败不会改选。每行节省率为 1 减去研究对象与对照方法的配对总量之比。</p>
+<p>立方体 V6 共享交汇乘积，V5 逐项独立计算。同频直接求值将已学到的频率预先合成，用带相位的余弦计算。自动选实现锁定入选 V6 的频率组，在它和同组直接电路中选成本更低的达标实现。可学习傅里叶独立拟合频率。两种 ReLU 都是单隐藏层，随机稀疏网络有 45% 概率让每个神经元只连接一个输入。</p>
+<p>数据使用 18 位有符号定点，12 位小数。相位按整圈归一化，正余弦使用 1,024 个相位区间及四分之一波对称逻辑。权重固化采用常数移位加法，可改写模式采用乘法器和本地系数触发器。中间寄存器可放在所有激活输出后。单个结果每微秒发射一次，使用 10 ns 参考节拍产生按需捕获脉冲。</p>
+<p>从 SKY130 HD 典型角数据中提取全加器、NAND、两种反相器与 D 触发器的表格。逐门累计面积，插值估计各输出负载与延迟，使用 32 次连续输入转换的惯性延迟仿真估计翻转，并叠加引脚、电线、时钟端功耗与漏电。源代码包另含 256 个向量的稳态活动统计。软件模型中的短脉冲和线延迟是功耗估计的主要不确定性。</p>
+<p>面积是已用标准单元总和。未计闲置底板、配置网络、全局时钟树、外设和封装。结果供同一模型内比较，尚未完成实际布局布线、寄生提取、签核或硅片实测。</p>
+<p><a href="https://skywater-pdk.readthedocs.io/en/main/contents/libraries/foundry-provided.html">SkyWater 单元库</a>　<a href="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/blob/master/flow/platforms/sky130hd/setRC.tcl">OpenROAD 互连参数</a>　<a href="https://github.com/google/skywater-pdk-libs-sky130_fd_sc_hd">单元特性数据</a></p></details>
+<footer class="line"><span>立方体线路实验室　/　硬件篇</span><span>11,064 种电路配置　·　离线重算统计</span></footer>
+</main>
+<script>/*LOGIC*/</script><script>/*DATA*/</script><script>/*APP*/</script>
+</body></html>

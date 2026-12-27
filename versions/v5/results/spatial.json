@@ -1,0 +1,35 @@
+{
+  "9": {
+    "n": 64,
+    "assignments": 12,
+    "fullCenter": 32,
+    "fullDegree": 53,
+    "fullRoute": 61,
+    "matched": 53,
+    "degreeCost": 162.41509433962264,
+    "routeCost": 154.79245283018867,
+    "saved": 0.04693308550185882
+  },
+  "15": {
+    "n": 64,
+    "assignments": 132,
+    "fullCenter": 56,
+    "fullDegree": 63,
+    "fullRoute": 64,
+    "matched": 63,
+    "degreeCost": 244.0952380952381,
+    "routeCost": 216.22222222222223,
+    "saved": 0.11418910131356486
+  },
+  "21": {
+    "n": 64,
+    "assignments": 552,
+    "fullCenter": 58,
+    "fullDegree": 63,
+    "fullRoute": 64,
+    "matched": 63,
+    "degreeCost": 341.3015873015873,
+    "routeCost": 276.63492063492066,
+    "saved": 0.1894707469072643
+  }
+}

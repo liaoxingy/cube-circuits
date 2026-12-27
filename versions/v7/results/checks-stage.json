@@ -1,0 +1,10 @@
+{
+  "n": 5532,
+  "screened": 2766,
+  "checked": 1416192,
+  "waveforms": 177024,
+  "maxLatency": 90.37595157475094,
+  "missing": 0,
+  "worstSlew": 0.2738712531975567,
+  "peakCapRatio": 0.17331403570402065
+}

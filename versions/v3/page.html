@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>立方体线路实验室 3.0 · 函数逼近与布线</title><style>/*STYLE*/</style></head>
+<body>
+<header><div class="shell header"><div class="brand"><svg width="35" height="36" viewBox="0 0 36 38" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M18 2 33 10.5V27.5L18 36 3 27.5V10.5Z M3 10.5 18 19 33 10.5M18 19V36"/><path stroke="#00a089" d="M11 15V23L26 14V23"/><circle cx="11" cy="15" r="2.5" fill="#00a089" stroke="none"/><circle cx="26" cy="23" r="2.5" fill="#00a089" stroke="none"/></svg>立方体线路实验室<small>3.0</small></div>
+<nav id="nav"><button data-v="fit">函数预测</button><button data-v="route">布线与节点</button><button data-v="bench">统计结果</button></nav>
+<div class="row"><button id="explain" class="link">原理说明</button><button class="outline" id="export">导出实验 ↓</button></div></div></header>
+<main class="shell">
+ <div class="intro flex"><div><h1 id="heading"></h1><p id="subtitle"></p></div><span class="badge" id="context"></span></div>
+ <div id="fit">
+ <div class="layout">
+  <article class="stage"><div class="graphTitle flex"><h2 id="sliceTitle">预测曲线</h2><div class="legend"><span>真实值</span><span>预测值</span></div></div>
+   <div class="plot" id="plot" aria-label="横轴是 x，点击或拖动选择单点。上方比较真实函数和预测，下方显示预测减真实的差值。"></div>
+   <div class="strip" id="point"></div>
+  </article>
+  <section class="panel controls">
+   <div class="flex"><h2>实验设置</h2><button id="reset" class="link">恢复示例</button></div>
+   <label class="stack">目标方程<select id="task"></select></label>
+   <div class="stack">训练样本数<div class="seg" id="sizes"><button data-v="16">16</button><button data-v="32">32</button><button data-v="64">64</button><button data-v="128">128</button></div></div>
+   <div class="columns2"><label class="stack">采样方式<select id="sampling"><option value="design">按位置选点</option><option value="random">均匀随机</option></select></label><label class="stack">反馈阶数<select id="degree"></select></label></div>
+   <div class="flex subline"><span id="selInfo"></span><button class="link" id="newData">换一批样本 ↻</button></div>
+   <div class="rule"></div>
+   <div class="flex"><h3>查看单点</h3><span class="hint">每个变量取 −1 到 1</span></div>
+   <div id="inputs"></div>
+   <div class="tip" id="hint"></div>
+  </section>
+ </div>
+ <div class="metrics" id="metrics"></div>
+ <div class="layout even">
+  <section class="panel"><div class="flex"><h2 id="fieldTitle">误差分布</h2><span class="hint" id="fieldNote"></span></div><div class="map" id="field"></div><p class="note" id="mapText"></p></section>
+  <section class="panel"><div class="flex"><h2>同一批新输入</h2><button class="link" id="toBench">查看重复实验 →</button></div>
+   <div id="baseline" class="scroll"></div><p class="note" id="baseNote"></p>
+   <details><summary>查看选阶过程</summary><div id="cv" class="scroll"></div></details>
+  </section>
+ </div>
+ </div>
+ <div id="route" hidden>
+ <div class="layout">
+  <article class="stage"><div class="graphTitle flex"><h2>同一条支线</h2><div class="seg dark" id="routeMode"><button data-v="both">叠加</button><button data-v="before">原始</button><button data-v="after">缩短</button></div></div>
+   <div class="cubeBox"><canvas id="cube" aria-label="三维线路图，拖动旋转"></canvas><div class="legend wires"><span>原始路径</span><span>缩短路径</span><span>锁定交点</span></div><div class="rot">拖动旋转</div></div>
+   <div class="strip" id="wireStrip"></div>
+  </article>
+  <section class="panel controls">
+   <div class="flex"><h2>固定拓扑缩线</h2><button class="link" id="resetRoute">恢复线路</button></div>
+   <div class="stack">每轴格点数<div class="seg" id="side"><button data-v="9">9 × 9 × 9</button><button data-v="15">15 × 15 × 15</button><button data-v="21">21 × 21 × 21</button></div></div>
+   <div class="flex"><label for="seed">线路种子</label><div class="row"><input type="number" id="seed" value="892" min="1" max="999999"><button class="outline" id="newNet">换图 ↻</button></div></div>
+   <label class="stack">高亮支线<select id="path"></select></label><div id="pathInfo"></div>
+   <div class="rule"></div><p class="note" id="wireNote"></p><div class="tip" id="verify"></div>
+  </section>
+ </div>
+ <div class="metrics" id="structMetrics"></div>
+ <div class="layout even"><section class="panel"><div class="flex"><h2>分节点怎样协作</h2><span class="hint">纵轴为对数刻度</span></div><div id="history"></div><p class="note" id="historyNote"></p></section>
+  <section class="panel"><div class="flex"><h2>底面部分和</h2><div class="seg" id="wMode"><button data-v="star">分别送回</button><button data-v="tree">沿途合并</button></div></div><div id="tree"></div><p class="note" id="treeNote"></p></section>
+ </div>
+ <section class="panel gap"><div class="flex"><h2>每个读出节点贡献了多少</h2><button id="toFit" class="link">修改输入 →</button></div><p id="nodeNote" class="note"></p><div id="nodeTable" class="scroll"></div></section>
+ </div>
+ <div id="bench" hidden>
+ <section class="panel"><div class="flex"><h2>训练样本数与预测误差</h2><span class="hint">16 轮平均测试 RMSE</span></div><div class="scroll" id="benchTable"></div><p class="note">每轮更换线路与数据种子。每种样本数独立选阶，使用相同的 1,024 个测试点配对比较。颜色越深，表示同一道题的误差越小。不同目标的量纲和幅度有差异。</p></section>
+ <section class="panel gap"><div class="flex"><h2>每种设置改变了什么</h2><span class="hint">每轮训练 64 组</span></div><div class="scroll" id="methodTable"></div><p class="note">随机采样单独选阶。固定步长、直接多项式和等角方向对照沿用立方体选出的阶数。直接多项式不使用线路，等角方向对照保留递推并改用人工分布的方向。三维时使用球面方向。最右列显示按位置选点优于均匀随机采样的轮数。</p></section>
+ <section class="panel gap"><h2>布线长度与单向交汇</h2><div class="scroll" id="wireTable"></div><p class="note">三种尺寸各 128 张独立线路图。总长只统计 4 条分支在立方体内部的路径，按每个输入孔累计。底面汇总线另计，以压缩前的二元读出点为基础比较两种汇总方式。缩短率按累计步数计算。</p></section>
+ <div class="tips"><p>这组数据只检验给定区间内、无噪声的函数逼近。频率很高时，本版多项式模型无法分辨快速振荡。R² 为负说明该次测试的误差超过了直接预测测试均值的误差。</p></div>
+ </div>
+ <footer class="flex"><span>立方体线路实验室　/　03</span><span>本地运算　·　无需联网</span></footer>
+</main>
+<dialog id="guide"><div class="flex"><h2>原理说明</h2><button id="close" class="outline">关闭</button></div><article>
+<h3>次数、维数与秩</h3><p>多项式对一个变量连续求导，得到非零常数时的次数是它的次数。对一般函数没有这样的有限整数。这里用有限个特征做区间逼近。d 个变量、最高总次数 K 的多项式空间有 C(d+K,K) 个单项式。样本特征矩阵的秩还取决于实际的样本位置和线路方向，不能超过样本数与独立项数。</p>
+<h3>固定走线怎样产生特征</h3><p>顶面各孔复制一个带符号的变量，四等分后向东南西北各走一步并下行。每个内部层最多横移两次，每次横移的概率为 0.55，碰壁就进入下一层。不同孔的支线在同格相遇时，按固定铺线顺序把先铺信号除以到其起点的直线距离，注入后铺支线。路径保持线性。</p>
+<p>用单位输入测出交点对变量的响应向量，用绝对值之和归一化。每个读出节点获得一个范围在 [−1,1] 的投影 u，优先挑选方向差异大的交点。角度相同的信号无需重复读取。单变量选 1 个，二元最多 12 个，三元最多 28 个。</p>
+<h3>局部反馈与总误差</h3><p>T₀ = 1，T₁ = u，Tₖ₊₁ = 2uTₖ − Tₖ₋₁。每次乘法使用原来的 u 与上一次局部输出。各节点先求加权和，再把部分和发给总节点。训练时总节点向所有节点广播每个样本的残差，每轮还交换统一步长、方向系数与少量汇总量。分节点只保存自己的特征、权重和更新方向。拟合用带微小正则的共轭梯度法。推理无需目标值。</p>
+<h3>如何选择样本和阶数</h3><p>一元在区间两端加密，二元、三元从候选位置中逐个选择能补足现有信息的点，选完才计算目标值。若改成均匀随机，则从整个区间独立抽点。自动阶数依据训练集内部的三折验证误差选择，再用全部训练样本拟合。按位置选点时端点或角点始终留在拟合部分。独立测试集不参与以上操作。切换到手动阶数可以做探索性比较。</p>
+<h3>缩短线长与减少读出系数</h3><p>每支线的下行总距离等于高度。固定首步、首次下行、所有交汇点及最后下行，逐段寻找更短且不会穿过其他支线的路径。重新建立图，逐一比较交汇方向、次序和系数。步数下界忽略障碍物，实际结果不保证全局最短。底面汇总假设有独立的读出通道，允许途中加法。统计不包括额外通道成本、时延和电气损耗。</p>
+<p>训练完成后把同阶多项式合并，从高阶向低阶消去冗余，保留能重构原函数的节点。若数值不稳定便保留原读出。分节点表中的数值来自压缩后的真实逐格传播。拟合图采用等价的预计算投影以加快绘图。</p>
+<h3>怎样理解结果</h3><p>RMSE 是均方根误差，MAE 是平均绝对误差。95% 分位给出覆盖约 95% 测试点的绝对误差。误差图显示固定切面上的密集网格，统计数据覆盖所有独立测试点，两者的最大值可以不同。导出文件包含本轮训练样本、测试点、压缩前后的参数、线路和选阶记录。</p>
+</article></dialog>
+<script>/*GRID*/</script><script>/*FIT*/</script><script>/*REDUCE*/</script><script>const Summary=/*SUMMARY*/;</script><script>/*VIEW*/</script>
+</body></html>

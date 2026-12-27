@@ -1,0 +1,9 @@
+#wires5{width:100%;padding:0 9px;flex:1;display:flex;align-items:center}#wires5 svg,#series5 svg,#slice5 svg{display:block;width:100%;height:auto}
+#slice5{margin:12px auto 7px;max-width:1080px}#series5{margin:16px auto 4px;max-width:1000px}
+#xy5 label{display:flex;align-items:center;gap:11px;font:14px var(--mon)}#xy5 output{min-width:50px;text-align:right}
+#tones5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tones5 button{display:flex;flex-direction:column;align-items:center;padding:7px;color:#446476;background:#f3f6f7;border-radius:7px;font:600 15px var(--mon);gap:3px;border:1px solid transparent}
+#tones5 small{font:11px "Microsoft YaHei",system-ui,sans-serif}#tones5 .used{background:#e4f6ee;color:#006d58}#tones5 .blocked{background:#f6f5f4;color:#887c72}#tones5 .on{border-color:currentColor;box-shadow:0 0 0 1px currentColor inset}
+#detail5{min-height:66px}#jump5{margin-top:6px}#epoch5{margin-top:10px}#mix .controls{gap:14px}#mix .strip b{font-size:clamp(16px,1.68vw,24px)}
+.divider5{font-size:17px;font-weight:600;color:#516673;margin:30px 0 14px}
+@media(min-width:841px) and (max-width:1060px){nav{gap:14px}nav button{font-size:14px}}
+@media(max-width:600px){#mix .controls{gap:10px}#jump5 button{font-size:11px;padding:5px}#index5{font-size:12px}#tones5 button{font-size:13px}#wires5{padding:0 1px}#mix .strip b{font-size:15px}nav{gap:5px}nav button{font-size:13px}#mix h2{font-size:15px}#mix .stage .hint{font-size:10px}#mix .metrics small{font-size:11px}}

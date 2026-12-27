@@ -1,0 +1,43 @@
+<div id="mix">
+ <div class="layout">
+  <article class="stage">
+   <div class="graphTitle flex"><h2 id="wireTitle">乘法交汇路径</h2><span class="hint" id="mixSeed"></span></div>
+   <div id="wires5"></div>
+   <div class="player"><button id="turn5">复位</button><input id="theta5" type="range" min="-180" max="180" step="1" value="28" aria-label="旋转立方体"><output id="degrees5"></output></div>
+   <div id="mixRead" class="strip"></div>
+  </article>
+  <section class="panel controls">
+   <div class="flex"><h2>混频实验</h2><button class="link" id="reset5">恢复示例</button></div>
+   <label class="stack">目标信号<select id="task5"></select></label>
+   <div class="stack">训练点数<div class="seg" id="n5"><button data-v="32">32</button><button data-v="64">64</button><button data-v="128">128</button></div></div>
+   <label class="stack">输入孔与交汇规则<select id="scheme5"></select></label>
+   <div class="stack"><div class="flex"><span>沿线路追踪分量</span><span class="hint">点击切换</span></div><div id="tones5"></div></div>
+   <div id="detail5" class="tip"></div>
+   <div class="flex"><button class="link" id="rewire5">更换线路 ↻</button><button class="link" id="new5">换函数与样本 ↻</button></div>
+  </section>
+ </div>
+ <div class="metrics" id="numbers5"></div>
+ <section class="panel">
+  <div class="flex wrap"><h2>预测曲线</h2><div class="swatches"><span>目标函数</span><span>仅主频</span><span>所选方法</span></div></div>
+  <div id="slice5"></div>
+  <div class="columns2" id="xy5"><label>x <input id="mx5" type="range" min="-1" max="1" step=".01" value=".42"><output id="mxv5"></output></label><label>y <input id="my5" type="range" min="-1" max="1" step=".01" value="-.3"><output id="myv5"></output></label></div>
+  <div class="tip inset" id="lookup5"></div>
+  <p class="note" id="formula5"></p>
+ </section>
+ <div class="layout even gap">
+  <section class="panel"><div class="flex"><h2>总节点读出了什么</h2><span class="hint">当前查询点</span></div>
+   <div id="weights5" class="scroll"></div><p class="note">A、B 是从带标签的训练散点中估计的两个角频率向量。候选分量需要真实交点。模型根据训练残差选取读出项，未选中的中间信号仍可以参与下一级乘法。</p></section>
+  <section class="panel"><div class="flex"><h2>固定样本，换一种接法</h2><button id="more5" class="link">多轮结果 →</button></div><div class="scroll" id="compare5"></div>
+   <p class="note">可达数统计线路能生成的候选分量。路径步数把每个可达分量从输入、交汇到底面中心的传输分别累加，重复段重复计数。缺失分量会使步数降低，应在覆盖相同的情况下比较。</p></section>
+ </div>
+ <section class="panel gap"><div class="flex wrap"><h2>混频支路能记住什么</h2><button class="link" id="archive5">导出所选批次状态 ↓</button></div>
+  <p class="note">这是独立的在线实验，使用当前线路与函数种子，固定按可达频率选孔。先用 64 个无噪声样本校准主频，随后每批接收 24 个带噪声的新标签。两条曲线分别展示是否允许恢复保存的增益。滑动到第 43 或 55 批可查看旧规律如何重新出现。</p>
+  <div id="series5"></div>
+  <div class="flex"><div class="seg" id="jump5"><button data-v="8">第 8 批</button><button data-v="35">第 35 批</button><button data-v="43">第一次重现</button><button data-v="55">第二次重现</button></div><output class="summaryTag" id="index5"></output></div>
+  <input type="range" min="1" max="66" id="epoch5" value="43" aria-label="混频回放批次">
+  <div id="message5" class="tip inset"></div>
+  <div id="live5" class="scroll"></div>
+ </section>
+ <section class="panel gap"><h2>这一版怎样验证立方体的作用</h2><p class="note">每对孔传输主频的同相与正交信号。A、B 在一个交点做复数乘法或共轭乘法，可以分别生成 A+B、A−B。中间信号只能沿接收支线向下传播，再与 A 或 B 在更深处相乘。按可达频率选孔时，先扫描 132 种有序孔对配置，优先让不同频率都能到达，再选候选传输总步数更少的接法。选孔不需要知道目标用到了哪些候选项。</p>
+  <p class="note">不限线路的对照可直接计算所有候选项。它和六种频率齐全的立方体使用相同的读出算法。原有的节点记忆和频谱页保留第四版设置，便于分开复核。</p></section>
+</div>

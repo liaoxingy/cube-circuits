@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>立方体线路实验室 6.0 · 资源与精度</title><style>/*STYLE*/</style></head>
+<body>
+<header><div class="frame bar">
+ <div class="brand"><svg viewBox="0 0 38 42" width="36" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 2 36 11V30L19 40 2 30V11ZM2 11 19 20 36 11M19 20V40"/><path stroke="#009b7c" d="M10 16V26L28 15V26"/><circle cx="10" cy="16" r="2" fill="#009b7c" stroke="none"/><circle cx="28" cy="26" r="2" fill="#009b7c" stroke="none"/></svg>立方体线路实验室 <span>6.0</span></div>
+ <nav id="menu"><button data-k="budget">相同预算</button><button data-k="goal">相同精度</button><button data-k="map">逐格布线</button><button data-k="rules">实验口径</button></nav>
+ <button class="outline" id="export">导出表格 ↓</button>
+</div></header>
+<main class="frame">
+<div class="flex headline"><div><h1 id="heading"></h1><p id="intro"></p></div><small id="samples"></small></div>
+<section class="panel filters" id="controls">
+ <div class="formLine">
+ <label>任务范围<select id="task"></select></label>
+ <div class="stack">每段通道上限<div id="limit" class="switch"><button data-k="1">1 路</button><button data-k="2">2 路</button><button data-k="4">4 路</button></div></div>
+ <div class="stack">共同预算<div id="preset" class="switch"><button data-k="0">紧凑</button><button data-k="1">标准</button><button data-k="2">宽松</button></div></div>
+ <div class="action"><button class="link" id="reset">恢复默认</button><button class="outline" id="custom">调节上限</button></div>
+ </div>
+ <div id="capSummary"></div>
+ <div id="edit" hidden><div id="budgets"></div><p class="note">按下回车或移开焦点后，页面会按新预算重新选取已训练并通过布线检查的候选。没有可用候选时显示空缺。</p></div>
+</section>
+<div id="budget">
+ <div class="layout">
+  <article class="stage">
+   <div class="flex graphTop"><h2>同一预算下的测试误差</h2><div id="scale" class="switch dark"><button data-k="linear">线性</button><button data-k="log">对数</button></div></div>
+   <div id="barChart" class="chart"></div>
+   <div id="chartFoot" class="foot"></div>
+  </article>
+  <section class="panel side">
+   <div class="flex"><h2>立方体的资源占用</h2><small id="valid"></small></div>
+   <div id="gauges"></div>
+   <div class="hint" id="firstNote"></div>
+   <button id="costLink" class="link">看同一函数能省多少 →</button>
+  </section>
+ </div>
+ <section class="panel gap"><div class="flex wrap"><h2>各模型的实际用量</h2><small>单次推理平均值　·　误差越小越好</small></div>
+  <div class="scroll" id="budgetTable"></div><p class="note">每轮先在资源上限内选验证误差最低的候选，再计算独立测试误差。预算相同，各模型可使用的实际资源不同。有效数是至少有一个候选能部署的任务数。点击模型名可查看布线。</p>
+ </section>
+ <div class="layout gap equal">
+  <section class="panel"><h2>每段通道数量对误差的影响</h2><div class="scroll" id="channelTable"></div><p class="note">各列是可部署轮次的平均测试 RMSE。未能全部部署时，括号标出可部署数与总数。</p><p id="channelPaired" class="hint inset"></p></section>
+  <section class="panel"><h2>哪些候选被排除</h2><div class="scroll" id="rejectTable"></div><p class="note">先按当前通道数检查布线，再检查其余上限。“未布通”指给定搜索次数内未找到合法方案。计数按候选电路统计。</p></section>
+ </div>
+ <section class="panel gap"><div class="flex wrap"><h2>六类任务分别表现如何</h2><small>相同上限 · 每类 32 轮</small></div><div class="scroll" id="allTable"></div>
+ <p class="note">混频题的函数由两个主频及其组合生成。连续变频、低频平滑和分段线性题用于观察模型面对其他规律时的表现。未能全部部署时，括号标出可部署数与总数。</p></section>
+</div>
+<div id="goal" hidden>
+ <section class="panel"><div class="flex wrap"><h2>固定预测函数，比较三种实现</h2><small id="identCount"></small></div>
+ <p class="note">先按验证误差选择 V6 模型，再用完全相同的主频和系数分别编译。只保留三种实现都能在当前预算部署的配对。这里的预测函数相同，无需设误差阈值。</p>
+ <div id="exactCards" class="cards"></div>
+ <div class="scroll" id="exactTable"></div>
+ <div class="hint inset" id="exactNote"></div>
+ <div class="flex wrap costTop"><label for="costSlider">假设一次正弦或余弦相当于多少次加法</label><output id="costText"></output></div>
+ <input type="range" min="0" max="80" step="1" value="0" id="costSlider">
+ <div id="costLine"></div><p class="note">仅做敏感性分析。每次乘法、加法各记一个单位，三角函数按滑块折算。默认 0 仅显示实数乘加数。这里没有测芯片延迟或能耗。</p></section>
+ <section class="panel gap">
+  <div class="flex wrap"><h2>让每个固定模型自动选实现</h2><button class="outline" id="autoMap">查看 4 次上限下的自动部署 →</button></div>
+  <p class="note">每轮先选出能部署的 V6 模型，锁定它的频率与读出系数。若等价的直接求值能布通且满足预算，就选乘加总数更少的实现，平局时优先选通道线长更短的。程序在部署前选一次，推理时只执行选好的电路。</p>
+  <div class="scroll" id="autoTable"></div><p class="note">每行独立改变非线性上限，其他预算保持不变。两项节省率均以该行全部可部署的纯 V6 混频实现为基准。这里按实数乘加数选方案，上方的三角函数成本滑块只用于估算。</p>
+ </section>
+ <section class="panel gap">
+  <div class="flex wrap"><h2>达到同一个误差目标</h2><div class="row"><label>RMSE 上限<select id="target"><option value=".05">0.05</option><option value=".1">0.10</option><option value=".2">0.20</option><option value=".3">0.30</option></select></label>
+  <label>优先节省<select id="objective"><option value="ops">乘加总数</option><option value="mul">实数乘法</option><option value="wire">通道线长</option></select></label></div></div>
+  <p class="note">按验证集挑选达到目标且成本最低的候选。测试集只做最终核验。每一行单独取该方法和 V6 都达标的任务计算平均用量。正值为 V6 节省，负值为 V6 多用。</p>
+  <div id="goalTable" class="scroll"></div>
+  <div class="hint inset" id="goalNote"></div>
+  <div id="hitTable" class="scroll"></div>
+  <p class="note">每个候选只用验证误差选择一次，测试不合格时不会回头换另一个。没有共同达标的任务就不计算节省率。</p>
+ </section>
+ <section class="panel gap">
+  <div class="flex wrap"><h2>限制非线性调用，哪些模型还能达标</h2><small id="actLabel"></small></div>
+  <div class="scroll" id="actTable"></div>
+  <p class="note">保留当前通道、乘加、线长和存储上限，仅改变非线性调用上限。一次正弦、余弦或 ReLU 各记一次。V6 使用两个主频，每个主频各做一次正弦和余弦，再用乘法合成其他频率。直接求值每个频率用一次余弦。</p>
+ </section>
+</div>
+<div id="map" hidden>
+ <div class="layout">
+  <article class="stage">
+   <div class="flex graphTop"><h2 id="mTitle">实际布线</h2><div id="wireMode" class="switch dark"><button data-k="crowd">通道</button><button data-k="node">节点</button></div></div>
+   <div id="network" class="chart"></div>
+   <div class="player"><button id="straight">复位</button><input type="range" id="az" min="-180" max="180" value="32" aria-label="旋转布线图"><output id="azv"></output></div>
+   <div class="foot" id="legend"></div>
+  </article>
+  <section class="panel side"><h2>检查一轮部署</h2>
+   <div class="duo"><label>具体任务<select id="inspectTask"></select></label><label>轮次<select id="trial"></select></label></div>
+   <label>模型<select id="method"></select></label>
+   <div id="mapInfo"></div><div id="mapNote" class="hint"></div>
+   <button id="saveModel" class="outline">导出此电路与权重 ↓</button>
+  </section>
+ </div>
+ <section class="panel gap"><div class="flex wrap"><h2>在已布线的模型上查询</h2><small>坐标取值范围 [−1, 1]</small></div>
+  <div class="duo" id="coordinates"><label>x <input type="range" min="-1" max="1" step=".01" value=".42" id="x"><output id="xv"></output></label><label>y <input type="range" min="-1" max="1" step=".01" value="-.30" id="y"><output id="yv"></output></label></div>
+  <div id="prediction" class="hint"></div>
+  <div class="scroll" id="nodeTable"></div>
+  <p class="note">节点名称后的数字是信号编号。0 和 1 分别为坐标 x 和 y。乘法节点与加法节点各占独立格点。底面使用加法树，中心点再加上输出偏置。每个点最多执行一次实数乘法。</p>
+ </section>
+</div>
+<div id="rules" hidden>
+ <div class="layout equal">
+  <section class="panel article"><h2>通道和线长如何计数</h2>
+   <p>模拟空间是 15³ 立方体。输入 x 和 y 固定在顶面的 (4,7,0) 和 (10,7,0)，底面中心 (7,7,14) 为唯一输出。沿用第五版 100 条支线生成的垂直通路和交点。各层增加可编程水平连线，走过的新增段也计费。信号不能上行。</p>
+   <p>每段相邻格点最多承载 1、2 或 4 个实数信号。同一个信号共享主干只计一次，分叉后各算各的。相反方向占用同一段的总通道数也受约束。同相和正交信号分开计数。底面合并后只占一路。</p>
+   <p><b>通道线长</b>是每一格上实际占用的实数通道数之和。<b>去重段长</b>把相同的无向单位段只算一次。例如两路不同信号共行 5 格，通道线长是 10 格，去重段长是 5 格。两项都只统计用到的线路，未计固定底板上闲置的连线。</p>
+   <p>映射时，两个变量相乘必须占用第五版的交点。常量乘法和加法节点可以放在已有线路位置。每条连接用广度优先搜索，优先复用同一信号已有的传输树。每档通道尝试 3 种布局，并保留更窄通道已找到的解。选最短通道线长，平局再看去重段长。结果为实际找到的可行解。</p>
+  </section>
+  <section class="panel article"><h2>计算、存储和样本</h2>
+   <p>每个计算格点最多做一次实数乘法，乘加按一次乘法加一次加法统计。底面局部求和及偏置加法计入总数。正弦、余弦和 ReLU 分开列出，预算中每次记一个非线性调用，实际成本视硬件而异。</p>
+   <p>存储字数等于系数与偏置数量，加每个节点的实数输出寄存器和一个最终输出寄存器。权重在本地存储。未计配置位、布线缓冲、同步寄存器、训练、搜索和查表硬件。只比较固定模型单次推理的资源。</p>
+   <p>每类任务独立生成 32 组。各方法共用 64 个训练点、32 个验证点和 1,024 个测试点。训练与验证标签叠加标准差 0.03 的高斯噪声。只用验证集选模型，用无噪声测试真值核验。每一格报告逐轮 RMSE 的平均值。不同任务同编号复用随机种子。</p>
+   <p>六类函数包括和差频、两级交汇、两级叠加、连续变频、平滑低频与分段线性。结果只代表本次模型宽度、训练方法、采样范围和布局搜索预算。所有对照均为软件仿真。</p>
+  </section>
+ </div>
+ <section class="panel gap article"><h2>六种实现分别做什么</h2>
+ <p><b>立方体 V6</b> 估计两个主频，按训练残差选择和差频及二级组合。在同一格点只允许一次实数乘法。共享首级乘积，单一符号的复数乘法可以选择三乘五加或四乘两加，保留满足资源要求的方案。</p>
+ <p><b>V5 逐项混频</b> 使用相同系数，但每个混频项独立计算，各层复数乘法均为四乘两加。为对齐口径，按照第六版的布局和通道规则重新布线。</p>
+ <p><b>同频直接计算</b> 将立方体学到的各频率向量预先组合，把同相与正交权重转换成幅度和相位。推理时每项只需计算一个带相位的余弦。此项是等价编译对照。</p>
+ <p><b>可学习傅里叶网络</b> 采用独立的余弦隐藏单元。先估计主频，再对残差逐项搜索新频率，联合精调频率和权重。候选宽度 1 至 12。</p>
+ <p><b>全连接与随机稀疏 ReLU</b> 使用单隐藏层。随机网络以 45% 概率使一个神经元只连接某一个输入，其余连接两个输入。两者都用 Adam 训练全部保留的权重，每种宽度 2 次初始化，每次最多 620 步。候选宽度从 2 到 20。</p></section>
+</div>
+<footer class="flex"><span>立方体线路实验室　/　06</span><span>本机计算　·　离线实验</span></footer></main>
+<script>/*CORE*/</script><script>/*DATA*/</script><script>/*APP*/</script></body></html>

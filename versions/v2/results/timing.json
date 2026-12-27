@@ -1,0 +1,16 @@
+{
+  "version": "v24.21.0",
+  "arch": "x64",
+  "platform": "win32",
+  "warmup": 15,
+  "repeats": 64,
+  "task": "positive",
+  "stat": "median milliseconds",
+  "median": {
+    "random64": 4.681049999999971,
+    "localPositive": 1.6622499999999434,
+    "localSigned": 1.7483500000000163,
+    "inputNLMS": 0.09459999999998558,
+    "split": 0.11329999999998108
+  }
+}

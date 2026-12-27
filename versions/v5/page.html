@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>立方体线路实验室 5.0 · 乘法交汇与记忆</title><style>/*CSS*/</style></head>
+<body>
+<header><div class="shell header">
+ <div class="brand"><svg width="35" height="36" viewBox="0 0 36 38" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M18 2 33 10.5V27.5L18 36 3 27.5V10.5Z M3 10.5 18 19 33 10.5M18 19V36"/><path stroke="#00a089" d="M11 15V23L26 14V23"/><circle cx="11" cy="15" r="2.5" fill="#00a089" stroke="none"/><circle cx="26" cy="23" r="2.5" fill="#00a089" stroke="none"/></svg>立方体线路实验室<small>4.0</small></div>
+ <nav id="nav"><button data-v="mix">乘法交汇</button><button data-v="memory">节点记忆</button><button data-v="spectra">频谱与孔位</button><button data-v="results">对照结果</button></nav>
+ <div class="row"><button id="help" class="link">原理</button><button class="outline" id="download">导出状态 ↓</button></div>
+</div></header>
+<main class="shell"><div class="intro flex"><div><h1 id="headline"></h1><p id="desc"></p></div><div class="badge" id="badge"></div></div>
+/*MIX*/
+<div id="memory" hidden>
+ <div class="layout">
+  <article class="stage">
+   <div class="graphTitle flex"><h2>规律变化与跟踪误差</h2><div class="legend"><span id="referenceLabel">只记误差</span><span>误差与旧权重</span></div></div>
+   <div class="plot" id="timeline" title="点击图表定位批次"></div>
+   <div class="player"><button id="play">▶ 回放</button><input id="epoch" type="range" min="1" max="128" step="1" value="81" aria-label="当前批次"><output id="epochOut"></output></div>
+   <div class="strip" id="readings"></div>
+  </article>
+  <section class="panel controls">
+   <div class="flex"><h2>本批发生了什么</h2><button id="reset" class="link">恢复示例</button></div>
+   <div class="tip" id="event" aria-live="polite"></div>
+   <div class="row eventLinks" id="eventLinks"><button data-v="10">首次生长</button><button data-v="43">查看休眠</button><button data-v="81">旧规律重现</button></div>
+   <div class="rule"></div>
+   <label class="stack">初始信号<select id="flowTask"><option value="fast">上版高频题</option><option value="off">两组非整数频率</option></select></label>
+   <div class="columns2"><label class="stack">对照方法<select id="reference"><option value="history">只记误差</option><option value="instant">只看当前批</option><option value="fixed">固定一阶</option><option value="dense">全部常开</option></select></label>
+   <label class="stack">孔位分配<select id="flowMap"></select></label></div>
+   <div class="stack"><div class="flex"><label for="forget">记忆版保留旧误差的比例</label><output id="decay"></output></div><input type="range" min="0" max=".95" step=".05" id="forget" value=".6"></div>
+   <div class="subline flex"><span id="flowSeed"></span><button id="nextStream" class="link">更换数据流 ↻</button></div>
+   <p class="note">每批先测预测误差，再给 20 个带噪声的新样本更新。图中曲线为更新后在 256 个独立点上的误差。</p>
+  </section>
+ </div>
+ <div class="metrics" id="stats"></div>
+ <div class="layout even">
+  <section class="panel"><div class="flex"><h2>节点内的支路</h2><span id="cellAt" class="hint"></span></div><div id="branches"></div>
+   <p class="note">一阶信号始终保留，可另外启用二至四阶反馈。浅绿为活跃支路，浅黄为休眠支路最近保存的权重。点击分节点查看记录。</p><div id="cellDetail" class="tip inset"></div></section>
+  <section class="panel"><div class="flex"><h2>结构变化记录</h2><span class="hint">点击事件跳到当批</span></div><div id="events"></div><p id="traceNote" class="note"></p></section>
+ </div>
+ <div class="layout even gap">
+  <article class="stage"><div class="graphTitle flex"><h2>追踪一条支线</h2><div id="routing" class="seg dark"><button data-v="raw">原线路</button><button data-v="packed">缩短后</button></div></div>
+   <div id="cube"></div>
+   <div class="player"><button id="angle0">复位</button><input type="range" id="angle" min="-180" max="180" value="37" aria-label="水平旋转立方体"><output id="azimuth"></output></div>
+  </article>
+  <section class="panel controls"><div class="flex"><h2>从输入孔到总节点</h2><span class="hint" id="probeEpoch"></span></div>
+   <div class="seg" id="probe"></div><div class="tip" id="probeText"></div>
+   <div class="columns2"><label class="stack">查询 x<input id="px" type="number" min="-1" max="1" step=".01" value=".42"></label><label class="stack">查询 y<input id="py" type="number" min="-1" max="1" step=".01" value="-.3"></label></div>
+   <div class="scroll" id="parts"></div><p class="note" id="reduceInfo"></p>
+   <p class="note">实线跟踪到分节点，虚线沿原支线把读数送到底面，白线表示底面求和树。滑动角度可旋转。压缩时锁定全部交汇点，只缩短相邻交汇点之间的绕路。</p>
+  </section>
+ </div>
+ <section class="panel gap"><div class="flex"><h2>五种方法在本次数据流上的表现</h2><button class="link" id="toResults">查看 48 组结果 →</button></div><div class="scroll" id="methods"></div>
+  <p class="note">旧误差比例只调节记忆版，对照组沿用默认参数。重现初期取第 81–84 批及第 105–108 批。旧权重只能经过当前批的带标签数据检验后恢复，模型没有得到切换时间。表中指标覆盖整次回放，拖动批次只改变上方读数。</p>
+ </section>
+</div>
+<div id="spectra" hidden>
+ <div class="layout">
+  <article class="stage">
+   <div class="graphTitle flex"><h2>二维频谱与输入孔</h2><span class="hint">角频率 · 弧度 / 坐标单位</span></div>
+   <div id="spectrum"></div>
+   <div class="strip" id="specStrip"></div>
+  </article>
+  <section class="panel controls">
+   <div class="flex"><h2>频率搜索</h2><button class="link" id="defaultSpec">恢复示例</button></div>
+   <label class="stack">训练数据<select id="task"></select></label>
+   <div class="stack">训练点数<div class="seg" id="sizes"><button data-v="16">16</button><button data-v="32">32</button><button data-v="64">64</button><button data-v="128">128</button></div></div>
+   <label class="stack">输入孔位置<select id="map"></select></label>
+   <div class="stack"><div class="flex"><label for="sigma">指数衰减 σ</label><output id="sigmaLabel"></output></div><input id="sigma" type="range" min="0" max="1.5" step=".1" value="0"></div>
+   <p class="note" id="sigmaNotes"></p><div class="tip" id="found"></div>
+   <div class="subline flex"><span id="specSeed"></span><button class="link" id="nextData">换一批输入 ↻</button></div>
+  </section>
+ </div>
+ <div class="metrics" id="specMetrics"></div>
+ <section class="panel"><div class="flex wrap"><h2>固定 y，观察沿 x 的变化</h2><div class="swatches"><span>目标函数</span><span>第三版</span><span>第四版</span></div></div>
+  <div id="signals"></div>
+  <div class="columns2" id="coords"><label>x <input id="cx" type="range" min="-1" max="1" step=".01" value=".42"><output id="xVal"></output></label><label>y <input id="cy" type="range" min="-1" max="1" step=".01" value="-.30"><output id="yVal"></output></label></div>
+  <div class="tip inset" id="single"></div>
+ </section>
+ <div class="layout even gap"><section class="panel"><h2>不同孔位，重新校准读出增益</h2><div id="assignments" class="scroll"></div><p class="note">每个方向占用一对相对的输入孔，分别注入相差 2π/5 的两路余弦。位置可以改变交汇组合和底面线长。只要通道仍然独立，重新拟合权重就能补偿大部分线性差异。</p></section>
+  <section class="panel"><h2>从样本估计频率</h2><p class="note">以实际散点为输入，扣除直流项，再在 820 个候选方向和频率上比较正弦、余弦对残差的解释量。最多保留两个方向，最后连续调整角频率、相位和幅度。估计器只读取训练坐标和输出。</p>
+  <div class="scroll" id="freqTable"></div><p class="note">谱图使用第一轮粗扫分数，亮点表示解释力强。圆圈是连续优化的最终位置。实信号的正负频率互为镜像，故一对圆圈表示一个独立方向。</p></section>
+ </div>
+</div>
+<div id="results" hidden>
+ <section class="panel">/*TABLES*/</section>
+ <section class="panel"><div class="flex wrap"><h2>静态任务的预测误差</h2><div class="seg" id="benchN"><button data-v="16">16 点</button><button data-v="32">32 点</button><button data-v="64">64 点</button><button data-v="128">128 点</button></div></div>
+ <div id="staticResults" class="scroll"></div><p class="note">每格为 16 轮测试 RMSE 的平均值，每轮使用 1,024 个未见点。σ = 0.7 代表指数加权，其余频率方案取 σ = 0。¹ 粗扫对照用入选的网格频率重新拟合。² 最差一轮取频谱加立方体的最大单轮 RMSE。无立方体对照直接用精调的正弦、余弦估计输出。加噪题只污染训练标签。</p>
+ <div class="tip inset" id="blind"></div></section>
+ <section class="panel gap"><div class="flex wrap"><h2>旧规律重现时的误差</h2><span class="hint">两类信号 × 24 套配对种子</span></div><div id="dynamicResults" class="scroll"></div>
+ <p class="note">每条数据流有 128 批，每批 20 个样本。重现初期表示二次项和三次项再次出现后的前四批。只记误差和完整记忆共用相同的生长及休眠规则，区别在于是否保存并检验旧增益。</p></section>
+ <section class="panel gap"><h2>提前唤醒和恢复旧权重，各自有什么作用</h2><div class="scroll" id="isolate"></div><p class="note">四种方案共用 48 条数据流。第二行也用已存权重判断是否唤醒，唤醒后从零开始学习。完整记忆在其中 44 条数据流的重现初期误差更低。最后一行将相移通道直接送给记忆节点，跳过立方体内的交汇。对这批以单方向谐波为主的信号，交汇对精度的影响很小。</p></section>
+ <section class="panel gap"><h2>孔位分配的影响</h2><div class="scroll" id="mapResults"></div><p class="note">静态列跟随上方训练点数选择，底面树长以格为单位。在线列比较完整记忆下的三种分孔方式。这里只在 15³ 网格、两个主方向与可重新校准的读出上比较。频率和输入孔的空间关系没有带来稳定的精度优势。</p></section>
+ <section class="panel gap"><h2>模型的边界</h2><p class="note">高频题的主要结构可以由两个平面波表示，频率连续变化的题目不满足这一条件。首次结构搜索最多选两个频率向量。在线阶段不重新扫描频率，节点可从已校准的信号中选择二至四阶反馈支路。这里测的是已见规律重新出现时的适应速度，没有检验任意新频率、区间外预测或断线容错。</p></section>
+</div>
+<footer class="flex"><span>立方体线路实验室　/　05</span><span>本机计算 · 可离线运行</span></footer></main>
+<dialog id="guide"><div class="flex"><h2>实验原理与操作</h2><button id="close" class="outline">关闭</button></div>
+<article>
+<h3>第五版 · 两个交点产生一个新频率</h3><p>先点 2A−B。第一处交点把 A 乘上 B 的共轭，得到 A−B，再沿接收线继续下行，在第二处交点乘 A，得到 2A−B。切换到“限一次交汇”，查看输出曲线。再试“交点数最多”和“按可达频率选孔”，比较相同覆盖下的路径步数。</p>
+<p>每条主频通道携带一对同相和正交分量。乘法与共轭乘法分别得到和频与差频。模型测试的混频候选共有六种，训练只在这个集合里选择。所有线路均为软件仿真，假定分量可以分通道传输，已知距离衰减可在读出时校准。</p>
+<p>第五版的第一张曲线只使用当前目标的训练点。下方在线回放单独校准主频，逐批打开、关闭和恢复混频支路。顶部按钮导出当前静态模型，回放处按钮导出可续训状态。两类文件均可用源码包的 cube5.js 运行。</p>
+<h3>第四版 · 节点记忆与频谱页</h3><p>节点记忆页默认回放停在第 81 批。第 9 批出现二次谐波，第 33 批改为三次，第 57 批恢复基准，第 81 和 105 批分别重现两种谐波。这些时间只用于生成数据和评估。</p>
+<h3>频率由什么决定</h3><p>从单独的坐标无法确定待学函数的频谱。把带标签散点的值或拟合残差作为信号，估算二维傅里叶分量。σ 大于零时使用指数权重 exp[−σ(x+y+2)]，对应有限样本上拉普拉斯核的实部衰减。实际候选得分还校正了非均匀采样的正弦、余弦相关性。该步骤只从有限样本估计主要频率。</p>
+<h3>频率怎样进入立方体</h3><p>默认 15 个格点一轴，5×5 个输入孔，每孔四支。每个主频使用两个相对的孔。按半径和方向分配时，半径随角频率向量的长度增大，轴向随角度改变。频率的精确值仍保存在模型里，孔位只做近似空间分配。进入支线的信号为两路相移的余弦。</p>
+<h3>每个节点可以决定什么</h3><p>从每个活跃输入孔选一处读出位置，优先选择能接收其他活跃孔信号的交汇点。节点分别观察本支原值 a 和交汇注入 b，选择耦合比例 0、0.5 或 1。归一化后利用 Tₖ₊₁ = 2uTₖ − Tₖ₋₁ 递推局部特征。通过激活额外读出支路改变复杂度，主干路径不重新铺设。</p>
+<p>总节点广播预测残差。各节点维护残差与候选特征的相关统计。连续两批出现足够强、方向一致的证据才申请生长。每批最多激活一条。支路连续七批权重较小时休眠。记忆版保存稳定的强权重。新标签到来后，先验证旧权重能否降低本批误差，再恢复并微调。权重更新使用归一化最小均方算法。</p>
+<h3>读数与保存</h3><p>在线模式用 64 个样本初始校准，随后每批接收 20 个额外的带噪声样本。静态频谱页独立训练。记忆页导出所选批次的可续训状态，频谱页导出当前固定模型，对照结果页导出全部汇总指标。导出的模型可用源码包里的 predict.js 运行。</p></article></dialog>
+<script>/*GRID*/</script><script>/*LEARN*/</script><script>/*SPECTRAL*/</script><script>/*NODES*/</script><script>/*TESTS*/</script>
+<script>/*WIRING*/</script><script>/*MIXER*/</script><script>/*CASES*/</script>
+<script>const Report=/*SUMMARY*/;</script><script>/*UI*/</script></body></html>

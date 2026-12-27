@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立方体线路实验室 · 反馈与微调</title><style>*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#162b38;--muted:#627583;--line:#dbe4e6;--paper:#f4f7f7;--green:#007567;--mint:#e4f5ef;--orange:#ffab68;--mono:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.58 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.25vw,34px);letter-spacing:-.04em;font-weight:720;line-height:1.35}h2{font-size:18px;letter-spacing:-.02em}h3{font-size:15px}b,strong{font-weight:650}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{padding:0;background:none;border:none;font-weight:550;white-space:nowrap}button:active{transform:translateY(1px)}
+button,select,input{outline-offset:3px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #14ae9b}button:hover{color:var(--green)}
+.mono,output,td,.metric,.datum,#status{font-family:var(--mono);font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--line)}.shell{max-width:1316px;width:92%;margin:auto}
+.top,.brand,nav,.actions,.inline,.titleline,.overhead,.legend,.tools,.label,.seg,.intro,.clear,.outline,footer,.swatches{display:flex;align-items:center}
+.top,.titleline,.overhead,.legend,.intro,footer{justify-content:space-between;gap:14px}
+.top{min-height:72px}.brand{font-size:19px;font-weight:700;letter-spacing:-.7px;gap:10px;white-space:nowrap}.brand span{background:var(--mint);font:600 12px var(--mono);color:var(--green);padding:4px 7px;border-radius:5px;letter-spacing:0}
+nav{gap:34px;align-self:stretch}nav button{position:relative;color:var(--muted);align-self:stretch;font-size:15px}nav button.active{color:var(--green);font-weight:700}nav .active:after{position:absolute;bottom:-1px;left:0;right:0;content:'';height:3px;background:var(--green);border-radius:4px 4px 0 0}
+.actions{gap:22px}.inline{gap:10px}.clear,.outline{gap:6px;justify-content:center}.outline{border-radius:8px;border:1px solid #cedadc;padding:7px 13px;font-size:13px;background:white}.outline:hover{border-color:var(--green)}.actions .outline span{margin-left:-6px}.clear{color:var(--muted);font-size:13px}i{border:1.5px solid currentColor;font:600 12px/15px var(--mono);border-radius:50%;width:17px;height:17px}
+.intro{padding:30px 0 23px}.intro p{color:var(--muted);margin-top:6px}.label{font-size:13px;color:var(--muted);gap:9px;white-space:nowrap}.beacon{border-radius:50%;width:7px;height:7px;background:#0eaf8a;box-shadow:0 0 0 4px #dcf3ed}
+.columns{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(395px,1fr);gap:20px}.columns.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.panel,.stage{border-radius:16px;overflow:hidden;min-width:0}
+.panel{background:white;padding:23px 25px;border:1px solid var(--line);box-shadow:0 2px 4px #173e4005}.stage{background:#0d1f2c;display:flex;flex-direction:column;color:#fff;position:relative;isolation:isolate}.board{position:relative;min-height:438px;flex:1;background:radial-gradient(ellipse at 53% 41%,#17384a,#0d1f2c 76%)}.board:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#bdddf115 .85px,transparent 1px);background-size:21px 21px;pointer-events:none}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.overhead,.legend{position:absolute;left:22px;right:22px;pointer-events:none}.overhead{top:19px;align-items:flex-start}.overhead b{font-size:15px}.tools{pointer-events:auto;gap:7px}#visSub{color:#94aebf;font-size:12px;letter-spacing:.4px;margin-top:4px}.legend{bottom:15px;color:#8fa9b8;font-size:12px}.legend div,.swatches{display:flex;gap:18px}.legend div span,.swatches span{display:inline-flex;align-items:center;gap:6px;color:#bfd2d9}.legend div span:before,.swatches span:before{content:'';display:block;width:14px;height:3px;border-radius:2px;background:var(--bar)}.legend div span:last-child:before{height:6px;width:6px;border-radius:50%}
+.seg{border-radius:9px;padding:4px;background:#eff3f4;gap:2px}.seg button{flex:1;color:#5d707c;padding:7px 5px;border-radius:6px;font-size:13px}.seg button.active{color:var(--green);background:white;box-shadow:0 1px 4px #0f2b3520;font-weight:650}.seg button:hover{color:var(--green)}
+.seg.dark,#resetView{background:#0b1e2b8c;border:1px solid #7295a84d;border-radius:8px;color:#a4c4d3}.seg.dark{padding:3px}.seg.dark button{padding:4px 12px;font-size:12px;color:#abc1cf}.seg.dark .active{color:#fff;background:#315165}#resetView{width:35px;height:35px;display:grid;place-items:center}#resetView:hover,.dark button:hover{color:white}
+.strip{border-top:1px solid #3b5262;display:grid;grid-template-columns:repeat(3,1fr);background:#132b3a;min-height:95px;padding:18px 0}.strip>div{padding:0 10%;position:relative}.strip>div+div{border-left:1px solid #385464}.strip small,.result small{display:block;font-size:12px;color:#afc2cd}.metric{font-weight:500;display:block;font-size:clamp(19px,1.9vw,26px);margin-top:4px;line-height:1.35}
+.strip>div:first-child b{color:#61e2d4}.strip>div:nth-child(2) b{color:#ffb780}.strip .metric em{font:normal 12px "Microsoft YaHei";margin-left:5px}
+.knobs{display:flex;flex-direction:column;gap:17px}.link{color:var(--green);font-size:13px;font-weight:550}.link:hover{text-decoration:underline}.field,.range{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:8px;font-size:14px}.field>:last-child{justify-self:end}
+select,input[type=number]{border:1px solid #d1ddde;border-radius:7px;background-color:#fff;min-width:0;padding:7px 10px;font-size:13px;line-height:1.6}select{padding-right:23px;max-width:100%;height:37px}
+.field select{width:235px;max-width:100%}.forLearning,.knobs>div[id$=Controls]{display:grid;gap:14px}.range output{text-align:right;color:var(--green);font-size:15px;font-weight:600}.range input{width:100%;grid-column:1/-1;margin:0;appearance:none;height:18px;background:linear-gradient(to right,var(--green) var(--v),#dee8e6 var(--v)) center/100% 5px no-repeat;cursor:pointer;accent-color:var(--green)}.range input::-webkit-slider-thumb{appearance:none;background:var(--green);border:3px solid white;box-shadow:0 0 0 1px var(--green),0 1px 5px #05493f44;width:16px;height:16px;border-radius:50%}.ends{display:flex;justify-content:space-between;grid-column:1/-1;font-size:11px;color:var(--muted);margin-top:-4px}
+.result{border-radius:10px;padding:14px 16px;background:#ebf6f3;color:var(--green);margin-top:auto}.result.warn{background:#fff3e7;color:#9f5119}.result>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.result small{color:currentColor}.result b{font-weight:600;font-size:23px}.result p{border-top:1px solid #457b731f;padding-top:9px;margin-top:10px;display:flex;justify-content:space-between;gap:6px;font-size:12px}.result p strong{font-size:13px}
+.interpret,.note,#details p{font-size:13px;line-height:1.75;color:var(--muted)}.interpret{min-height:45px}.interpret strong,#details strong{color:var(--ink)}
+.lower,#compare>.columns,#compare>.panel:not(:first-child),#wiring{margin-top:20px}
+.inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:15px;gap:9px}.inputs label{background:#f5f8f8;border:1px solid #e0e7e8;border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:7px 10px;gap:6px;color:#617783;font:14px var(--mono)}.inputs label em{font-style:normal;white-space:nowrap}.inputs input{background:transparent;flex:1;width:60%;text-align:right;font:15px var(--mono);padding:3px 0;border:none;color:var(--ink);font-weight:600}.inputs label:focus-within{border-color:var(--green)}.inputs label.lit{background:#e6f7f4;color:#007b69;border-color:#a4e4d6}.inputs label.back{background:#fff3e7;color:#ae5f23;border-color:#ffdbb9}.note,#details p{margin-top:12px}.lineEq{padding:12px 14px;background:#f3f6f7;border-radius:8px;font:15px/1.75 var(--mono);margin-top:15px;overflow-wrap:anywhere}
+.divider{border-top:1px solid var(--line)}#seed{width:112px;font:14px var(--mono);padding-block:9px}.primary{border-radius:9px;background:var(--green);color:white;padding:10px}.primary:hover{background:#07584f;color:white}.trace svg,#loss svg{display:block;width:100%;height:auto}.trace{border-radius:8px;background:#f3f7f7;padding:6px}#loss{margin:16px 0}.swatches span{color:var(--muted);font-size:12px}.swatches span:first-child{--bar:#da7e30}.swatches span:nth-child(2){--bar:#586fb0}.swatches span:last-child{--bar:#07826d}
+.wrap{flex-wrap:wrap}.scroll{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;color:#2d4553;white-space:nowrap}td,th{padding:10px 12px;border-bottom:1px solid #e5ecec}th{font-weight:500;font-size:12px;color:var(--muted);background:#f4f7f7}td:first-child,th:first-child{text-align:left;font-family:inherit}tr:last-child td{border:none}td span{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:var(--muted)}td.good{color:var(--green);font-weight:bold}.bar{display:inline-block;background:#e9efef;width:100%;height:7px;border-radius:4px;overflow:hidden}.bar b{display:block;height:100%;background:#26a895}.barcell{min-width:110px;width:20%}td.desc{text-align:left;font:12px "Microsoft YaHei";color:var(--muted)}
+footer{padding:27px 0;color:#718691;font-size:12px}dialog{width:min(665px,94%);max-height:85vh;padding:0;border:0;border-radius:17px;color:var(--ink);box-shadow:0 30px 100px #00182250}dialog::backdrop{background:#061a29a6}dialog .titleline{background:white;border-bottom:1px solid var(--line);padding:18px 24px;position:sticky;top:0}article{padding:4px 25px 28px;line-height:1.9}article h3{margin-top:16px;color:var(--green)}article p{margin-top:6px;color:#485e6c}
+@media(max-width:1050px){.shell{width:95%}.columns{gap:15px;grid-template-columns:minmax(0,1.28fr) minmax(355px,1fr)}.panel{padding:18px}.brand{font-size:17px;gap:7px}nav{gap:20px}.actions{gap:13px}.legend div,.swatches{gap:11px}.strip>div{padding:0 8%}.field select{width:215px}.intro p{max-width:580px}}
+@media(max-width:820px){.top{flex-wrap:wrap;padding-top:12px;gap:8px}nav{order:3;width:100%;justify-content:space-evenly;height:45px;gap:15px}nav button{flex:1}.shell{width:94%}.columns,.columns.equal{grid-template-columns:minmax(0,1fr)}.label{display:none}.intro{padding:20px 0 15px}.intro p{font-size:13px}.strip{min-height:75px;padding:13px 0}.stage,.panel{border-radius:13px}.board{min-height:400px}.knobs{gap:14px}.field select{width:265px}.interpret{min-height:auto}.result b{font-size:21px}}
+@media(max-width:520px){.brand{font-size:16px}.brand svg{width:26px}.brand span{padding:3px 5px}.clear{font-size:0;gap:0}.actions{gap:12px}.actions .outline{padding:6px 9px}.actions .outline span{display:none}.intro p{line-height:1.7}.overhead,.legend{left:13px;right:13px}.overhead{top:12px}.overhead b{font-size:13px}.legend{bottom:10px;font-size:11px}.legend>span{display:none}.seg.dark button{padding:3px 9px}#visSub{font-size:11px}.board{min-height:345px}.strip small{font-size:11px}.strip .metric{font-size:17px}.strip>div{padding:0 9px}.panel{padding:16px}.field select{width:206px}.inputs{gap:6px}.inputs label{padding:6px;gap:3px}.inputs input{font-size:14px}.inputs label em{font-size:13px}.knobs{gap:12px}.field,.range{font-size:13px}.inline{gap:6px}.inline select{padding:6px}#compRule,#compData{max-width:100%}.label{white-space:normal}footer{font-size:11px}.result p{font-size:11px}.result p strong{font-size:12px}.titleline h2{font-size:16px}.swatches{flex-wrap:wrap}.inline button{font-size:12px}.inline select{font-size:12px}.range input{height:24px}}
+@media(max-width:360px){.field select{width:180px}.brand span{display:none}.inputs label{padding:4px}.inline{gap:4px}.seg button{font-size:12px}.inputs input{font-size:12px}.strip .metric{font-size:15px}}
+</style></head>
+<body>
+<header><div class="shell top">
+ <div class="brand"><svg width="35" height="38" viewBox="0 0 36 38" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M18 2 33 10.5V27.5L18 36 3 27.5V10.5Z M3 10.5 18 19 33 10.5M18 19V36"/><path stroke="#0b9e8e" d="M11 15V23L26 14V23"/><circle cx="11" cy="15" r="2.7" fill="#0b9e8e" stroke="none"/><circle cx="26" cy="23" r="2.7" fill="#0b9e8e" stroke="none"/></svg>立方体线路实验室<span>2.0</span></div>
+ <nav id="nav" aria-label="主导航"><button data-page="feedback" class="active">反馈实验</button><button data-page="design">线路设计</button><button data-page="compare">对照实验</button></nav>
+ <div class="actions"><button id="help" class="clear"><i>?</i> 原理</button><button id="export" class="outline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3V16m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 导出<span>实验</span></button></div>
+</div></header>
+<main class="shell">
+ <div class="intro"><div><h1 id="title">把输出送回输入</h1><p id="sub">先读一个孔，再用它的输出调节其他孔的增益。拖动反馈强度，观察乘积怎样变化。</p></div><div class="label" id="topMeta"><span class="beacon"></span><span id="status"></span></div></div>
+ <section class="columns" id="topGrid">
+  <div class="stage">
+   <div class="board"><canvas id="cube" aria-label="可拖动旋转的三维立方体线路图"></canvas>
+    <div class="overhead"><div><b id="visTitle">信号路径</b><div id="visSub" class="mono"></div></div><div class="tools"><div class="seg dark" id="view"><button data-v="focus" class="active">聚焦</button><button data-v="all">全图</button></div><button id="resetView" title="复位视角" aria-label="复位视角"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg></button></div></div>
+    <div class="legend"><div id="legend"></div><span>拖动旋转</span></div>
+   </div>
+   <div class="strip" id="flow"></div>
+  </div>
+  <section class="panel knobs" id="feedPanel">
+   <div class="titleline"><h2>反馈设置</h2><button id="restore" class="link">恢复初始值</button></div>
+   <div class="seg" id="mode"><button data-v="gate" class="active">调节增益</button><button data-v="loop">直接相加</button><button data-v="learn">误差校准</button></div>
+   <div class="forLearning">
+    <label class="field">目标运算<select id="rule"></select></label>
+    <label class="field">训练输入<select id="dataMode"><option value="mix">64 组混合输入</option><option value="unit">9 组单孔输入</option><option value="mixed9">9 组混合输入</option><option value="rows">3 组整排输入</option></select></label>
+   </div>
+   <div id="gateControls">
+    <label class="field">预读方式<select id="source"><option value="one">自动选择 · 最多 1 孔</option><option value="two">自动选择 · 最多 2 孔</option></select></label>
+    <div class="range"><label for="alpha">反馈强度 γ</label><output id="alphaOut"></output><input id="alpha" type="range" min="-1" max="2" step=".05" value="1"><div class="ends"><span>−1 反向</span><span>0 关闭</span><span>1 原值</span><span>2 放大</span></div></div>
+   </div>
+   <div id="learnControls" hidden>
+    <div class="range"><label for="epochs">学习轮数</label><output id="epochsOut"></output><input id="epochs" type="range" min="0" max="48" value="24"></div>
+    <div class="range"><label for="rate">更新步长 η</label><output id="rateOut"></output><input id="rate" type="range" min="0" max="1.95" step=".05" value=".65"></div>
+   </div>
+   <div id="loopControls" hidden>
+    <label class="field">回送位置<select id="loopPort"></select></label>
+    <div class="range"><label for="beta">回送系数 β</label><output id="betaOut"></output><input id="beta" type="range" min="-1.5" max="1.5" step=".01" value=".3"></div>
+    <div class="range"><label for="rounds">计算轮数</label><output id="roundsOut"></output><input id="rounds" type="range" min="2" max="24" value="12"></div>
+    <div id="trace" class="trace"></div>
+   </div>
+   <div class="result" id="result"></div><p class="interpret" id="interpret" aria-live="polite"></p>
+  </section>
+  <section class="panel knobs" id="designPanel" hidden>
+   <div class="titleline"><h2>线路设置</h2><button id="defaults" class="link">重置线路</button></div>
+   <div class="seg" id="wall"><button data-v="turn">顺时针转向</button><button data-v="down">碰壁下落</button><button data-v="wrap" class="active">四边相接</button></div>
+   <div class="field"><label for="seed">线路种子</label><div class="inline"><input type="number" id="seed" min="0" max="999999" value="892"><button id="shuffle" class="outline">换一张图</button></div></div>
+   <label class="field">影响因子<select id="kernel"><option value="power">幂律衰减　1 / dᵖ</option><option value="exp">距离作指数　qᵈ⁻¹</option></select></label>
+   <div class="range"><label id="paramLabel" for="param">衰减指数 p</label><output id="paramOut"></output><input id="param" type="range" min=".5" max="3" step=".05" value="1"></div>
+   <div class="range"><label for="prob">各层继续横移的概率</label><output id="probOut"></output><input id="prob" type="range" min="0" max="1" step=".01" value=".42"></div>
+   <div class="divider"></div><div class="titleline"><h3>局部改线</h3><div class="inline"><select id="focus"></select><select id="direction" aria-label="初始方向"><option value="0">东支</option><option value="1">南支</option><option value="2">西支</option><option value="3">北支</option></select></div></div>
+   <div class="range"><label for="wind">所选孔的横移偏向</label><output id="windOut"></output><input id="wind" type="range" min="-2" max="2" step=".1" value="0"></div>
+   <button class="primary" id="oneLine">只重布这一支</button>
+   <p class="interpret" id="wireNote"></p>
+  </section>
+ </section>
+ <div class="columns lower" id="bottomGrid">
+  <section class="panel" id="inputPanel">
+   <div class="titleline"><h2>试一组输入</h2><div class="inline"><button class="link" id="example">示例</button><button class="link" id="roll">随机</button><button class="link" id="zero">清零</button></div></div>
+   <div class="inputs" id="inputs"></div>
+   <p class="note">顶面 9 个孔按行编号。修改数值只改变本次输入，训练集和测试集保持不变。</p>
+  </section>
+  <section class="panel"><div class="titleline"><h2 id="detailTitle">反馈路径</h2><button class="link" id="next">比较各方法 →</button></div><div id="details"></div></section>
+ </div>
+ <section id="wiring" hidden>
+  <section class="panel"><div class="titleline"><h2>孔位响应与末端读数</h2><label class="inline">查看<select id="terminalView"><option value="summary">9 路汇总</option><option value="each">36 条支线</option></select></label></div>
+   <div class="scroll" id="terminals"></div><p class="note" id="termNote"></p>
+  </section>
+ </section>
+ <section id="compare" hidden>
+  <section class="panel">
+   <div class="titleline wrap"><h2>同一批输入的测试结果</h2><div class="inline wrap"><select aria-label="运算选择" id="compRule"></select><select aria-label="样本选择" id="compData"></select><button id="changeData" class="outline">更换样本</button></div></div>
+   <p class="note" id="compMeta"></p><div class="scroll" id="compTable"></div>
+   <p class="note">均方根误差（RMSE）越小越好。选图、选孔和拟合只读取训练集。这里比较默认强度 γ = 1 的模型，交点与输入增益单独训练。各方法的参数数量与计算开销不同。</p>
+   <p class="note">最后两行用训练集的线性拟合系数绝对值给变量排序，只交换接线，不改变信号大小或符号。可选“正权加法”观察效果。乘积任务中，一次项系数无法揭示两个变量的联合贡献。</p>
+  </section>
+  <div class="columns equal">
+   <section class="panel"><h2>整图重抽与交点微调</h2><div id="loss"></div><div class="swatches"><span>整图重抽</span><span>非负微调</span><span>有符号微调</span></div><p class="note" id="moves"></p></section>
+   <section class="panel"><h2>同一孔位，三种边界</h2><p class="note">固定基准 · 每种 2,000 张图。数值是给单孔输入 1、其余孔输入 0 后的平均总输出。</p><div id="borderTable" class="scroll"></div><p class="note">四边相接时，左右、前后分别连通。各孔的统计地位相同，具体一张图上的响应仍有高低。</p></section>
+  </div>
+  <section class="panel"><h2>重复 32 轮的独立验证</h2><p class="note">固定基准 · 每轮换线路和数据，使用四边相接、1/d、64 组训练与 256 组测试。下表为各轮测试 RMSE 的算术平均值。</p><div id="reference" class="scroll"></div><p class="note">“无立方体”把每孔响应设为 1，保留同样的训练程序。它和立方体模型都能学会乘法，说明乘法能力来自增益调制。线性任务也可以直接用最小二乘解决。</p></section>
+ </section>
+ <footer><span>立方体线路实验室　/　2.0</span><span>本地运算 · 可离线使用</span></footer>
+</main>
+<dialog id="guide"><div class="titleline"><h2>实验原理</h2><button class="outline" id="close">关闭</button></div>
+ <article>
+ <h3>先试这三步</h3><p>选“两数相乘”，把强度从 1 拖到 0，观察输出。把训练输入切换到 9 组单孔，检查训练与测试误差。恢复 64 组混合输入，改为两组独立乘积，再将预读方式切换为最多 2 孔。</p>
+ <h3>线路怎样传播</h3><p>每轴有 9 个格点。顶面孔坐标取 1、4、7 的组合，每孔四等分，先各自沿东、南、西、北走一格，然后向下。中间每层最多横移两次，连续横移不立即折返。横移偏向 h 只作用于所选孔，东南西北的相对概率权重为 exp(h)、1、exp(−h)、1，排除禁行方向后归一化。碰壁可顺时针转至合法方向、结束本层或环绕。环绕的水平距离取两方向中较短的一段。</p>
+ <p>各支线按种子打乱顺序。内部格点上不同输入孔相遇，先铺线路在此处的信号 sᵢ 只读，后铺线路更新为 sⱼ + aᵢⱼ K(dᵢ)sᵢ。每次相遇单独计算。dᵢ 为该格点到供体起点的空间直线距离，K 为 1/dᵖ 或 q 的 d−1 次方，a 初值 1。底层无耦合或损耗，保留 36 路读数、按来源合为 9 路或直接求和。每条支线上的信号可能含其他孔的贡献。</p>
+ <h3>三个反馈模式</h3><p>用 9 个单位输入测得固定线路的响应 w。原始总输出等于 wᵀx。增益调制先只打开第 r 孔，读到 u = wᵣxᵣ。下一遍让每个输入变成 xᵢ(gᵢ + γbᵢu)。允许两个预读孔时分别计算两个 u 并相加调制，最后统一跑一遍。每次计算都从原输入开始。选择和校准只使用训练集，对所有候选预读孔做最小二乘，先尝试纯线性，平局保留较简单或较早的解。直接指定孔时固定该孔。小于数值阈值的改进忽略。</p>
+ <p>直接相加每轮保留原始输入，把上轮输出的 β 倍加回一个孔。环路增益 ρ = βwᵣ，|ρ| &lt; 1 时收敛到 wᵀx/(1−ρ)。误差校准只在训练时用标签，逐样本修正 gᵢ，步长为 η(y−ŷ)xᵢ/[wᵢ(‖x‖²+10⁻¹²)]。预测时冻结这些增益。</p>
+ <h3>怎样检验</h3><p>混合训练集默认取 32 组独立均匀分布在 [−1,1] 的向量和各自的相反数。测试集由独立随机流产生 256 组输入。9 个单孔样本能确定线性映射，却都看不到两孔的乘积。对照表中的整图重抽保留 64 张图里训练误差最低的一张。交点微调在同一张图上做至多 64 次单参数更新，每次用反向累积计算交点贡献，选择最能降低训练误差的改动。非负增益限 [0,8]，有符号增益限 [−8,8]。九路读出拟合 9 个末端组的加权和。</p>
+ <p>画面为线路几何示意。橙色回路表示返回输入端的电信号，图中汇总符号不计入步数。线路图只显示当前结构。各项拟合和对照互不覆盖。导出包含设置、实际路径、训练参数及测试输出。</p></article></dialog>
+<script>/* Cube Lab 2.0 | 纯 JavaScript，浏览器和 Node 共用。坐标 z 向下。 */
+(function(root) {
+'use strict';
+const N=9, SIDE=8, D=[[1,0],[0,1],[-1,0],[0,-1]];
+const ports=Array.from({length:N},(_,i)=>[1+3*(i%3),1+3*Math.floor(i/3)]);
+const vec=(n=N)=>new Float64Array(n);
+const arr=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const sum=a=>a.reduce((s,x)=>s+x,0);
+function dot(a,b){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s}
+function rng(seed){
+ let s=seed|0;
+ return function(){s=(s+0x6d2b79f5)|0;let t=Math.imul(s^(s>>>15),s|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}
+}
+const defaults={seed:892,wall:'wrap',kernel:'power',p:1,q:0.72,prob:.42,wind:0,focus:4};
+function pathFor(cfg,id,version=0){
+ const r=rng(cfg.seed^Math.imul(id+1,0x9e3779b1)^Math.imul(version,0x85ebca6b));
+ const port=id>>2,dir=id%4,[x0,y0]=ports[port],points=[[x0,y0,0]],wraps=[];
+ let x=x0+D[dir][0],y=y0+D[dir][1],walls=0;
+ points.push([x,y,0]);
+ for(let z=1;z<SIDE;z++){
+  points.push([x,y,z]);let prev=-1;
+  for(let step=0;step<2&&r()<cfg.prob;step++){
+   let d=0,weight=0,wind=port===cfg.focus?cfg.wind:0;
+   for(let k=0;k<4;k++)if(k!==prev)weight+=Math.exp(D[k][0]*wind);
+   let f=r()*weight;
+   for(let k=0;k<4;k++)if(k!==prev){d=k;f-=Math.exp(D[k][0]*wind);if(f<=0)break}
+   let dx=x+D[d][0],dy=y+D[d][1];
+   if(dx<0||dy<0||dx>SIDE||dy>SIDE){
+    walls++;
+    if(cfg.wall==='down')break;
+    if(cfg.wall==='wrap'){dx=(dx+9)%9;dy=(dy+9)%9;wraps.push(points.length)}
+    else {
+     // 顺时针转 90°，跳过会越界或立即折返的方向。
+     for(let k=0;k<4;k++){d=(d+1)%4;dx=x+D[d][0];dy=y+D[d][1];
+      if(d!==prev&&dx>=0&&dy>=0&&dx<=SIDE&&dy<=SIDE)break}
+    }
+   }
+   x=dx;y=dy;prev=(d+2)%4;points.push([x,y,z]);
+  }
+ }
+ points.push([x,y,SIDE]);
+ return {id,port,dir,points,wraps,walls,extra:Math.abs(x-4)+Math.abs(y-4),version};
+}
+function distance(cfg,p,port){
+ let dx=Math.abs(p[0]-ports[port][0]),dy=Math.abs(p[1]-ports[port][1]);
+ if(cfg.wall==='wrap'){dx=Math.min(dx,9-dx);dy=Math.min(dy,9-dy)}
+ return Math.sqrt(dx*dx+dy*dy+p[2]*p[2]);
+}
+function kernel(c,d){return c.kernel==='exp'?Math.pow(c.q,d-1):Math.pow(d,-c.p)}
+function assemble(cfg,paths,order){
+ const nodes=[],events=[],ends=[],occupied=[],contacts=vec(),sent=vec(),sites=new Set();
+ let steps=0,extra=0,walls=0;
+ for(const id of order){
+  const path=paths[id],a=path.points,port=path.port;
+  let prev=-1;steps+=a.length-1;extra+=path.extra;walls+=path.walls;
+  for(let j=2;j<a.length-1;j++){
+   const p=a[j],key=p[0]+9*p[1]+81*p[2],index=nodes.length;
+   const node={index,port,id,point:p,prev,start:events.length,stop:0};nodes.push(node);
+   const existing=occupied[key]||(occupied[key]=[]);
+   for(const from of existing){
+    const donor=nodes[from];if(donor.port===port)continue;
+    const d=distance(cfg,p,donor.port);
+    events.push({from,to:index,k:kernel(cfg,d),d,src:donor.port,dst:port,point:p});
+    contacts[port]++;contacts[donor.port]++;sent[donor.port]++;sites.add(key);
+   }
+   node.stop=events.length;existing.push(index);prev=index;
+  }
+  ends[id]=prev;
+ }
+ return {cfg,paths,order,nodes,events,ends,contacts,sent,steps,extra,walls,sites:sites.size};
+}
+function build(options={}){
+ const cfg={...defaults,...options},r=rng(cfg.seed^0x5bf03635),order=arr(36,i=>i);
+ for(let i=order.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ const paths=arr(36,i=>pathFor(cfg,i,cfg.versions?.[i]||0));
+ return assemble(cfg,paths,order);
+}
+function rewire(t,id){
+ const versions=Array.from(t.cfg.versions||Array(36).fill(0)),paths=t.paths.slice();
+ const cfg={...t.cfg,versions};versions[id]++;paths[id]=pathFor(cfg,id,versions[id]);
+ return assemble(cfg,paths,t.order);
+}
+// 每个节点存 9 个单位输入的响应。先铺设的支线只向后铺设的支线注入，供体保持不变。
+function forward(t,gains=null){
+ const v=vec(t.nodes.length*N),w=vec(),rows=arr(9,()=>vec()),ends=[];
+ for(let j=0;j<t.nodes.length;j++){
+  const a=t.nodes[j],b=j*N;
+  if(a.prev<0)v[b+a.port]=.25;
+  else for(let k=0;k<N;k++)v[b+k]=v[b-N+k];
+  for(let i=a.start;i<a.stop;i++){
+   const e=t.events[i],u=e.from*N,h=e.k*(gains?gains[i]:1);
+   for(let k=0;k<N;k++)v[b+k]+=v[u+k]*h;
+  }
+ }
+ for(let j=0;j<36;j++){
+  const pos=t.ends[j]*N,val=v.subarray(pos,pos+N);ends.push(val);
+  for(let k=0;k<N;k++){w[k]+=val[k];rows[j>>2][k]+=val[k]}
+ }
+ return {v,w,rows,ends};
+}
+function reverse(t,gains){
+ const a=vec(t.nodes.length);
+ for(const end of t.ends)a[end]++;
+ for(let j=t.nodes.length-1;j>=0;j--){
+  const n=t.nodes[j];if(n.prev>=0)a[n.prev]+=a[j];
+  for(let i=n.start;i<n.stop;i++){const e=t.events[i];a[e.from]+=a[j]*e.k*gains[i]}
+ }
+ return a;
+}
+const rules={
+ positive:{label:'正权加法',formula:'3x₁ + 2x₂ + x₃ + … + x₉',fn:x=>sum(x)+2*x[0]+x[1]},
+ signed:{label:'带减法的加权和',formula:'2x₁ − x₂ + 0.5x₅',fn:x=>2*x[0]-x[1]+.5*x[4]},
+ product:{label:'两数相乘',formula:'x₁ × x₂',fn:x=>x[0]*x[1]},
+ mix:{label:'加法与乘法',formula:'x₁x₂ + x₃ − 0.5x₅',fn:x=>x[0]*x[1]+x[2]-.5*x[4]},
+ two:{label:'两组独立乘积',formula:'x₁x₂ + x₃x₄',fn:x=>x[0]*x[1]+x[2]*x[3]}
+};
+function examples(rule='product',mode='mix',dataSeed=20261227){
+ const f=typeof rule==='function'?rule:rules[rule].fn;
+ const r=rng(dataSeed),q=rng(dataSeed^0xb73fcda1);
+ let X=[];
+ if(mode==='rows')X=arr(3,i=>arr(9,j=>+(Math.floor(j/3)===i)));
+ else if(mode==='unit')X=arr(9,i=>arr(9,j=>+(i===j)));
+ else if(mode==='mixed9')X=arr(9,()=>arr(9,()=>r()*2-1));
+ else for(let i=0;i<32;i++){const x=arr(9,()=>r()*2-1);X.push(x,x.map(v=>-v))}
+ const T=arr(256,()=>arr(9,()=>q()*2-1));
+ return {train:{X,y:X.map(f)},test:{X:T,y:T.map(f)},f,dataSeed,mode};
+}
+function mse(data,predict){
+ let s=0;for(let i=0;i<data.X.length;i++){const e=predict(data.X[i])-data.y[i];s+=e*e}return s/data.X.length
+}
+function score(m,d){return {train:Math.sqrt(mse(d.train,m.predict)),test:Math.sqrt(mse(d.test,m.predict))}}
+function linear(w,info={}){return {w,predict:x=>dot(x,w),...info}}
+function raw(t){return linear(forward(t).w,{t})}
+function fullSearch(t,train,budget=64){
+ let best=null,loss=Infinity,bestIndex=0;const history=[];
+ for(let i=0;i<budget;i++){
+  const candidate=raw(i?build({...t.cfg,seed:t.cfg.seed+i}):t);
+  const l=mse(train,candidate.predict);
+  if(l<loss){best=candidate;bestIndex=i;loss=l}history.push(Math.sqrt(loss))
+ }
+ return {...best,history,bestIndex};
+}
+// 在固定路径上，只改动一个交点的一次单向注入。对单个增益，输出是仿射函数。
+// 反向累积该交点到总输出的系数，再用训练残差求一维最小二乘最优步长。
+function local(t,train,budget=64,signed=true){
+ const gains=vec(t.events.length).fill(1),G=vec(81),history=[],moves=[],n=train.X.length;
+ for(const x of train.X)for(let i=0;i<N;i++)for(let j=0;j<N;j++)G[i*N+j]+=x[i]*x[j]/n;
+ let f=forward(t,gains);
+ for(let step=0;step<=budget;step++){
+  const r=vec();let loss=0;
+  for(let i=0;i<n;i++){
+   const x=train.X[i],e=train.y[i]-dot(f.w,x);loss+=e*e/n;
+   for(let j=0;j<N;j++)r[j]+=e*x[j]/n;
+  }
+  history.push(Math.sqrt(loss));
+  if(step===budget||loss<1e-24)break;
+  const a=reverse(t,gains);
+  let best=0,idx=-1,delta=0;
+  for(let j=0;j<t.events.length;j++){
+   const e=t.events[j],off=e.from*9,c=e.k*a[e.to];
+   if(Math.abs(c)<1e-14)continue;
+   let num=0,den=0;
+   for(let i=0;i<N;i++){
+    const h=f.v[off+i];if(h===0)continue;
+    num+=r[i]*h;let g=0;for(let k=0;k<N;k++)g+=G[i*N+k]*f.v[off+k];den+=g*h;
+   }
+   num*=c;den*=c*c;if(den<1e-22)continue;
+   const z=Math.max((signed?-8:0)-gains[j],Math.min(8-gains[j],num/den));
+   const drop=z*(2*num-z*den);
+   if(drop>best){best=drop;idx=j;delta=z}
+  }
+  if(idx<0||best<1e-28)break;
+  gains[idx]+=delta;moves.push({idx,delta});f=forward(t,gains);
+ }
+ return linear(f.w,{gains,moves,history,t});
+}
+// 训练阶段，输出误差调制输入增益，w_i 是实测的单位孔响应。预测时冻结增益。
+function errorFeedback(t,train,epochs=24,rate=.65){
+ const w0=forward(t).w,g=vec().fill(1),history=[],n=train.X.length;
+ for(let ep=0;ep<=epochs;ep++){
+  const w=w0.map((v,i)=>v*g[i]);
+  history.push(Math.sqrt(mse(train,x=>dot(w,x))));
+  if(ep===epochs||history[ep]<1e-13)break;
+  for(let i=0;i<n;i++){
+   const x=train.X[i];let y=0;for(let j=0;j<N;j++)y+=w0[j]*g[j]*x[j];
+   const u=rate*(train.y[i]-y)/(dot(x,x)+1e-12);
+   for(let j=0;j<N;j++)g[j]+=u*x[j]/w0[j];
+  }
+ }
+ return linear(w0.map((v,i)=>v*g[i]),{g,history,t});
+}
+// 按列正交化，两遍修正。先保留一次项，线性相关或过小的列置零。
+function ls(X,y){
+ const m=X.length,n=X[0].length,cols=[],idx=[],R=arr(n,()=>vec(n)),c=vec(n),result=vec(n);
+ for(let j=0;j<n;j++){
+  const v=Float64Array.from(X,row=>row[j]),src=Math.sqrt(dot(v,v));
+  if(src<1e-13)continue;
+  for(let pass=0;pass<2;pass++)for(let k=0;k<cols.length;k++){
+   const q=cols[k],z=dot(q,v);R[k][j]+=z;
+   for(let i=0;i<m;i++)v[i]-=q[i]*z;
+  }
+  const length=Math.sqrt(dot(v,v));if(length<src*1e-10)continue;
+  const pos=cols.length;R[pos][j]=length;
+  for(let i=0;i<m;i++)v[i]/=length;
+  c[pos]=dot(v,y);cols.push(v);idx.push(j);if(cols.length===m)break;
+ }
+ for(let k=idx.length-1;k>=0;k--){
+  let z=c[k];for(let j=k+1;j<idx.length;j++)z-=R[k][idx[j]]*result[idx[j]];
+  result[idx[k]]=z/R[k][idx[k]];
+ }
+ return {coef:result,rank:idx.length};
+}
+function split(t,train){
+ const F=forward(t).rows;
+ const fit=ls(train.X.map(x=>F.map(row=>dot(row,x))),train.y);
+ const w=vec();for(let i=0;i<9;i++)for(let j=0;j<9;j++)w[i]+=fit.coef[j]*F[j][i];
+ return linear(w,{readout:fit.coef,rank:fit.rank,t});
+}
+function plain(train){const fit=ls(train.X,train.y);return linear(fit.coef,{rank:fit.rank})}
+// 第一遍只开 r 孔，第二遍把读到的标量调制到各孔增益上。全程只有训练集供选择。
+// -1 表示只用一次项。tie 时优先一次项，随后按孔号。
+function gate(t,train,source='auto',limit=1,greedy=false){
+ // t=null 是去掉立方体的对照，输入直接进入完全相同的门控。
+ const w0=t?forward(t).w:vec().fill(1);
+ let best=null,bestLoss=Infinity;
+ function attempt(sources){
+  const Z=train.X.map(x=>{
+   const a=arr(9,i=>w0[i]*x[i]);return a.concat(...sources.map(s=>a.map(z=>z*a[s])));
+  });
+  const fit=ls(Z,train.y),g=fit.coef.slice(0,9),B=sources.map((s,k)=>fit.coef.slice(9+9*k,18+9*k));
+  const model={t,sources,g,B,w0,rank:fit.rank,
+   first(x){return sources.map(s=>w0[s]*x[s])},
+   inputs(x,alpha=1){
+    const u=model.first(x);
+    return arr(9,i=>{let gain=g[i];for(let k=0;k<u.length;k++)gain+=alpha*u[k]*B[k][i];return x[i]*gain});
+   },
+   predict(x,alpha=1){return dot(w0,model.inputs(x,alpha))}
+  };
+  const loss=mse(train,x=>model.predict(x));
+  if(!best||loss<bestLoss-1e-20*Math.max(1,bestLoss)){best=model;bestLoss=loss}
+ }
+ if(source==='auto'){attempt([]);for(let s=0;s<9;s++)attempt([s])}
+ else attempt([Number(source)]);
+ if(limit>1&&bestLoss>1e-20){
+  const s=best.sources[0];
+  if(source==='auto'&&!greedy){
+   for(let i=0;i<8;i++)for(let j=i+1;j<9;j++)attempt([i,j]);
+  }else if(s!==undefined){
+   for(let j=0;j<9;j++)if(j!==s)attempt([s,j]);
+  }
+ }
+ return best;
+}
+// 直接把输出加回某一个孔。alpha 是该孔的回送系数，不使用正确答案。
+function loop(t,x,port,beta,rounds=12){
+ const w=forward(t).w,rho=beta*w[port],base=dot(w,x),trace=[base];
+ for(let i=1;i<rounds;i++){const z=Array.from(x);z[port]+=beta*trace[i-1];trace.push(dot(w,z))}
+ return {base,rho,trace,limit:Math.abs(rho)<1?base/(1-rho):null};
+}
+function sortMap(w,importance){
+ const result=arr(9,i=>i),a=arr(9,i=>i).sort((i,j)=>w[j]-w[i]),b=arr(9,i=>i).sort((i,j)=>importance[j]-importance[i]);
+ a.forEach((slot,i)=>{result[b[i]]=slot});return result;
+}
+function geometry(t,train,mode='match'){
+ const w0=forward(t).w,fit=plain(train),importance=fit.w.map(Math.abs);
+ const map=sortMap(mode==='match'?w0:ports.map(([u,v])=>-Math.hypot(u-4,v-4)),importance);
+ return linear(map.map(i=>w0[i]),{map,t});
+}
+const API={N,SIDE,D,ports,defaults,vec,arr,sum,dot,rng,build,rewire,forward,reverse,examples,rules,mse,score,linear,raw,fullSearch,local,errorFeedback,ls,split,plain,gate,loop,geometry,distance,kernel};
+if(typeof module!=='undefined'&&module.exports)module.exports=API;
+else root.Cube=API;
+})(globalThis);
+
+</script><script>const REF={"samples":{"geometriesPerWall":2000,"firstGeometrySeed":1,"pairedTrials":32,"firstNetworkSeed":20892,"firstDataSeed":440001,"nTrain":64,"nTest":256},"geometry":{"turn":{"events":62.612,"sites":47.312,"wallHits":16.721,"steps":474.0435,"extra":158.3095,"centerWins":0.1985,"contactsCenter":17.7395,"wCenter":1.607755363505715,"sentCenter":8.836,"contactsSide":15.398125,"wSide":1.5098031476594935,"sentSide":7.690125,"contactsCorner":11.473,"wCorner":1.372795837357816,"sentCorner":5.753875,"removedFraction":0.2503498836883829},"down":{"events":53.951,"sites":41.494,"wallHits":15.79,"steps":453.6115,"extra":161.3035,"centerWins":0.232,"contactsCenter":17.221,"wCenter":1.591500638965334,"sentCenter":8.5475,"contactsSide":13.408,"wSide":1.4478029952717761,"sentSide":6.717125,"contactsCorner":9.26225,"wCorner":1.3035036773169653,"sentCorner":4.63375,"removedFraction":0.2623183692055},"wrap":{"events":79.767,"sites":59.002,"wallHits":15.661,"steps":474.0435,"extra":160.0625,"centerWins":0.1075,"contactsCenter":17.6785,"wCenter":1.6095275319011735,"sentCenter":8.78,"contactsSide":17.753125,"wSide":1.6118115235468395,"sentSide":8.879,"contactsCorner":17.71075,"wCorner":1.6104169501407302,"sentCorner":8.86775,"removedFraction":0.25242230794220527}},"position":{"turn":{"original":1.3715576699670555,"forcedCenter":1.220172698873985,"measured":0.8053692052477308},"down":{"original":1.3410509665147208,"forcedCenter":1.1585276641486957,"measured":0.7830211280827604},"wrap":{"original":1.4262670551530758,"forcedCenter":1.4081232140545528,"measured":0.9076001384835062}},"kernel":{"power1":{"meanGain":1.6086908756548741,"maxGain":2.3842726175313333,"positiveRMSE":1.4262670551530758},"power2":{"meanGain":1.1596309495454111,"maxGain":1.4133619968885374,"positiveRMSE":1.1779502191438238},"exp0.72":{"meanGain":1.8431550795784246,"maxGain":2.992997090566113,"positiveRMSE":1.7825964761264985}},"trials":{"positive":{"raw":{"mean":1.563441945815971,"median":1.5744937138867203,"max":2.1178720480556494,"below1e8":0},"random64":{"mean":0.9556233302933244,"median":0.9411129429518005,"max":1.0912162908199887,"below1e8":0},"localPositive":{"mean":0.24003421715487294,"median":0.16158515775355248,"max":1.1059363434685339,"below1e8":0},"localSigned":{"mean":0.1545595924034962,"median":0.0011925947051258565,"max":1.119007754308487,"below1e8":0},"inputNLMS":{"mean":2.442603428365067e-11,"median":7.673204911397954e-14,"max":6.817460354777089e-10,"below1e8":32},"split":{"mean":1.3051048446586999e-15,"median":1.234340663643827e-15,"max":2.7479361390018793e-15,"below1e8":32},"noCubeLinear":{"mean":1.3052314738959452e-15,"median":1.2711862280162297e-15,"max":2.3071341263612305e-15,"below1e8":32},"gate1":{"mean":1.3252105151905645e-15,"median":1.2206816623121703e-15,"max":2.5490333051975534e-15,"below1e8":32},"greedy2":{"mean":1.3252105151905645e-15,"median":1.2206816623121703e-15,"max":2.5490333051975534e-15,"below1e8":32},"gate2":{"mean":1.3252105151905645e-15,"median":1.2206816623121703e-15,"max":2.5490333051975534e-15,"below1e8":32},"noCubeGate2":{"mean":1.3052314738959452e-15,"median":1.2711862280162297e-15,"max":2.3071341263612305e-15,"below1e8":32}},"signed":{"raw":{"mean":2.9718990352568264,"median":2.977081721458273,"max":3.7808048442837974,"below1e8":0},"random64":{"mean":2.4002952675339415,"median":2.406820116027232,"max":2.5548098402461186,"below1e8":0},"localPositive":{"mean":1.9758128528831043,"median":1.9552151313018962,"max":2.352755843921701,"below1e8":0},"localSigned":{"mean":0.4269461900405659,"median":0.3257709756389248,"max":1.550876478031877,"below1e8":0},"inputNLMS":{"mean":1.0429977194172307e-11,"median":8.466853533473226e-14,"max":1.6839397466283728e-10,"below1e8":32},"split":{"mean":6.727310575985107e-16,"median":6.501683179546051e-16,"max":1.0610790078086606e-15,"below1e8":32},"noCubeLinear":{"mean":6.232724097783324e-16,"median":5.780980744756185e-16,"max":1.1676471427396738e-15,"below1e8":32},"gate1":{"mean":6.029034808190171e-16,"median":5.739345652985029e-16,"max":1.260962332381768e-15,"below1e8":32},"greedy2":{"mean":6.029034808190171e-16,"median":5.739345652985029e-16,"max":1.260962332381768e-15,"below1e8":32},"gate2":{"mean":6.029034808190171e-16,"median":5.739345652985029e-16,"max":1.260962332381768e-15,"below1e8":32},"noCubeGate2":{"mean":6.232724097783324e-16,"median":5.780980744756185e-16,"max":1.1676471427396738e-15,"below1e8":32}},"product":{"raw":{"mean":2.9583178384076763,"median":2.8728921723479353,"max":3.86038422007896,"below1e8":0},"random64":{"mean":2.426259386735982,"median":2.4339740617868317,"max":2.6596509815915157,"below1e8":0},"localPositive":{"mean":1.92845156232034,"median":1.8992158426134529,"max":2.48442063447351,"below1e8":0},"localSigned":{"mean":0.520593422743547,"median":0.4290211690226462,"max":0.9681086830190508,"below1e8":0},"inputNLMS":{"mean":0.36446030981240746,"median":0.36646152022338874,"max":0.422587636765404,"below1e8":0},"split":{"mean":0.3313670014186341,"median":0.33393277387747744,"max":0.3597987096474932,"below1e8":0},"noCubeLinear":{"mean":0.3313670014186341,"median":0.33393277387747744,"max":0.3597987096474932,"below1e8":0},"gate1":{"mean":1.8189775426285516e-16,"median":1.569912579646704e-16,"max":3.662705218866393e-16,"below1e8":32},"greedy2":{"mean":1.8189775426285516e-16,"median":1.569912579646704e-16,"max":3.662705218866393e-16,"below1e8":32},"gate2":{"mean":1.8189775426285516e-16,"median":1.569912579646704e-16,"max":3.662705218866393e-16,"below1e8":32},"noCubeGate2":{"mean":1.6468362556733248e-16,"median":1.553643513878125e-16,"max":3.468794963843117e-16,"below1e8":32}},"mix":{"raw":{"mean":2.904813839716428,"median":2.875969991229125,"max":3.708575179558118,"below1e8":0},"random64":{"mean":2.3904889358756507,"median":2.4102750647225872,"max":2.5910395356344122,"below1e8":0},"localPositive":{"mean":1.8963900104513796,"median":1.8831531930095586,"max":2.370370478156846,"below1e8":0},"localSigned":{"mean":0.5208995225226891,"median":0.45396446751531416,"max":0.9317457554742437,"below1e8":0},"inputNLMS":{"mean":0.36446030981325933,"median":0.3664615202233985,"max":0.4225876367654039,"below1e8":0},"split":{"mean":0.33136700141863407,"median":0.3339327738774774,"max":0.3597987096474933,"below1e8":0},"noCubeLinear":{"mean":0.33136700141863407,"median":0.33393277387747744,"max":0.35979870964749316,"below1e8":0},"gate1":{"mean":3.228071130821077e-16,"median":3.039498102946842e-16,"max":6.415335385731109e-16,"below1e8":32},"greedy2":{"mean":3.228071130821077e-16,"median":3.039498102946842e-16,"max":6.415335385731109e-16,"below1e8":32},"gate2":{"mean":3.228071130821077e-16,"median":3.039498102946842e-16,"max":6.415335385731109e-16,"below1e8":32},"noCubeGate2":{"mean":3.5279076245509717e-16,"median":3.472002795624036e-16,"max":5.671698566619283e-16,"below1e8":32}},"two":{"raw":{"mean":2.9811673204177267,"median":2.905584846096353,"max":3.8854786166601714,"below1e8":0},"random64":{"mean":2.4496524632285492,"median":2.454721513118055,"max":2.6983655278770406,"below1e8":0},"localPositive":{"mean":1.958024640455713,"median":1.943512388952874,"max":2.517210592304465,"below1e8":0},"localSigned":{"mean":0.619959013385514,"median":0.5226038960989825,"max":1.0296160172142286,"below1e8":0},"inputNLMS":{"mean":0.5092831405497302,"median":0.5013618091024074,"max":0.61516825952308,"below1e8":0},"split":{"mean":0.46858493455326955,"median":0.4680750730322603,"max":0.5077513588289888,"below1e8":0},"noCubeLinear":{"mean":0.46858493455326955,"median":0.4680750730322603,"max":0.5077513588289888,"below1e8":0},"gate1":{"mean":0.4216272159638862,"median":0.4048232311022345,"max":0.5591780398272431,"below1e8":0},"greedy2":{"mean":3.6040406625027073e-16,"median":3.4429848397879083e-16,"max":6.98795095596292e-16,"below1e8":32},"gate2":{"mean":3.6907532929763575e-16,"median":3.307246212009595e-16,"max":1.0178099447917197e-15,"below1e8":32},"noCubeGate2":{"mean":3.5215773678476536e-16,"median":3.116399812919173e-16,"max":6.783355180185135e-16,"below1e8":32}}},"single":{"positive":{"raw":1.6520485542418317,"random64":0.9276493244173066,"localPositive":0.23494991027960554,"localSigned":0.0011607194571856317,"inputNLMS":1.429177503201623e-13,"split":1.0163421967100093e-15,"noCubeLinear":9.353120004869126e-16,"gate1":1.4712919895480237e-15,"greedy2":1.4712919895480237e-15,"gate2":1.4712919895480237e-15,"noCubeGate2":9.353120004869126e-16},"signed":{"raw":3.283321289639107,"random64":2.4701968998863917,"localPositive":2.223273401252203,"localSigned":0.0006906391956426084,"inputNLMS":5.3711052118514094e-14,"split":8.536613816966199e-16,"noCubeLinear":5.112717638716879e-16,"gate1":3.711120619257039e-16,"greedy2":3.711120619257039e-16,"gate2":3.711120619257039e-16,"noCubeGate2":5.112717638716879e-16},"product":{"raw":3.232009061661263,"random64":2.2586927475249547,"localPositive":2.0003843173366627,"localSigned":0.3132329483963948,"inputNLMS":0.36032175338607014,"split":0.31363668017148505,"noCubeLinear":0.31363668017148505,"gate1":1.8354108083944967e-16,"greedy2":1.8354108083944967e-16,"gate2":1.8354108083944967e-16,"noCubeGate2":1.5228880360419913e-16},"mix":{"raw":3.1182720743772747,"random64":2.2390955399695343,"localPositive":1.9272773679551234,"localSigned":0.31364503388868065,"inputNLMS":0.3603217533860703,"split":0.31363668017148505,"noCubeLinear":0.31363668017148505,"gate1":2.6836493074829806e-16,"greedy2":2.6836493074829806e-16,"gate2":2.6836493074829806e-16,"noCubeGate2":3.2328127373531996e-16},"two":{"raw":3.2707004149411447,"random64":2.3139054172105675,"localPositive":2.04992900668713,"localSigned":0.4686968919851444,"inputNLMS":0.5011787008380033,"split":0.4689044134797653,"noCubeLinear":0.4689044134797653,"gate1":0.4334133987695635,"greedy2":2.3742882452649503e-16,"gate2":2.3141611684213737e-16,"noCubeGate2":2.966955961792727e-16}},"probes":{"rows":{"n":3,"rank":3,"sources":[],"train":0,"test":0.6427325367132326},"unit":{"n":9,"rank":9,"sources":[],"train":0,"test":0.31363668017148505},"mixed9":{"n":9,"rank":9,"sources":[],"train":1.7920718787340738e-16,"test":1.644052609425691},"mix":{"n":64,"rank":18,"sources":[1],"train":2.109518099689887e-16,"test":1.8354108083944967e-16}},"loop":{"0.5":{"base":0.49437262711134045,"rho":0.5,"trace":[0.49437262711134045,0.7415589406670107,0.8651520974448458,0.9269486758337634,0.9578469650282222,0.9732961096254515,0.9810206819240663,0.9848829680733736,0.9868141111480273,0.9877796826853542,0.9882624684540176,0.9885038613383492],"limit":0.9887452542226809},"-0.8":{"base":0.49437262711134045,"rho":-0.8,"trace":[0.49437262711134045,0.09887452542226804,0.415273006773526,0.16215422169251964,0.3646492497573247,0.2026532273054807,0.3322500452669559,0.2285725908977757,0.31151455439311987,0.24516098359684454,0.2982438402338648,0.2557775549242486],"limit":0.27465145950630027},"1.1":{"base":0.49437262711134045,"rho":1.1,"trace":[0.49437262711134045,1.038182516933815,1.6363733957385371,2.2943833624237318,3.0181943257774457,3.8143863854665314,4.690197651124526,5.65359004334832,6.713321674794493,7.879026469385284,9.161301743435155,10.571804544890012],"limit":null}},"demo":{"seed":892,"steps":493,"extra":149,"w":[1.6529291298585274,1.655941353550963,2.011861440700817,1.4201920654795546,1.6191456856246935,2.0206317776359453,1.774318117318044,1.558033858352513,2.7161586076406588],"x":[0.8,-0.5,0,0,0,0,0,0,0],"u":[1.322343303886822],"sources":[1],"gain":[0,0,0,0,0,0,0,0,0],"feedback":[[-2.3978285985829395e-17,0.3653430202961749,5.904953176977014e-17,4.326442986082719e-17,2.936676902201294e-17,-6.98640551334895e-18,9.975423940225155e-18,1.882547294759185e-17,2.5057978113790885e-18]],"result":-0.4000000000000003}};</script><script>/* 等轴投影，坐标来自模拟器。环绕段在边界分开绘制。 */
+function makeView(canvas){
+ const c=canvas.getContext('2d');let angle=.68,tilt=.43,drag=null,scene=null,pending=0;
+ function request(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;draw()})}
+ function draw(){
+  if(!scene)return;
+  const {t,showAll,sources,targets,kind,feedback}=scene;
+  const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;
+  const res=Math.min(2.5,window.devicePixelRatio||1.5);
+  if(canvas.width!==Math.round(width*res)||canvas.height!==Math.round(height*res)){
+   canvas.width=Math.round(width*res);canvas.height=Math.round(height*res)
+  }
+  c.setTransform(res,0,0,res,0,0);c.clearRect(0,0,width,height);
+  const tiny=width<490,cyan='#4ce6d6',orange='#ffaf6b',light='#c6e8f4',gold='#ffe68c';
+  const ca=Math.cos(angle),sa=Math.sin(angle),st=Math.sin(tilt),ct=Math.cos(tilt),span=Math.abs(ca)+Math.abs(sa);
+  const scale=Math.min((width-(tiny?58:105))/(8.6*span),(height-(tiny?118:131))/(8*(span*st+ct)));
+  const x0=width*.5-(feedback?scale*.45:0),y0=height*.5+16;
+  const proj=([x,y,z])=>[x0+((x-4)*ca-(y-4)*sa)*scale,y0+(((x-4)*sa+(y-4)*ca)*st+(z-4)*ct)*scale];
+  c.lineJoin='round';c.lineCap='round';
+  function line(pts,col,w=1,a=1,dash=[]){
+   c.save();c.strokeStyle=col;c.lineWidth=w;c.globalAlpha=a;c.setLineDash(dash);c.beginPath();c.moveTo(...pts[0]);for(const p of pts.slice(1))c.lineTo(...p);c.stroke();c.restore()
+  }
+  function pt(p,r,col,alpha=1,ring='',w=1){
+   c.save();c.globalAlpha=alpha;c.fillStyle=col;c.beginPath();c.arc(...p,r,0,Math.PI*2);c.fill();
+   if(ring){c.strokeStyle=ring;c.lineWidth=w;c.stroke()}c.restore();
+  }
+  function textAt(s,p,col,size=12,weight=500){
+   c.save();c.font=weight+' '+size+'px Consolas, "Microsoft YaHei", monospace';c.fillStyle=col;c.textBaseline='middle';c.textAlign='center';c.fillText(s,...p);c.restore()
+  }
+  const box=(x,y,z)=>proj([x,y,z]);
+  for(const z of [0,8]){
+   const plane=[[0,0,z],[8,0,z],[8,8,z],[0,8,z]].map(proj);
+   c.beginPath();c.moveTo(...plane[0]);for(const p of plane.slice(1))c.lineTo(...p);c.closePath();c.fillStyle=z?'#163e4a70':'#30627925';c.fill();
+   for(let i=0;i<=8;i++){
+    const edge=i===0||i===8;
+    line([box(i,0,z),box(i,8,z)],light,edge?1.1:.65,edge?.43:.16);
+    line([box(0,i,z),box(8,i,z)],light,edge?1.1:.65,edge?.43:.16);
+   }
+  }
+  for(const x of [0,8])for(const y of [0,8]){
+   line([box(x,y,0),box(x,y,8)],light,1,.36);
+   for(const z of [0,8])pt(box(x,y,z),1.9,light,.7);
+  }
+  for(let i=1;i<8;i++){
+   for(const [x,y] of [[0,0],[8,0],[0,8],[8,8]])pt(box(x,y,i),1,light,.4)
+  }
+  function color(p){return targets.includes(p)?orange:sources.includes(p)?cyan:null}
+  const sorted=t.paths.slice().sort((a,b)=>+!!color(a.port)-+!!color(b.port));
+  const end=box(4,4,8),bottom=[end[0],end[1]+scale*(span*st*4+.28)];
+  for(const path of sorted){
+   const active=color(path.port),col=active||(showAll?'#8fc4db':'#96bcd2');
+   const opacity=active?.98:showAll?.58:.17,thick=active?(tiny?1.8:2.35):showAll?1.25:1;
+   const pts=path.points;let seq=[proj(pts[0])];
+   function stroke(){
+    if(active)line(seq,col,thick+4,.075);
+    line(seq,col,thick,opacity)
+   }
+   for(let i=1;i<pts.length;i++){
+    const p=pts[i],q=pts[i-1];
+    if(Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>1){
+     const small=p.map((v,j)=>(Math.abs(v-q[j])===8?-Math.sign(v-q[j]):0)*.45);
+     seq.push(proj(q.map((v,j)=>v+small[j])));stroke();pt(seq.at(-1),1.7,col,opacity);
+     seq=[proj(p.map((v,j)=>v-small[j]))];pt(seq[0],1.7,col,opacity)
+    }
+    seq.push(proj(p))
+   }
+   stroke();
+   const last=seq.at(-1);pt(last,active?2.8:1.7,col,opacity,active?'#0f2637':'',1);
+   if(active&&feedback)line([last,bottom],col,.9,.32,[2,4]);
+  }
+  const seen=new Set();
+  for(const e of t.events){
+   const key=e.point.join('-'),on=color(e.src)||color(e.dst);if(seen.has(key)||(!on&&!showAll))continue;seen.add(key);
+   const v=proj(e.point);
+   if(on){pt(v,tiny?3.9:5.1,gold,.135);pt(v,tiny?2:2.45,gold,1,'#6c573c',.7)}
+   else pt(v,1.9,'#cce2e8',.65);
+  }
+  if(feedback){
+   const target=proj([...Cube.ports[targets[0]],0]);
+   const far=Math.min(width-22,x0+scale*(4*span+1.7)),top=y0-scale*(4*span*st+4*ct)-11;
+   let elbow=far;
+   if(tiny)elbow=Math.min(width-18,far);
+   c.save();c.beginPath();c.moveTo(...bottom);c.lineTo(elbow-14,bottom[1]);c.quadraticCurveTo(elbow,bottom[1],elbow,bottom[1]-14);
+   c.lineTo(elbow,top+14);c.quadraticCurveTo(elbow,top,elbow-14,top);
+   c.lineTo(target[0]+12,top);c.quadraticCurveTo(target[0],top,target[0],top+12);
+   c.lineTo(target[0],target[1]-12);c.strokeStyle=orange;c.lineWidth=1.7;c.setLineDash([5,5]);c.globalAlpha=.9;c.stroke();c.restore();
+   const mid=(bottom[1]+top)/2;
+   line([[elbow-4,mid+5],[elbow,mid-2],[elbow+4,mid+5]],orange,2);
+   const y=target[1]-13;line([[target[0]-4,y-6],[target[0],y],[target[0]+4,y-6]],orange,2);
+   pt(bottom,tiny?9:11,'#15394a',1,orange,1.8);textAt('Σ',bottom,orange,13,650);
+   if(!tiny){textAt(kind==='gate'?'增益反馈':'输出回送',[elbow+9<width-55?elbow+37:elbow-35,mid-19],orange,12,600)}
+  }
+  for(const [i,v] of Cube.ports.entries()){
+   const p=proj([...v,0]),active=color(i),rad=active?(tiny?9.5:11):tiny?6.5:8;
+   if(active)pt(p,rad+5,active,.15);
+   pt(p,rad,active||'#163346',1,active?'#edffff':'#7fa3b6',active?1.4:.95);
+   textAt(''+(i+1),[p[0],p[1]+.6],active?'#0c2637':'#cee2ed',active?13:10,active?700:500)
+  }
+ }
+ canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,angle,tilt];canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(drag){angle=drag[2]+.009*(e.clientX-drag[0]);tilt=Math.max(.23,Math.min(1.23,drag[3]+.007*(e.clientY-drag[1])));request()}});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>drag=null);
+ new ResizeObserver(request).observe(canvas);
+ return {update(data){scene=data;request()},reset(){angle=.68;tilt=.43;request()}};
+}
+
+'use strict';
+const C=Cube, $=id=>document.getElementById(id), val=id=>$(id).value,num=id=>+val(id),set=(id,v)=>$(id).textContent=v,
+html=(id,s)=>$(id).innerHTML=s,visible=(id,yes)=>$(id).hidden=!yes, act=(id,key)=>$(id).querySelectorAll('button').forEach(b=>{const a=(b.dataset.v||b.dataset.page)===key;b.classList.toggle('active',a);b.setAttribute('aria-pressed',a)}),
+on=(id,type,fn)=>$(id).addEventListener(type,fn);
+const vecs=a=>a.map(z=>fmt(z,3)).join('，'), port=i=>'孔 '+(i+1), ixs=['₁','₂','₃','₄','₅','₆','₇','₈','₉'], X=i=>'x'+ixs[i], dirs=['东','南','西','北'], walls={turn:'顺时针转向',wrap:'四边相接',down:'碰壁下落'};
+const fmt=(n,k=4)=>Math.abs(n)<.5*10**(-k)?(0).toFixed(k):Math.abs(n)>9999?n.toExponential(2):n.toFixed(k);
+const err=x=>x===0?'0':x<1e-10?'&lt;10⁻¹⁰':x<.0001||x>9999?x.toExponential(2):fmt(x);
+const bar=(a,m)=>'<div class="bar"><b style="width:'+Math.min(100,100*a/(m||1))+'%"></b></div>';
+const table=(heads,rows)=>'<table><thead><tr>'+heads.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td'+(typeof v==='object'?' class="'+v.cls+'">'+v.v:'>'+v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const cell=(cls,v)=>({cls,v}), eCell=e=>cell(e<1e-8?'good':'',err(e));
+function spark(vs,colors,w=470,h=146,axis=false){
+ const x0=axis?48:10,h0=h-(axis?27:12),h1=12;
+ let max=Math.max(...vs.flat(),1e-9),min=Math.min(...vs.flat(),0);
+ const pos=(v,i,n)=>[(x0+(w-12-x0)*i/(n-1)).toFixed(2),(h1+(h0-h1)*(max-v)/(max-min)).toFixed(2)];
+ let out='<svg aria-label="数值随轮次的变化" viewBox="0 0 '+w+' '+h+'">';
+ for(let i=0;i<=3;i++){
+  const y=h1+(h0-h1)*i/3,z=max-(max-min)*i/3;
+  out+='<path d="M'+x0+' '+y+'H'+(w-10)+'" stroke="#d4dfdf" stroke-dasharray="3 3"/>';
+  if(axis)out+='<text x="38" y="'+(y+4)+'" text-anchor="end" fill="#5b7380" font-size="11">'+fmt(z,2)+'</text>';
+ }
+ if(min<0)out+='<path d="M'+x0+' '+pos(0,0,2)[1]+'H'+(w-10)+'" stroke="#8ba0a4"/>';
+ for(const [j,v] of vs.entries()){
+  const pts=v.map((z,i)=>pos(z,i,v.length));out+='<polyline fill="none" stroke-width="2.2" stroke-linejoin="round" stroke="'+colors[j]+'" points="'+pts.map(p=>p.join(',')).join(' ')+'"/>';
+  if(v.length<=24)for(const [a,b] of pts)out+='<circle cx="'+a+'" cy="'+b+'" r="2.6" fill="'+colors[j]+'"/>'
+ }
+ if(axis)for(let i=0;i<=4;i++)out+='<text x="'+pos(0,i,5)[0]+'" text-anchor="middle" y="'+(h-6)+'" font-size="11" fill="#5b7380">'+i*16+'</text>';
+ return out+'</svg>';
+}
+const samples={product:[.8,-.5,0,0,0,0,0,0,0],signed:[.8,-.5,0,0,.6,0,0,0,0],positive:[.8,-.5,.1,-.2,.6,0,.5,.3,-.1],mix:[.8,-.5,.6,0,.2,0,0,0,0],two:[.8,-.5,.6,.5,0,0,0,0,0]};
+let page='feedback',mode='gate',view='focus',t=C.build(),f=C.forward(t),task='product',sampleMode='mix',dataSeed=20261227,data=C.examples(task,sampleMode,dataSeed),x=samples.product.slice(),fit=null,benchmark=null,current=null,lineMessage='';
+const canvas=makeView($('cube'));
+const rulesHTML=Object.entries(C.rules).map(([k,q])=>'<option value="'+k+'">'+q.label+'　'+q.formula+'</option>').join('');
+html('rule',rulesHTML);html('compRule',rulesHTML);html('compData',$('dataMode').innerHTML);
+const portOptions=C.arr(9,i=>'<option value="'+i+'">'+port(i)+'</option>').join('');
+$('source').insertAdjacentHTML('beforeend',portOptions);for(const id of ['focus','loopPort']){html(id,portOptions);$(id).value=4}
+html('inputs',C.arr(9,i=>'<label><em>'+X(i)+'</em><input id="x'+i+'" type="number" min="-100" max="100" step=".1" aria-label="输入孔 '+(i+1)+'"></label>').join(''));
+function setX(v){x=v.slice();x.forEach((a,i)=>$('x'+i).value=a)}
+function sync(){
+ for(const id of ['rule','compRule'])$(id).value=task;
+ for(const id of ['dataMode','compData'])$(id).value=sampleMode;
+ act('mode',mode);act('wall',t.cfg.wall);act('view',view);act('nav',page);
+ for(const id of ['gate','loop','learn'])visible(id+'Controls',mode===id);
+ document.querySelector('.forLearning').hidden=mode==='loop';
+ for(const el of document.querySelectorAll('input[type=range]')){
+  el.style.setProperty('--v',100*(+el.value-Number(el.min))/(+el.max-Number(el.min))+'%');
+  const v=+el.value,label=el.id==='prob'?Math.round(v*100)+'%':el.id==='wind'?v===0?'等概率':(v>0?'向东 ':'向西 ')+fmt(Math.abs(v),1):+el.step<1&&el.step!==''?fmt(v,2):v;
+  set(el.id+'Out',label);
+ }
+}
+function resetLearn(){fit=null;benchmark=null}
+function resetData(){data=C.examples(task,sampleMode,dataSeed);resetLearn()}
+function calcGate(){
+ if(!fit){const source=val('source');fit=C.gate(t,data.train,['one','two'].includes(source)?'auto':Number(source),source==='two'?2:1)}
+ return fit;
+}
+function graph(sources,targets,feedback,kind){
+ const design=page==='design';
+ const labels=design?['所选孔','其他支线','交点']:kind==='learn'?['输入增益','其他支线','交点']:['输入支线',kind==='loop'?'回送位置':'增益调制','交点'];
+ set('visTitle',design?'支线与交点':kind==='loop'?'闭环信号':kind==='learn'?'输入校准':'信号路径');
+ set('visSub','SEED '+t.cfg.seed+'   /   '+walls[t.cfg.wall]);
+ html('legend',labels.map((s,i)=>'<span style="--bar:'+['#4ce6d6',design||kind==='learn'?'#8fc4db':'#ffaf6b','#ffe68c'][i]+'">'+s+'</span>').join(''));
+ x.forEach((b,i)=>$('x'+i).parentElement.className=targets.includes(i)?'back':sources.includes(i)?'lit':'');
+ canvas.update({t,showAll:view==='all',sources,targets,feedback:feedback&&targets.length>0,kind});
+}
+function strip(...pairs){html('flow',pairs.map(([k,v])=>'<div><small>'+k+'</small><b class="metric">'+v+'</b></div>').join(''))}
+function result(a,b,c,d,p,q,warn){
+ $('result').classList.toggle('warn',!!warn);
+ html('result','<div><div><small>'+a+'</small><b class="metric">'+b+'</b></div><div><small>'+c+'</small><b class="metric">'+d+'</b></div></div><p><span>'+p+'</span><span>'+q+'</span></p>')
+}
+function showLoop(){
+ const r=num('loopPort'),beta=num('beta'),m=C.loop(t,x,r,beta,num('rounds')),last=m.trace.at(-1),stable=m.limit!==null,rho=m.rho;
+ current={mode,...m,port:r,beta};graph(x.map((v,i)=>v?i:-1).filter(i=>i>=0),[r],beta!==0,'loop');
+ html('trace',spark([m.trace],[stable?'#087d70':'#b8672b'],420,85));
+ strip(['原始输出',fmt(m.base)],['环路增益 ρ',fmt(rho,3)],['第 '+m.trace.length+' 轮',fmt(last)]);
+ result('本轮输出',fmt(last),'稳态值',stable?fmt(m.limit):'—','ρ = β × '+fmt(f.w[r],3),stable?'|ρ| < 1，收敛':'|ρ| ≥ 1，无稳定保证',!stable);
+ set('interpret',stable?'输出每轮加回第 '+(r+1)+' 孔。'+(rho<0?'响应会交替靠近稳态。':'每轮只改变原始输出的整体倍数。'):'反馈过强。将回送系数的绝对值调到 '+fmt(1/f.w[r],4)+' 以下，可以恢复稳定。');
+ set('detailTitle','逐轮计算');
+ html('details','<div class="lineEq">yₖ₊₁ = '+fmt(m.base)+' + ('+fmt(rho)+') × yₖ</div><p>每轮从同一组 x 开始，只把上次总输出的 β 倍加回'+port(r)+'。收敛时，最终结果等于原始输出除以 1 − ρ。</p><p>前四轮　'+vecs(m.trace.slice(0,4))+'</p>');
+}
+function feedback(){
+ if(mode==='loop'){showLoop();return}
+ const gating=mode==='gate',m=gating?calcGate():C.errorFeedback(t,data.train,num('epochs'),num('rate')),alpha=num('alpha');
+ const pred=gating?z=>m.predict(z,alpha):m.predict,y=pred(x),target=data.f(x),s=C.score({predict:pred},data);
+ current={mode,g:m.g,B:m.B,sources:m.sources,rank:m.rank,alpha,train:s.train,test:s.test,target,y,predict:pred,history:m.history};
+ result('当前预测',fmt(y),'目标值',fmt(target),'训练 RMSE　<strong>'+err(s.train)+'</strong>','测试 RMSE　<strong>'+err(s.test)+'</strong>',s.test>.0001);
+ const pass=s.test<1e-8;
+ if(gating){
+  const u=m.first(x),inject=m.inputs(x,alpha),inputs=m.sources;
+  const strengths=C.arr(9,i=>C.sum(m.B.map(b=>Math.abs(b[i])))),targets=C.arr(9,i=>i).filter(i=>strengths[i]>1e-7).sort((i,j)=>strengths[j]-strengths[i]),best=targets[0];
+  const s0=inputs[0],has=inputs.length>0&&targets.length>0;
+  graph(has?inputs:C.arr(9,i=>i).filter(i=>Math.abs(m.g[i])>1e-8),targets.slice(0,2),has&&alpha!==0,'gate');
+  strip([inputs.length?'预读 · '+port(s0):'原始总输出',fmt(inputs.length?u[0]:C.dot(f.w,x))],[has?'调制后 '+X(best):'预读孔数',has?fmt(inject[best]):inputs.length],['最终输出',fmt(y)]);
+  const detail=has?(inputs.length>1?'分别预读'+inputs.map(port).join('、')+'，用两个读数共同调节输入。':'先单独读出'+port(s0)+'，再用它的输出调节'+port(best)+'的增益。'):'当前拟合只用到了线性项。';
+  let why=pass?'256 组测试误差低于 10⁻⁸。':alpha!==1&&has?'强度偏离训练值，预测随之改变。':sampleMode!=='mix'?'训练约束不足，换成 64 组混合输入试试。':task==='two'&&inputs.length<2?'试试预读两个孔。':'改用自动选孔，检查测试误差。';
+  set('interpret',detail+why);
+  set('detailTitle',has?'反馈如何改变输入':'当前模型');
+  let eq='ŷ = wᵀ(g ⊙ x)',body='各孔的输入乘以一个固定增益，再由立方体相加。';
+  if(has){
+   const k=C.arr(inputs.length,i=>i).sort((a,b)=>Math.abs(m.B[b][best])-Math.abs(m.B[a][best]))[0];
+   eq=inputs.map((v,j)=>'u'+(j+1)+' = '+fmt(f.w[v])+' × '+X(v)+' = '+fmt(u[j])).join('<br>')+'<br>'+X(best)+'′ = '+X(best)+' × ('+fmt(m.g[best])+m.B.map((b,j)=>(b[best]<0?' − ':' + ')+fmt(Math.abs(b[best]))+'γu'+(j+1)).join('')+')';
+   body='以'+port(best)+'为例，调制后的输入为 <strong>'+fmt(inject[best])+'</strong>。该孔的单位响应为 '+fmt(f.w[best])+'，它对最终输出贡献 '+fmt(inject[best]*f.w[best])+'。';
+   if(inputs.length===1&&Math.abs(m.B[k][best])>1e-9)body+='对应乘积 '+X(inputs[k])+X(best)+' 的系数为 '+fmt(f.w[inputs[k]]*f.w[best]*m.B[k][best]*alpha)+'。';
+  }
+  html('details','<div class="lineEq">'+eq+'</div><p>'+body+'</p><p>训练矩阵的秩为 '+m.rank+'。'+(has?'图中橙色虚线标出最强调制通道的回送方向。':'用单孔输入训练时，两孔相乘的结果始终为零。')+'</p>');
+ }else{
+  const init=m.history[0],idx=C.arr(9,i=>i).sort((i,j)=>Math.abs(m.g[j]-1)-Math.abs(m.g[i]-1))[0];
+  graph([idx],[],false,'learn');strip(['初始训练误差',fmt(init)],['已训练轮数',m.history.length-1],['最终输出',fmt(y)]);
+  set('interpret','每个训练样本算完后，用目标减去预测值，修正九个输入增益。'+(pass?'这次校准已能复现目标。':'固定增益只能表示线性关系。'));
+  set('detailTitle','误差如何修正增益');
+  html('details','<div class="lineEq">Δgᵢ = η (y − ŷ) xᵢ / [ wᵢ (‖x‖² + ε) ]</div><p>'+port(idx)+'的增益变化最大，从 1 调整到 '+fmt(m.g[idx])+'。测试时不再提供答案。</p><p>九孔增益　'+vecs(Array.from(m.g))+'</p>');
+ }
+}
+function design(){
+ const i=num('focus'),w=f.w,largest=w.indexOf(Math.max(...w)),group=f.rows.map(z=>C.dot(z,x)),out=C.dot(w,x);
+ graph([i],[],false,'design');strip(['交汇次数',t.events.length],['省去的底层步数',t.extra],['原始总输出',fmt(out)]);
+ set('wireNote',lineMessage||'共 '+t.sites+' 个交汇格点。'+port(largest)+'的单位响应最高，为 '+fmt(w[largest],3)+'。改变偏向只影响所选孔的四条支线。');
+ set('detailTitle','实测孔位响应');set('next','比较各方法 →');
+ html('details','<div class="lineEq">w'+ixs[i]+' = '+fmt(w[i])+'　 '+X(i)+' × w'+ixs[i]+' = '+fmt(w[i]*x[i])+'</div><p>'+port(i)+'参与 '+t.contacts[i]+' 次交汇，其中 '+t.sent[i]+' 次向别的支线注入信号。权重取决于注入方向、位置、距离及后续传播。</p><p>直接在最后一次下落时读取，比沿网格走到底面中心少 '+fmt(100*t.extra/(t.extra+t.steps),1)+'% 的线路步数。</p>');
+ const each=val('terminalView')==='each';
+ const heads=each?['支线','末端坐标 (x, y)','行走步数','省去步数','读数']:['输入孔','交汇次数','作为供体','单位响应','相对强度','输入贡献','末端组读数'];
+ const rows=each?t.paths.map(p=>[port(p.port)+' · '+dirs[p.dir],p.points.at(-1).slice(0,2).join(', '),p.points.length-1,p.extra,fmt(C.dot(f.ends[p.id],x))]):C.arr(9,k=>[port(k),t.contacts[k],t.sent[k],fmt(w[k]),cell('barcell',bar(w[k],w[largest])),fmt(w[k]*x[k]),fmt(group[k])]);
+ html('terminals',table(heads,rows));set('termNote','36 条支线直接求和 = '+fmt(out)+'。末端组按支线的来源孔分组，组内可混入其他孔的信号。输入贡献单独按 wᵢxᵢ 计算。');
+ current={mode:'design',y:out,group,ends:f.ends.map(r=>C.dot(r,x))};
+}
+
+
+const methods={
+ raw:['原始求和','不校准'],random64:['整图重抽','含原图，共 64 张'],localPositive:['只调交点 · 非负','0 ≤ a ≤ 8'],localSigned:['只调交点 · 有符号','−8 ≤ a ≤ 8'],inputNLMS:['输入误差校准','步长 0.65，最多 24 轮'],split:['末端九路读出','学习 9 个输出系数'],noCubeLinear:['无立方体 · 线性','直接拟合原输入'],gate1:['调制 · 最多 1 孔','自动选孔'],gate2:['调制 · 最多 2 孔','自动选孔'],noCubeGate2:['无立方体 · 调制','每孔响应设为 1']
+};
+methods.center=['按几何位置分配','重要项优先放中心'];
+methods.measured=['按实测响应分配','重要项优先放强孔'];
+function experiments(){
+ if(benchmark)return benchmark;
+ const a=data.train;
+ const M={raw:C.raw(t),random64:C.fullSearch(t,a),localPositive:C.local(t,a,64,false),localSigned:C.local(t,a),inputNLMS:C.errorFeedback(t,a),split:C.split(t,a),noCubeLinear:C.plain(a),gate1:C.gate(t,a),gate2:C.gate(t,a,'auto',2),noCubeGate2:C.gate(null,a,'auto',2)};
+ M.center=C.geometry(t,a,'center');M.measured=C.geometry(t,a);
+ benchmark=Object.keys(methods).map(k=>{const m=M[k];return {key:k,name:methods[k][0],desc:methods[k][1],...C.score(m,data),sources:m.sources,readout:m.readout,history:m.history,seed:m.t?.cfg.seed,moves:m.moves,gains:m.gains,inputGains:m.g,feedback:m.B,w:m.w,portMap:m.map}});
+ return benchmark
+}
+function compare(){
+ const R=experiments(),max=Math.max(...R.map(q=>q.test));
+ set('compMeta','目标为 '+C.rules[task].formula+'　·　训练 '+data.train.X.length+' 组　·　独立测试 256 组　·　数据种子 '+dataSeed+'　·　'+walls[t.cfg.wall]);
+ html('compTable',table(['方法','训练 RMSE','测试 RMSE','测试误差','设置'],R.map(m=>[m.name,eCell(m.train),eCell(m.test),cell('barcell',bar(m.test,max)),cell('desc',m.key==='random64'?'选中种子 '+m.seed:m.key.startsWith('gate')?(m.sources.length?'预读 '+m.sources.map(port).join('、'):'仅需线性项'):m.desc)])));
+ const series=R.slice(1,4).map((m,i)=>{const h=m.history.slice();if(i===0)h.unshift(h[0]);while(h.length<65)h.push(h.at(-1));return h});
+ html('loss',spark(series,['#da7e30','#586fb0','#07826d'],490,177,true));
+ set('moves','纵轴为训练 RMSE，横轴为候选图数或更新次数。整图搜索新建 63 张图。有符号微调保留全部路径，更新 '+R[3].moves.length+' 次，改动 '+R[3].gains.filter(v=>v!==1).length+' 个交点增益。提前停止后曲线延续末值。');
+ html('borderTable',table(['边界','中心','边孔','角孔','中心最强'],Object.entries(REF.geometry).map(([name,q])=>[walls[name],fmt(q.wCenter,3),fmt(q.wSide,3),fmt(q.wCorner,3),fmt(q.centerWins*100,2)+'%'])));
+ html('reference',table(['运算','整图重抽','非负微调','有符号微调','九路读出','单孔调制','双孔调制','无立方体 · 调制'],Object.entries(REF.trials).map(([k,a])=>[C.rules[k].label,...['random64','localPositive','localSigned','split','gate1','gate2','noCubeGate2'].map(v=>eCell(a[v].mean))])));
+ current={mode:'compare',results:R};
+}
+function render(){
+ sync();
+ const isMain=page==='feedback',isDesign=page==='design',isCompare=page==='compare';
+ visible('topGrid',!isCompare);visible('bottomGrid',!isCompare);visible('feedPanel',isMain);visible('designPanel',isDesign);visible('wiring',isDesign);visible('compare',isCompare);
+ const headline=isCompare?['用没见过的输入检验线路','每个方法只用训练样本选参数，再用同一批新输入检验。']:isDesign?['测一测，哪个孔的影响最大？','改变碰壁方式、距离衰减或单条支线，比较每个孔的单位响应。']:mode==='loop'?['让输出循环回到输入','调节回送系数，观察输出怎样趋于稳定、振荡或发散。']:mode==='learn'?['用输出误差校准输入','训练时用每一次预测误差微调输入增益。试试带减法的加权和。']:['把输出送回输入','先读一个孔，再用它的输出调节其他孔的增益。拖动反馈强度，观察结果怎样变化。'];
+ set('title',headline[0]);set('sub',headline[1]);
+ set('status',isMain&&mode!=='loop'?data.train.X.length+' 组训练　/　256 组测试':'9 孔　/　36 支线　/　种子 '+t.cfg.seed);
+ if(isMain)feedback();else if(isDesign)design();else compare();
+}
+function updateDesign(){
+ const old=t.cfg,seed=Math.round(Math.min(999999,Math.max(0,num('seed')||0)));$('seed').value=seed;
+ const q={...old,seed,prob:num('prob'),focus:num('focus'),wind:num('wind'),kernel:val('kernel'),[val('kernel')==='exp'?'q':'p']:num('param')};
+ if(q.seed!==old.seed)delete q.versions;
+ t=C.build(q);f=C.forward(t);lineMessage='';resetLearn();render()
+}
+function changePage(next){page=next;render();window.scrollTo(0,0)}
+function seg(id,fn){on(id,'click',e=>{const b=e.target.closest('button');if(b)fn(b.dataset.v||b.dataset.page)})}
+seg('nav',changePage);
+seg('mode',v=>{mode=v;render()});
+seg('view',v=>{view=v;render()});
+seg('wall',v=>{t=C.build({...t.cfg,wall:v});f=C.forward(t);lineMessage='';resetLearn();render()});
+on('resetView','click',canvas.reset);
+for(const id of ['rule','compRule'])on(id,'change',()=>{task=val(id);setX(samples[task]);resetData();render()});
+for(const id of ['dataMode','compData'])on(id,'change',()=>{sampleMode=val(id);resetData();render()});
+on('source','change',()=>{fit=null;render()});
+for(const id of ['alpha','rate','epochs','rounds','beta','loopPort','terminalView'])on(id,'input',render);
+for(const id of ['wind','param','prob'])on(id,'input',updateDesign);
+on('focus','change',()=>{$('wind').value=0;updateDesign()});
+on('seed','change',updateDesign);
+on('shuffle','click',()=>{$('seed').value=(num('seed')+1)%1000000;updateDesign()});
+function initKernel(){
+ const exp=val('kernel')==='exp';
+ Object.assign($('param'),{min:exp?.1:.5,max:exp?.99:3,step:exp?.01:.05,value:exp?t.cfg.q:t.cfg.p});
+ set('paramLabel',exp?'每单位距离保留比例 q':'衰减指数 p')
+}
+on('kernel','change',()=>{initKernel();updateDesign()});
+on('oneLine','click',()=>{
+ const i=num('focus'),id=i*4+num('direction'),w=f.w,old=t,original=t.paths[id].points;
+ let count=0;
+ do{t=C.rewire(t,id);count++}while(count<12&&JSON.stringify(original)===JSON.stringify(t.paths[id].points)&&t.cfg.prob>0);
+ f=C.forward(t);resetLearn();
+ lineMessage=JSON.stringify(original)===JSON.stringify(t.paths[id].points)?'路径未变，调高横移概率再试。':port(i)+'的'+dirs[id%4]+'支已重布，其余 35 支路径保持不变。交汇次数从 '+old.events.length+' 变为 '+t.events.length+'，该孔响应从 '+fmt(w[i],3)+' 变为 '+fmt(f.w[i],3)+'。';
+ render();
+});
+on('defaults','click',()=>{
+ t=C.build();f=C.forward(t);resetLearn();lineMessage='';
+ for(const id of ['seed','kernel','prob','wind','focus'])$(id).value=t.cfg[id];$('direction').value=0;initKernel();render();
+});
+on('restore','click',()=>{
+ task='product';sampleMode='mix';dataSeed=20261227;mode='gate';setX(samples.product);
+ for(const [key,v] of Object.entries({source:'one',alpha:1,rate:.65,epochs:24,loopPort:4,beta:.3,rounds:12}))$(key).value=v;
+ resetData();render()
+});
+on('example','click',()=>{setX(samples[task]);render()});
+on('roll','click',()=>{setX(C.arr(9,()=>Math.round(Math.random()*20-10)/10));render()});
+on('zero','click',()=>{setX(C.arr(9,()=>0));render()});
+for(let i=0;i<9;i++){
+ on('x'+i,'input',()=>{x[i]=Math.max(-100,Math.min(100,num('x'+i)||0));render()});
+ on('x'+i,'change',()=>$('x'+i).value=x[i]);
+}
+on('changeData','click',()=>{dataSeed++;resetData();render()});
+on('next','click',()=>changePage('compare'));
+on('help','click',()=>$('guide').showModal());on('close','click',()=>$('guide').close());
+on('export','click',()=>{
+ const copy={version:'2.0',page,mode,task,formula:C.rules[task].formula,sampleMode,dataSeed,inputs:x,cfg:t.cfg,params:Object.fromEntries(['source','alpha','loopPort','beta','rounds','rate','epochs'].map(id=>[id,val(id)])),
+  pathOrder:t.order,paths:t.paths,events:t.events,rawResponse:f.w,grouped:f.rows,results:current,comparison:experiments(),
+  training:data.train,holdout:data.test.X.map((input,i)=>({input,expected:data.test.y[i],prediction:current.predict?.(input)}))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(copy,(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='CubeLab2_'+t.cfg.seed+'_'+task+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)
+});
+setX(x);render();
+
+</script>
+</body></html>

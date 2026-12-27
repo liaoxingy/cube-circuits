@@ -1,0 +1,9 @@
+<div class="flex wrap"><h2>第五版 · 交汇与布线</h2><div class="seg" id="reportN5"><button data-v="32">32 点</button><button data-v="64">64 点</button><button data-v="128">128 点</button></div></div>
+<div class="scroll" id="table5"></div>
+<p class="note">每格为 32 组配对实验的平均测试 RMSE，越小越好。每轮重新取两个基础频率与相位，训练噪声标准差为 0.03，独立测试点 1,024 个。第四版使用同样的两组初估主频。连续变频题含有六种候选之外的相位变化。</p>
+<div class="tip inset" id="hidden5"></div></section>
+<section class="panel gap"><h2>交点数量与频率覆盖</h2><div class="scroll" id="ablate5"></div><p class="note">采用两级组合题的 64 点实验，使用 32 套 15³ 线路。全部六项可达的配置才计入最后一列。步数是传输路径的代理指标，未计入选孔搜索、存储、并行通道开销或共享路径复用。</p><div class="tip inset" id="save5"></div></section>
+<section class="panel gap"><h2>混频支路的在线记忆</h2><div id="online5" class="scroll"></div><p class="note">32 条配对数据流，每条 66 批，另有初始校准。重现初期取第 43–46 和 55–58 批。增益记忆与只记短期证据的比较共用同一交汇结构和读出更新方法。每批测试使用 256 个未参与训练的点。</p></section>
+<section class="panel gap"><h2>新线路上的几何检验</h2><div id="scale5" class="scroll"></div>
+<p class="note">另取 192 套独立布线，不使用函数或标签。前三个覆盖率列统计能生成全部六项的线路套数。这里加严交点数对照，交点数相同时也优先选覆盖更全、步数更少的方案。只在两种方法均覆盖六项的配对线路上比较传输总步数。</p></section>
+<div class="divider5">第四版 · 原始对照实验</div><section class="panel">

@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>立方体线路实验室 4.0 · 节点记忆与频谱</title><style>*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--fg:#152c3c;--sub:#617582;--line:#dbe4e6;--mint:#007760;--green:#43e4c4;--orange:#ffac6c;--mon:Consolas,"Liberation Mono",monospace}
+body{margin:0;background:#f3f6f6;color:var(--fg);font:14px/1.55 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%}input,select{border:1px solid #ccdadc;border-radius:8px;padding:7px 10px;background:white}button,select,input[type=range],summary{cursor:pointer}button{border:0;white-space:nowrap;font-weight:550;background:transparent;padding:0}button:hover,summary:hover{color:var(--mint)}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #15ac94;outline-offset:2px}button:disabled{opacity:.4}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,2.3vw,34px);line-height:1.35;letter-spacing:-.8px}h2{font-size:18px;letter-spacing:-.03em}h3{font-size:15px}
+header{background:#fff;border-bottom:1px solid var(--line)}.shell{max-width:1310px;width:92%;margin:0 auto}.flex,.header,.row,nav,.brand,.legend,.subline,.seg,.badge{display:flex;align-items:center;gap:12px}.flex,.header,.subline{justify-content:space-between}.header{min-height:72px}.brand{font-size:19px;letter-spacing:-.5px;font-weight:700;white-space:nowrap;gap:9px}.brand small{background:#dbf4eb;color:var(--mint);font:600 12px var(--mon);border-radius:6px;padding:4px 7px}
+nav{align-self:stretch;gap:34px}nav button{align-self:stretch;position:relative;color:var(--sub);font-size:15px}nav button.on{color:var(--mint);font-weight:bold}nav .on:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--mint);border-radius:3px 3px 0 0}.row{gap:15px}.link,.outline{font-size:13px}.link{color:var(--mint)}.link:hover{text-decoration:underline}.outline{padding:7px 14px;border:1px solid #c8d5d8;border-radius:8px}.outline:hover{border-color:var(--mint)}
+.intro{padding:28px 0 22px}.intro p{font-size:15px;font-family:var(--mon),"Microsoft YaHei";margin-top:6px;color:#516773}.badge{font-size:13px;color:var(--sub);white-space:nowrap;gap:8px}.badge:before{content:'';width:7px;height:7px;border-radius:50%;background:#00a07b;box-shadow:0 0 0 4px #d7eee9}
+.layout,.metrics,.columns2{display:grid;gap:20px}.layout{grid-template-columns:minmax(0,1.65fr) minmax(365px,1fr)}.even,.columns2{grid-template-columns:repeat(2,minmax(0,1fr))}.columns2{gap:12px}.stage,.panel,.metrics{min-width:0;border-radius:16px;overflow:hidden}.panel,.metrics{border:1px solid var(--line);background:#fff;box-shadow:0 3px 7px #133b4404}.panel{padding:23px 25px}.stage{display:flex;flex-direction:column;justify-content:space-between;color:white;background:radial-gradient(ellipse at 50% 42%,#163a4b,#0d2131 82%)}.graphTitle{padding:21px 25px 8px}.graphTitle h2{font-size:16px}.legend{gap:22px;color:#bed0db;font-size:12px}.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.legend span:before{content:'';width:17px;height:0;border-top:2px solid var(--green)}.legend span:first-child:before{border-top:2px dashed #e0eef7}.plot{display:flex;align-items:center;padding:0 12px;flex:1;touch-action:pan-y;cursor:crosshair;user-select:none}.plot svg,#field svg,#history svg,#tree svg{display:block;width:100%;height:auto}
+.strip,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:18px 0}.strip{background:#142f3f;border-top:1px solid #385162}.strip>div,.metrics>div{padding:0 11%;display:flex;flex-direction:column;justify-content:center;gap:4px}.strip>div+div{border-left:1px solid #385162}.strip small,.metrics small,.hint{font-size:12px;color:var(--sub)}.strip small{color:#b4c9d3}.strip b,.metrics b,.big{font:600 clamp(19px,1.9vw,26px)/1.3 var(--mon)}.strip b{font-weight:500}.strip>div:nth-child(2) b{color:var(--green)}.strip>div:nth-child(3) b{color:var(--orange)}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0;padding:21px 0}.metrics>div+div{border-left:1px solid var(--line)}.metrics>div:first-child b{color:var(--mint)}.metrics b{font-size:clamp(20px,1.8vw,25px);letter-spacing:-.5px}
+.controls{display:flex;flex-direction:column;gap:15px}.stack{display:flex;flex-direction:column;font-size:13px;font-weight:550;gap:7px}select{height:38px;font-size:14px;font-weight:400;padding-right:25px}.seg{background:#eef2f3;padding:4px;gap:3px;border-radius:9px}.seg button{font-size:13px;flex:1;color:#4b6473;padding:6px;border-radius:6px}.seg .on{color:var(--mint);background:#fff;box-shadow:0 1px 4px #0c384121}.seg.dark{background:#0b1c2a;border:1px solid #405d6a}.seg.dark button{color:#abc4d3;padding:5px 10px;font-size:12px}.seg.dark .on{background:#345265;color:white}.seg button:hover{color:var(--mint)}.seg.dark button:hover{color:white}.subline{font-size:12px;color:var(--sub)}.rule{border-top:1px solid var(--line)}.tip,.tips{padding:12px 14px;border-radius:10px;background:#e9f6f1;color:#126350;font-size:13px;line-height:1.7}.tip{margin-top:auto}.tip.warn{color:#8c5217;background:#fff2e4}.tips{padding:18px 22px;margin-top:20px}
+#inputs{display:grid;gap:10px}#inputs label{display:grid;grid-template-columns:22px minmax(0,1fr) 76px;gap:12px;align-items:center;font:600 16px var(--mon)}#inputs input[type=number],#seed{font:14px var(--mon);text-align:center;padding:6px}#seed{width:100px}input[type=range]{width:100%;appearance:none;height:22px;margin:0;padding:0;border:0;background:linear-gradient(90deg,var(--mint) var(--v),#dce6e5 var(--v)) center/100% 5px no-repeat;accent-color:var(--mint)}input[type=range]::-webkit-slider-thumb{width:16px;height:16px;appearance:none;border-radius:50%;background:var(--mint);border:3px solid white;box-shadow:0 0 0 1px var(--mint),0 1px 4px #19323633}
+.scroll{overflow:auto;margin-top:16px}.note,.tips,#pathInfo{font-size:13px;line-height:1.78;color:var(--sub)}.note{margin-top:12px}.controls .note{margin:0}.gap{margin-top:20px}#pathInfo b{color:var(--fg)}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:13px}th,td{padding:10px 12px;border-bottom:1px solid #e7eeef}th{font-size:12px;font-weight:500;background:#f2f6f7;color:#496171}td{font-family:var(--mon)}tr:last-child td{border:0}th:first-child,td:first-child{text-align:left;font-family:inherit}td.good{color:var(--mint);font-weight:bold}.bar{display:block;min-width:92px;width:100%;background:#eaf0ef;height:7px;border-radius:5px;overflow:hidden}.bar b{display:block;height:100%;background:#1b9d87}.pill{display:inline-block;padding:2px 9px;border-radius:6px}summary{margin-top:14px;font-size:13px;color:var(--mint)}
+.cubeBox{position:relative;flex:1;min-height:371px;background-image:radial-gradient(#b9e2ef18 1px,transparent 1px);background-size:21px 21px}#cube{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}#cube:active{cursor:grabbing}.wires,.rot{position:absolute;bottom:15px;pointer-events:none}.wires{left:22px}.wires span:first-child:before{border-color:var(--orange)}.wires span:last-child:before{width:6px;height:6px;border-radius:50%;background:#ffe89d;border:none}.rot{right:22px;color:#a1b9c5;font-size:12px}
+.map,#history,#tree{margin-top:16px}.map{cursor:crosshair}#tree{text-align:center;background:#f5f8f8;border-radius:11px;padding:5px}#tree svg{max-width:345px;margin:auto}#wMode button{font-size:12px}
+footer{color:var(--sub);font-size:12px;padding:25px 1px}
+dialog{border:0;padding:0;border-radius:16px;width:min(660px,92%);max-height:86vh;color:var(--fg)}dialog::backdrop{background:#061a29a6}dialog .flex{position:sticky;top:0;padding:18px 25px;background:#fff;border-bottom:1px solid var(--line)}dialog article{padding:0 25px 24px;line-height:1.85}dialog h3{margin:17px 0 6px;color:var(--mint)}dialog p{color:#415665}dialog p+p{margin-top:9px}
+@media(max-width:1070px){.shell{width:95%}.panel{padding:19px}.layout{gap:15px}.layout:not(.even){grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr)}nav{gap:22px}.brand{font-size:17px}.graphTitle{padding:18px 18px 6px}.strip>div,.metrics>div{padding:0 8%}.plot{padding:0 4px}.controls{gap:13px}.legend{gap:13px}.hint{font-size:11px}.subline{flex-wrap:wrap;gap:6px}.metrics{margin:15px 0}}
+@media(max-width:840px){.header{flex-wrap:wrap;padding-top:10px;gap:8px}nav{order:3;width:100%;justify-content:space-between;height:43px;gap:12px}nav button{flex:1}nav button{font-size:14px}.shell{width:94%}.layout,.layout:not(.even){grid-template-columns:minmax(0,1fr)}.badge{display:none}.intro{padding:21px 0 15px}.intro p{font-size:13px}.plot{padding:0 10px}.strip{padding:15px 0}.strip b{font-size:21px}.panel{padding:18px}.graphTitle{padding:16px 20px 6px}#inputs label{grid-template-columns:20px minmax(0,1fr) 86px}.metrics{padding:16px 0}.metrics>div{padding:0 7%}.cubeBox{min-height:350px}}
+@media(max-width:545px){.brand{font-size:15px;gap:6px}.brand svg{width:26px}.brand small{font-size:11px;padding:3px 5px}.header .row{gap:10px}.outline{padding:6px 9px}.header button:not(nav button){font-size:12px}h1{font-size:23px}.intro p{font-size:12px}.intro{padding-top:16px}.graphTitle h2,h2{font-size:16px}.graphTitle{padding:15px 14px 6px}.legend{font-size:11px;gap:10px}.legend span:before{width:12px}.legend span{gap:4px}.plot{padding:0 3px}.strip>div{padding:0 10px;gap:3px}.strip b{font-size:16px}.strip small{font-size:11px}.strip{padding:12px 0}.panel{padding:15px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:15px}.metrics>div:nth-child(3){border:none}.seg button{font-size:12px}.stack{font-size:13px}.columns2{gap:10px}.link{font-size:12px}.gap{margin-top:15px}.controls{gap:12px}.rot{display:none}.wires{left:14px}.cubeBox{min-height:345px}.seg.dark button{padding:4px 7px}select{font-size:13px;padding:6px}th,td{padding:9px 8px}.note,.tip{font-size:12px}.stage,.panel,.metrics{border-radius:12px}.row{gap:8px}.hint{text-align:right}footer{font-size:11px}#tree svg{max-width:280px}}
+@media(max-width:365px){.brand small{display:none}.header .row{gap:6px}.strip b{font-size:14px}.strip>div{padding:0 7px}.strip small{font-size:10px}.seg button{padding-left:3px;padding-right:3px}.graphTitle h2{font-size:14px}.legend{font-size:10px}.flex{gap:8px}}
+
+.wrap{flex-wrap:wrap}.inset{margin-top:14px}.subline{color:var(--sub)}.controls{gap:14px}.controls .tip{margin:0}.intro p{font-family:inherit;font-size:14px}.stage{overflow:hidden}.legend span:first-child:before{border-color:var(--orange)}.plot{min-height:270px;padding:0 14px}.player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:17px;padding:10px 25px 20px;align-items:center;color:#c4dbe2}.player button{border:1px solid #4c697b;background:#1b394a;border-radius:8px;color:#f1f8fa;padding:6px 12px;font-size:13px}.player button:hover{border-color:var(--green);color:var(--green)}.player input[type=range]{background:linear-gradient(90deg,#54dabd var(--v),#405967 var(--v)) center/100% 4px no-repeat}.player input[type=range]::-webkit-slider-thumb{background:#13354a;border-color:#55e3c5;box-shadow:none}.player output{font:14px var(--mon)}.strip{padding:16px 0}.strip>div{padding:0 9%}.strip b{font-size:clamp(17px,1.8vw,25px)}.stage .hint{color:#a4c1cc}.eventLinks{gap:8px;flex-wrap:wrap}.eventLinks button{background:#f0f5f5;padding:5px 10px;border-radius:6px;font-size:12px;color:#355362}.eventLinks button:hover{color:#007760;background:#ddf7ee}.eventLinks button:disabled{cursor:default}.controls output{font:600 14px var(--mon);color:var(--mint)}.rule{margin:0}.metrics{margin:18px 0;padding:17px 0}.metrics b{font-size:clamp(18px,1.75vw,24px)}
+#events{max-height:305px;overflow-y:auto;margin-top:12px}.record{background:#fff;color:#264652;width:100%;display:grid;gap:12px;grid-template-columns:67px 50px minmax(0,1fr) auto;align-items:center;text-align:left;padding:10px 5px;font-size:13px;font-weight:450;border-bottom:1px solid #e8efef}.record:hover,.record.active{background:#f3faf7;color:var(--mint)}.record>span:first-child{font-family:var(--mon);text-align:center}.record>span:last-child{font-size:12px;color:#637884}.record>strong{font-size:12px;font-weight:550;text-align:center;padding:3px 4px;border-radius:6px}.grow{color:#266880;background:#e3f4fc}.sleep{color:#647480;background:#ecf0f1}.recall{color:#00785b;background:#daf4eb}.record.active{border-left:3px solid var(--mint)}
+#branches{margin-top:11px;display:grid;gap:6px}.cells{width:100%;display:grid;grid-template-columns:78px repeat(4,minmax(0,1fr));gap:6px;text-align:center;align-items:stretch;padding:4px;border:1px solid transparent;border-radius:9px}.cells span{display:flex;justify-content:center;align-items:center;min-height:36px;border-radius:6px;font:14px var(--mon)}.cells>span:first-child{font:13px "Microsoft YaHei",sans-serif;justify-content:flex-start;padding-left:5px}.cells.selected{border-color:#78ae9e}.cells.keys span{font:12px "Microsoft YaHei",sans-serif;color:#506978;min-height:20px}.cellLive{background:#e2f6f0;color:#096655}.cellIdle{background:#f1f4f5;color:#96a5ad}.cellSaved{background:#fff0d9;color:#976427}.cellBase{background:#e9f1fa;color:#285776}#event{font-size:13px;min-height:69px}#cube{display:flex;align-items:center;flex:1;padding:0 12px}#cube svg{display:block;width:100%;height:auto}#parts{margin-top:0}#spectrum,#signals{width:100%}#spectrum svg,#signals svg{width:100%;height:auto;display:block}#spectrum{padding:0 12px}#signals{margin:12px auto 4px;max-width:1080px}.swatches{display:flex;gap:14px;color:#516375;font-size:12px}.swatches span{display:inline-flex;align-items:center;gap:6px}.swatches span:before{content:'';width:15px;height:2px;background:#d18237}.swatches span:first-child:before{background:transparent;border-top:2px dashed #345372;height:0}.swatches span:last-child:before{background:#008373}#coords label{display:flex;align-items:center;gap:11px;font:14px var(--mon)}#coords output{min-width:48px;text-align:right}.activeRow td{background:#e7f6f0;color:#00654e;font-weight:600}.summaryTag{font-family:var(--mon)}
+@media(max-width:1020px){.legend{gap:11px}.plot{padding:0 7px;min-height:220px}.graphTitle{flex-wrap:wrap}.record{gap:6px}.cells{grid-template-columns:65px repeat(4,minmax(0,1fr));gap:4px}.cells span{font-size:12px}.player{padding:8px 18px 18px;gap:12px}}
+@media(max-width:600px){.header .row{gap:9px}.intro p{font-size:13px}.stage .hint{font-size:10px}.strip small{font-size:11px}.strip b{font-size:16px}.strip>div{padding:0 8px}.plot{padding:2px 4px;min-height:0}.player{padding:6px 14px 14px;gap:10px}.player output{font-size:12px}.player button{font-size:11px;padding:6px 8px}.graphTitle{gap:6px}.graphTitle h2{font-size:14px}.legend{font-size:10px;gap:8px}.legend span:before{width:10px}.metrics{padding:14px 0}.eventLinks button{padding:5px 8px}.cells span{font-size:12px;min-height:32px}.cells>span:first-child{font-size:12px}.cells{grid-template-columns:60px repeat(4,minmax(0,1fr))}.record{grid-template-columns:48px 39px minmax(0,1fr) auto;font-size:12px;gap:8px}.record>span:last-child{font-size:11px}#spectrum{padding:0 4px}.seg button{font-size:12px}.controls{gap:12px}.controls .tip{min-height:0!important}.swatches{font-size:11px;gap:8px}.inset{padding:10px 11px}.header .row button{font-size:12px}.brand{gap:5px}.intro h1{font-size:22px}}
+@media(max-width:400px){.brand small{display:none}.intro h1{font-size:21px}.metrics small{font-size:11px}.strip b{font-size:15px}.legend span:before{display:none}.legend span{color:var(--green)}.legend span:first-child{color:var(--orange)}.record{grid-template-columns:44px 38px minmax(0,1fr) auto;gap:5px}}
+</style></head>
+<body>
+<header><div class="shell header">
+ <div class="brand"><svg width="35" height="36" viewBox="0 0 36 38" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M18 2 33 10.5V27.5L18 36 3 27.5V10.5Z M3 10.5 18 19 33 10.5M18 19V36"/><path stroke="#00a089" d="M11 15V23L26 14V23"/><circle cx="11" cy="15" r="2.5" fill="#00a089" stroke="none"/><circle cx="26" cy="23" r="2.5" fill="#00a089" stroke="none"/></svg>立方体线路实验室<small>4.0</small></div>
+ <nav id="nav"><button data-v="memory">节点记忆</button><button data-v="spectra">频谱与孔位</button><button data-v="results">对照结果</button></nav>
+ <div class="row"><button id="help" class="link">原理</button><button class="outline" id="download">导出状态 ↓</button></div>
+</div></header>
+<main class="shell"><div class="intro flex"><div><h1 id="headline"></h1><p id="desc"></p></div><div class="badge" id="badge"></div></div>
+<div id="memory">
+ <div class="layout">
+  <article class="stage">
+   <div class="graphTitle flex"><h2>规律变化与跟踪误差</h2><div class="legend"><span id="referenceLabel">只记误差</span><span>误差与旧权重</span></div></div>
+   <div class="plot" id="timeline" title="点击图表定位批次"></div>
+   <div class="player"><button id="play">▶ 回放</button><input id="epoch" type="range" min="1" max="128" step="1" value="81" aria-label="当前批次"><output id="epochOut"></output></div>
+   <div class="strip" id="readings"></div>
+  </article>
+  <section class="panel controls">
+   <div class="flex"><h2>本批发生了什么</h2><button id="reset" class="link">恢复示例</button></div>
+   <div class="tip" id="event" aria-live="polite"></div>
+   <div class="row eventLinks" id="eventLinks"><button data-v="10">首次生长</button><button data-v="43">查看休眠</button><button data-v="81">旧规律重现</button></div>
+   <div class="rule"></div>
+   <label class="stack">初始信号<select id="flowTask"><option value="fast">上版高频题</option><option value="off">两组非整数频率</option></select></label>
+   <div class="columns2"><label class="stack">对照方法<select id="reference"><option value="history">只记误差</option><option value="instant">只看当前批</option><option value="fixed">固定一阶</option><option value="dense">全部常开</option></select></label>
+   <label class="stack">孔位分配<select id="flowMap"></select></label></div>
+   <div class="stack"><div class="flex"><label for="forget">记忆版保留旧误差的比例</label><output id="decay"></output></div><input type="range" min="0" max=".95" step=".05" id="forget" value=".6"></div>
+   <div class="subline flex"><span id="flowSeed"></span><button id="nextStream" class="link">更换数据流 ↻</button></div>
+   <p class="note">每批先测预测误差，再给 20 个带噪声的新样本更新。图中曲线为更新后在 256 个独立点上的误差。</p>
+  </section>
+ </div>
+ <div class="metrics" id="stats"></div>
+ <div class="layout even">
+  <section class="panel"><div class="flex"><h2>节点内的支路</h2><span id="cellAt" class="hint"></span></div><div id="branches"></div>
+   <p class="note">一阶信号始终保留，可另外启用二至四阶反馈。浅绿为活跃支路，浅黄为休眠支路最近保存的权重。点击分节点查看记录。</p><div id="cellDetail" class="tip inset"></div></section>
+  <section class="panel"><div class="flex"><h2>结构变化记录</h2><span class="hint">点击事件跳到当批</span></div><div id="events"></div><p id="traceNote" class="note"></p></section>
+ </div>
+ <div class="layout even gap">
+  <article class="stage"><div class="graphTitle flex"><h2>追踪一条支线</h2><div id="routing" class="seg dark"><button data-v="raw">原线路</button><button data-v="packed">缩短后</button></div></div>
+   <div id="cube"></div>
+   <div class="player"><button id="angle0">复位</button><input type="range" id="angle" min="-180" max="180" value="37" aria-label="水平旋转立方体"><output id="azimuth"></output></div>
+  </article>
+  <section class="panel controls"><div class="flex"><h2>从输入孔到总节点</h2><span class="hint" id="probeEpoch"></span></div>
+   <div class="seg" id="probe"></div><div class="tip" id="probeText"></div>
+   <div class="columns2"><label class="stack">查询 x<input id="px" type="number" min="-1" max="1" step=".01" value=".42"></label><label class="stack">查询 y<input id="py" type="number" min="-1" max="1" step=".01" value="-.3"></label></div>
+   <div class="scroll" id="parts"></div><p class="note" id="reduceInfo"></p>
+   <p class="note">实线跟踪到分节点，虚线沿原支线把读数送到底面，白线表示底面求和树。滑动角度可旋转。压缩时锁定全部交汇点，只缩短相邻交汇点之间的绕路。</p>
+  </section>
+ </div>
+ <section class="panel gap"><div class="flex"><h2>五种方法在本次数据流上的表现</h2><button class="link" id="toResults">查看 48 组结果 →</button></div><div class="scroll" id="methods"></div>
+  <p class="note">旧误差比例只调节记忆版，对照组沿用默认参数。重现初期取第 81–84 批及第 105–108 批。旧权重只能经过当前批的带标签数据检验后恢复，模型没有得到切换时间。表中指标覆盖整次回放，拖动批次只改变上方读数。</p>
+ </section>
+</div>
+<div id="spectra" hidden>
+ <div class="layout">
+  <article class="stage">
+   <div class="graphTitle flex"><h2>二维频谱与输入孔</h2><span class="hint">角频率 · 弧度 / 坐标单位</span></div>
+   <div id="spectrum"></div>
+   <div class="strip" id="specStrip"></div>
+  </article>
+  <section class="panel controls">
+   <div class="flex"><h2>频率搜索</h2><button class="link" id="defaultSpec">恢复示例</button></div>
+   <label class="stack">训练数据<select id="task"></select></label>
+   <div class="stack">训练点数<div class="seg" id="sizes"><button data-v="16">16</button><button data-v="32">32</button><button data-v="64">64</button><button data-v="128">128</button></div></div>
+   <label class="stack">输入孔位置<select id="map"></select></label>
+   <div class="stack"><div class="flex"><label for="sigma">指数衰减 σ</label><output id="sigmaLabel"></output></div><input id="sigma" type="range" min="0" max="1.5" step=".1" value="0"></div>
+   <p class="note" id="sigmaNotes"></p><div class="tip" id="found"></div>
+   <div class="subline flex"><span id="specSeed"></span><button class="link" id="nextData">换一批输入 ↻</button></div>
+  </section>
+ </div>
+ <div class="metrics" id="specMetrics"></div>
+ <section class="panel"><div class="flex wrap"><h2>固定 y，观察沿 x 的变化</h2><div class="swatches"><span>目标函数</span><span>第三版</span><span>第四版</span></div></div>
+  <div id="signals"></div>
+  <div class="columns2" id="coords"><label>x <input id="cx" type="range" min="-1" max="1" step=".01" value=".42"><output id="xVal"></output></label><label>y <input id="cy" type="range" min="-1" max="1" step=".01" value="-.30"><output id="yVal"></output></label></div>
+  <div class="tip inset" id="single"></div>
+ </section>
+ <div class="layout even gap"><section class="panel"><h2>不同孔位，重新校准读出增益</h2><div id="assignments" class="scroll"></div><p class="note">每个方向占用一对相对的输入孔，分别注入相差 2π/5 的两路余弦。位置可以改变交汇组合和底面线长。只要通道仍然独立，重新拟合权重就能补偿大部分线性差异。</p></section>
+  <section class="panel"><h2>从样本估计频率</h2><p class="note">以实际散点为输入，扣除直流项，再在 820 个候选方向和频率上比较正弦、余弦对残差的解释量。最多保留两个方向，最后连续调整角频率、相位和幅度。估计器只读取训练坐标和输出。</p>
+  <div class="scroll" id="freqTable"></div><p class="note">谱图使用第一轮粗扫分数，亮点表示解释力强。圆圈是连续优化的最终位置。实信号的正负频率互为镜像，故一对圆圈表示一个独立方向。</p></section>
+ </div>
+</div>
+<div id="results" hidden>
+ <section class="panel"><div class="flex wrap"><h2>静态任务的预测误差</h2><div class="seg" id="benchN"><button data-v="16">16 点</button><button data-v="32">32 点</button><button data-v="64">64 点</button><button data-v="128">128 点</button></div></div>
+ <div id="staticResults" class="scroll"></div><p class="note">每格为 16 轮测试 RMSE 的平均值，每轮使用 1,024 个未见点。σ = 0.7 代表指数加权，其余频率方案取 σ = 0。¹ 粗扫对照用入选的网格频率重新拟合。² 最差一轮取频谱加立方体的最大单轮 RMSE。无立方体对照直接用精调的正弦、余弦估计输出。加噪题只污染训练标签。</p>
+ <div class="tip inset" id="blind"></div></section>
+ <section class="panel gap"><div class="flex wrap"><h2>旧规律重现时的误差</h2><span class="hint">两类信号 × 24 套配对种子</span></div><div id="dynamicResults" class="scroll"></div>
+ <p class="note">每条数据流有 128 批，每批 20 个样本。重现初期表示二次项和三次项再次出现后的前四批。只记误差和完整记忆共用相同的生长及休眠规则，区别在于是否保存并检验旧增益。</p></section>
+ <section class="panel gap"><h2>提前唤醒和恢复旧权重，各自有什么作用</h2><div class="scroll" id="isolate"></div><p class="note">四种方案共用 48 条数据流。第二行也用已存权重判断是否唤醒，唤醒后从零开始学习。完整记忆在其中 44 条数据流的重现初期误差更低。最后一行将相移通道直接送给记忆节点，跳过立方体内的交汇。对这批以单方向谐波为主的信号，交汇对精度的影响很小。</p></section>
+ <section class="panel gap"><h2>孔位分配的影响</h2><div class="scroll" id="mapResults"></div><p class="note">静态列跟随上方训练点数选择，底面树长以格为单位。在线列比较完整记忆下的三种分孔方式。这里只在 15³ 网格、两个主方向与可重新校准的读出上比较。频率和输入孔的空间关系没有带来稳定的精度优势。</p></section>
+ <section class="panel gap"><h2>模型的边界</h2><p class="note">高频题的主要结构可以由两个平面波表示，频率连续变化的题目不满足这一条件。首次结构搜索最多选两个频率向量。在线阶段不重新扫描频率，节点可从已校准的信号中选择二至四阶反馈支路。这里测的是已见规律重新出现时的适应速度，没有检验任意新频率、区间外预测或断线容错。</p></section>
+</div>
+<footer class="flex"><span>立方体线路实验室　/　04</span><span>本机计算 · 可离线运行</span></footer></main>
+<dialog id="guide"><div class="flex"><h2>实验原理与操作</h2><button id="close" class="outline">关闭</button></div>
+<article>
+<h3>先看一次回忆</h3><p>默认回放停在第 81 批。比较第 80、81、82 批，并在“只记误差”和“误差与旧权重”之间对照。第 9 批出现二次谐波，第 33 批改为三次，第 57 批恢复基准，第 81 和 105 批分别重现两种谐波。这些时间只用于生成数据和评估。</p>
+<h3>频率由什么决定</h3><p>从单独的坐标无法确定待学函数的频谱。把带标签散点的值或拟合残差作为信号，估算二维傅里叶分量。σ 大于零时使用指数权重 exp[−σ(x+y+2)]，对应有限样本上拉普拉斯核的实部衰减。实际候选得分还校正了非均匀采样的正弦、余弦相关性。该步骤只从有限样本估计主要频率。</p>
+<h3>频率怎样进入立方体</h3><p>默认 15 个格点一轴，5×5 个输入孔，每孔四支。每个主频使用两个相对的孔。按半径和方向分配时，半径随角频率向量的长度增大，轴向随角度改变。频率的精确值仍保存在模型里，孔位只做近似空间分配。进入支线的信号为两路相移的余弦。</p>
+<h3>每个节点可以决定什么</h3><p>从每个活跃输入孔选一处读出位置，优先选择能接收其他活跃孔信号的交汇点。节点分别观察本支原值 a 和交汇注入 b，选择耦合比例 0、0.5 或 1。归一化后利用 Tₖ₊₁ = 2uTₖ − Tₖ₋₁ 递推局部特征。通过激活额外读出支路改变复杂度，主干路径不重新铺设。</p>
+<p>总节点广播预测残差。各节点维护残差与候选特征的相关统计。连续两批出现足够强、方向一致的证据才申请生长。每批最多激活一条。支路连续七批权重较小时休眠。记忆版保存稳定的强权重。新标签到来后，先验证旧权重能否降低本批误差，再恢复并微调。权重更新使用归一化最小均方算法。</p>
+<h3>读数与保存</h3><p>在线模式用 64 个样本初始校准，随后每批接收 20 个额外的带噪声样本。静态频谱页独立训练。记忆页导出所选批次的可续训状态，频谱页导出当前固定模型，对照结果页导出全部汇总指标。导出的模型可用源码包里的 predict.js 运行。</p></article></dialog>
+<script>/* 立方体线路实验室 3.0 | 由 v2 的四分支、分支独立随机流和单向干涉规则扩展。 */
+(function(root){
+'use strict';
+const array=(n,f)=>Array.from({length:n},(_,i)=>f(i)),vec=n=>new Float64Array(n);
+const dot=(a,b)=>{let z=0;for(let i=0;i<a.length;i++)z+=a[i]*b[i];return z};
+const sum=a=>a.reduce((s,x)=>s+x,0);
+function rng(seed){
+ let s=seed|0;return function(){s=(s+0x6d2b79f5)|0;let t=Math.imul(s^(s>>>15),s|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}
+}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function generate({size=15,seed=892,prob=.55,wrap=false}={}){
+ if(![9,15,21].includes(size))throw Error('size 9, 15 or 21');
+ const L=size,H=L-1,M=L/3,ports=array(M*M,i=>[1+3*(i%M),1+3*Math.floor(i/M),0]);
+ const steps=[[1,0],[0,1],[-1,0],[0,-1]];
+ const paths=array(4*ports.length,id=>{
+  const p=id>>2,d=id%4,r=rng(seed^Math.imul(id+1,0x9e3779b1));
+  let x=ports[p][0]+steps[d][0],y=ports[p][1]+steps[d][1];
+  const a=[ports[p],[x,y,0]];
+  for(let z=1;z<H;z++){
+   a.push([x,y,z]);let avoid=-1;
+   for(let k=0;k<2&&r()<prob;k++){
+    let dir=Math.floor(r()*(avoid===-1?4:3));if(avoid!==-1&&dir>=avoid)dir++;
+    let u=x+steps[dir][0],v=y+steps[dir][1];
+    if(wrap){u=(u+L)%L;v=(v+L)%L}
+    else if(u<0||v<0||u>H||v>H)break;
+    x=u;y=v;avoid=(dir+2)%4;a.push([x,y,z])
+   }
+  }
+  a.push([x,y,H]);return a
+ });
+ const order=shuffle(array(paths.length,i=>i),rng(seed^0x5bf03635));
+ return {L,H,ports,paths,seed,wrap,prob,order};
+}
+function key(t,p){return p[0]+t.L*(p[1]+t.L*p[2])}
+function delta(t,a,b){const d=Math.abs(a-b);return t.wrap?Math.min(d,t.L-d):d}
+function dist(t,p,q){return delta(t,p[0],q[0])+delta(t,p[1],q[1])+Math.abs(p[2]-q[2])}
+const length=t=>sum(t.paths.map(p=>p.length-1));
+function compile(t,dim=2,identity=false){
+ const occ=[],nodes=[],events=[],anchors=t.paths.map(p=>new Set([0,1,2,p.length-2,p.length-1])),taps=[],end=[];
+ const seedgen=rng(t.seed^0x12bc59e3);
+ // 输入端只复制、改符号与四分流。所有变量尽量等频，符号不依赖目标。
+ const inputs=identity?array(t.ports.length,i=>({axis:i,sign:1})):shuffle(array(t.ports.length,i=>({axis:i%dim,sign:Math.floor(i/dim)%2?-1:1})),seedgen);
+ if(identity&&dim!==t.ports.length)throw Error('单孔校准需要每孔一个坐标');
+ const byID=new Map();
+ for(const id of t.order){
+  const port=id>>2,a=t.paths[id],portIn=inputs[port];let prev=null;
+  for(let j=2;j<a.length-1;j++){
+   const p=a[j],cell=key(t,p),here=occ[cell]||(occ[cell]=[]),v=prev?prev.v.slice():vec(dim);
+   if(!prev)v[portIn.axis]=.25*portIn.sign;
+   const tag=id+'@'+cell;
+   const item={tag,idx:nodes.length,id,port,p,j,v,prev,ins:[]};nodes.push(item);byID.set(tag,item);
+   for(const from of here)if(from.port!==port){
+    const q=t.ports[from.port],d=Math.hypot(delta(t,p[0],q[0]),delta(t,p[1],q[1]),p[2]);
+    const e={from:from.idx,to:item.idx,k:1/d,tag:from.tag+'>'+tag};
+    for(let i=0;i<dim;i++)v[i]+=e.k*from.v[i];
+    events.push(e);item.ins.push(e);anchors[id].add(j);anchors[from.id].add(from.j)
+   }
+   if(item.ins.length&&dot(v,v)>1e-18)taps.push(item);
+   here.push(item);prev=item;
+  }
+  end[id]=prev;
+ }
+ return {t,dim,identity,nodes,events,anchors,taps,inputs,byID,end};
+}
+// 只依据几何响应，按无向夹角贪心选择一组互补的感测点。方向相同的重复项没有必要反复读出。
+function choose(net,count=net.dim===1?1:net.dim===2?12:28){
+ const candidates=net.taps.map(n=>{
+  const norm=Math.sqrt(dot(n.v,n.v));return {n,unit:n.v.map(z=>z/norm),score:1}
+ });
+ const out=[];
+ while(out.length<count&&candidates.length){
+  let target=null,best=-1;
+  for(const q of candidates){
+   // 第一项优先选择较早出现的混合方向，避免第一个方向只来自固定轴。
+   const score=out.length?q.score:1/Math.max(...q.unit.map(Math.abs))-.00001*q.n.p[2];
+   if(score>best){best=score;target=q}
+  }
+  if(out.length&&best<1e-9)break;
+  const n=target.n,norm=sum(n.v.map(Math.abs));
+  out.push({tag:n.tag,id:n.id,p:n.p,norm,dir:Array.from(n.v,z=>z/norm)});
+  for(const q of candidates)q.score=Math.min(q.score,1-Math.abs(dot(q.unit,target.unit)));
+ }
+ if(!out.length)throw Error('无可用的非零交点，请换种子');
+ return out;
+}
+function rebind(net,probes){
+ return probes.map(a=>{const n=net.byID.get(a.tag);if(!n)throw Error('丢失读出点');return {...a,dir:Array.from(n.v,z=>z/a.norm)}})
+}
+// 标量逐格传播，用于核对预计算方向与压缩后的真实读数。
+function propagate(net,x,probes){
+ const b=vec(net.nodes.length);
+ for(const a of net.nodes){
+  const u=net.inputs[a.port];let s=a.prev?b[a.prev.idx]:x[u.axis]*u.sign*.25;
+  for(const e of a.ins)s+=e.k*b[e.from];
+  b[a.idx]=s
+ }
+ return probes.map(p=>b[net.byID.get(p.tag).idx]/p.norm);
+}
+// 锁定起点、首个水平步、首次下行、全部干涉点、最后下行及终点。
+// 在相邻锚点之间做有长度上界的 BFS，避开所有其他支线，严格禁止新增交汇。
+function compact(net){
+ const t=net.t,L=t.L,P=L*L,V=P*L,occ=new Int32Array(V),held=new Int32Array(V);
+ for(const path of t.paths)for(const p of path)occ[key(t,p)]++;
+ const queue=new Int32Array(V),parent=new Int32Array(V),visited=new Int32Array(V),depth=new Int32Array(V);
+ let serial=0,lower=0,changed=0,attempted=0;
+ const decode=k=>[k%L,Math.floor(k/L)%L,Math.floor(k/P)];
+ const find=(a,b,len)=>{
+  const ka=key(t,a),kb=key(t,b);let head=0,tail=1;queue[0]=ka;visited[ka]=++serial;depth[ka]=0;parent[ka]=-1;
+  while(head<tail){
+   const k=queue[head++],x=k%L,y=Math.floor(k/L)%L,z=Math.floor(k/P);
+   const next=depth[k]+1;if(next>=len)continue;
+   for(let m=0;m<5;m++){
+    let p=x,q=y,r=z;
+    if(m===0)r++;if(m===1)p++;if(m===2)p--;if(m===3)q++;if(m===4)q--;
+    if(r>b[2]||r<1||r>=t.H)continue;
+    if(t.wrap){p=(p+L)%L;q=(q+L)%L}
+    else if(p<0||p>=L||q<0||q>=L)continue;
+    const h=p+q*L+r*P;
+    if(visited[h]===serial)continue;
+    if(h===kb){
+     const route=[b];let cur=k;while(cur!==ka){route.push(decode(cur));cur=parent[cur]}
+     return route.reverse();
+    }
+    if(occ[h]>0||held[h]>0||next+delta(t,p,b[0])+delta(t,q,b[1])+b[2]-r>=len)continue;
+    queue[tail++]=h;visited[h]=serial;parent[h]=k;depth[h]=next
+   }
+  }
+  return null;
+ };
+ const paths=t.paths.map((path,id)=>{
+  const cuts=Array.from(net.anchors[id]).sort((a,b)=>a-b),out=[path[0]];
+  for(const p of path)held[key(t,p)]++;
+  for(let c=1;c<cuts.length;c++){
+   const i=cuts[c-1],j=cuts[c],a=path[i],b=path[j],lb=dist(t,a,b);lower+=lb;
+   let best=null;
+   if(j-i>lb){
+    attempted++;
+    for(let k=i+1;k<j;k++){const h=key(t,path[k]);occ[h]--;held[h]--}
+    best=find(a,b,j-i);
+    if(best)changed++;else best=path.slice(i+1,j+1);
+    for(let k=0;k<best.length-1;k++){const h=key(t,best[k]);occ[h]++;held[h]++}
+   }
+   out.push(...(best||path.slice(i+1,j+1)))
+  }
+  for(const p of out)held[key(t,p)]--;
+  return out;
+ });
+ const reduced={...t,paths},after=compile(reduced,net.dim,net.identity);
+ const first=length(t),last=length(reduced),vertical=t.H*paths.length;
+ const verified=net.events.length===after.events.length&&net.events.every((e,i)=>e.tag===after.events[i].tag&&e.k===after.events[i].k)
+  &&net.end.every((end,i)=>end.v.every((x,j)=>x===after.end[i].v[j]));
+ if(!verified||last>first||last<lower)throw Error('干涉或路长校验失败');
+ return {after,stats:{first,last,vertical,horizontal:first-vertical,removed:first-last,lower,attempted,changed,events:net.events.length,verified}};
+}
+// 输出线另计。各读出点在本支路的独立通道下行，到底面后可在同一节点求部分和。
+// 以中心为根建最短路树，每条新路径优先并入已连接的父节点。只做底面的局部加法。
+function sumTree(t,probes){
+ const L=t.L,mid=(L-1)/2,root=mid+mid*L;
+ const places=probes.map(z=>{const p=t.paths[z.id].at(-1);return p[0]+p[1]*L});
+ const d=k=>Math.abs(k%L-mid)+Math.abs(Math.floor(k/L)-mid);
+ const order=array(places.length,i=>i).sort((i,j)=>d(places[j])-d(places[i]));
+ const parents=new Map([[root,-1]]),edges=[];
+ for(const i of order){
+  let k=places[i];
+  while(!parents.has(k)){
+   const x=k%L,y=Math.floor(k/L),a=[];
+   if(x!==mid)a.push(k+Math.sign(mid-x));
+   if(y!==mid)a.push(k+L*Math.sign(mid-y));
+   const next=a.find(j=>parents.has(j))??a[0];
+   parents.set(k,next);edges.push([k,next]);k=next;
+  }
+ }
+ edges.sort((a,b)=>d(b[0])-d(a[0]));
+ const combine=(values)=>{
+  const s=vec(L*L);for(let i=0;i<places.length;i++)s[places[i]]+=values[i];
+  for(const [a,b] of edges)s[b]+=s[a];return s[root]
+ };
+ return {places,root,edges,star:sum(places.map(d)),tree:edges.length,combine}
+}
+const api={rng,shuffle,array,vec,dot,sum,key,delta,dist,generate,compile,choose,propagate,compact,rebind,length,sumTree};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Grid=api;
+})(globalThis);
+
+</script><script>/* 立方体线路实验室 3.0 | 局部递推、残差广播、比较模型与独立测试。 */
+(function(root){
+'use strict';
+const G=typeof module!=='undefined'&&module.exports?require('./routes.js'):root.Grid;
+const {rng,array,vec,dot,sum}=G;
+function rootOf(x){
+ const z=Math.PI*x;let l=-Math.PI,h=Math.PI;
+ for(let i=0;i<60;i++){const u=(l+h)/2;if(u-.55*Math.sin(u)<z)l=u;else h=u}
+ return (l+h)/2;
+}
+const tasks={
+ wave:{label:'指数调幅',dim:1,formula:'e^(0.6x) sin(4x) + 0.2/(1 + 4x²)',f:([x])=>Math.exp(.6*x)*Math.sin(4*x)+.2/(1+4*x*x)},
+ orbit:{label:'求隐式方程的根',dim:1,formula:'u − 0.55 sin(u) = πx，预测 u',f:([x])=>rootOf(x)},
+ peak:{label:'窄峰函数',dim:1,formula:'1 / (1 + 25x²)',f:([x])=>1/(1+25*x*x)},
+ coupled:{label:'双变量耦合',dim:2,formula:'sin(2.5x − 1.5y) + 0.4e^(xy) − 0.2y³',f:([x,y])=>Math.sin(2.5*x-1.5*y)+.4*Math.exp(x*y)-.2*y**3},
+ decay:{label:'衰减振荡',dim:2,formula:'e^[−2(x²+y²)] cos(3x + 1.5y) + 0.25xy',f:([x,y])=>Math.exp(-2*(x*x+y*y))*Math.cos(3*x+1.5*y)+.25*x*y},
+ three:{label:'三变量耦合',dim:3,formula:'sin(1.5x − y + 0.5z) + 0.4e^[−2(x−z)²] + 0.2xyz',f:([x,y,z])=>Math.sin(1.5*x-y+.5*z)+.4*Math.exp(-2*(x-z)**2)+.2*x*y*z},
+ fast:{label:'高频压力测试',dim:2,formula:'sin(10x) cos(9y)',f:([x,y])=>Math.sin(10*x)*Math.cos(9*y)}
+};
+function halton(n,base){let v=0,a=1/base;while(n){v+=(n%base)*a;n=Math.floor(n/base);a/=base}return v}
+// 用预先固定的低阶多项式空间衡量新输入的额外信息。选点阶段不调用目标函数。
+function design(d,n,seed){
+ const k=degrees(d,n).at(-1),r=rng(seed^0xd59843b2),basis=direct(d,k);
+ const count=Math.max(384,4*n),corners=1<<d,cloud=array(corners,i=>array(d,j=>i>>j&1?1:-1));
+ cloud.push(array(d,()=>0));
+ for(let i=0;i<count;i++)cloud.push(array(d,j=>i%2===0?Math.cos(Math.PI*r()):2*r()-1));
+ const rows=cloud.map(basis.calc),P=basis.p,inv=array(P,i=>{const b=vec(P);b[i]=100;return b});
+ const gain=Float64Array.from(rows,z=>dot(z,z)*100),out=[];
+ for(let a=0;a<n;a++){
+  let idx=a<corners?a:0;
+  if(a>=corners)for(let j=1;j<gain.length;j++)if(gain[j]>gain[idx])idx=j;
+  out.push(cloud[idx]);const v=Float64Array.from(inv,row=>dot(row,rows[idx])),den=1+dot(v,rows[idx]);
+  for(let j=0;j<P;j++)for(let l=0;l<P;l++)inv[j][l]-=v[j]*v[l]/den;
+  for(let j=0;j<gain.length;j++)gain[j]-=dot(v,rows[j])**2/den;
+  gain[idx]=-Infinity
+ }
+ return out;
+}
+function data(key,n,seed=4051,tests=1024,sampling='design'){
+ const task=tasks[key],d=task.dim,r=rng(seed^0x427b1209),q=rng(seed^0x57190aac);
+ const shifts=array(d,()=>r());
+ let train=[];
+ if(sampling==='random'){
+  train=array(n,()=>array(d,()=>2*r()-1))
+ }else if(d===1){
+  // 轻微扰动的余弦节点，包含两端点。内部留出集合与端点分开。
+  train=array(n,i=>[Math.cos(Math.PI*(i+(i===0||i===n-1?0:.35*(r()-.5)))/(n-1))]);
+  train=[train[0],train.at(-1),...G.shuffle(train.slice(1,-1),r)];
+ }else if(sampling==='design'){
+  train=design(d,n,seed)
+ }else{
+  const corners=1<<d;for(let i=0;i<corners;i++)train.push(array(d,j=>i>>j&1?1:-1));
+  for(let i=1;train.length<n;i++)train.push(array(d,j=>2*((halton(i,[2,3,5][j])+shifts[j])%1)-1))
+ }
+ const test=array(tests,()=>array(d,()=>2*q()-1));
+ function pairs(X){return {X,y:Float64Array.from(X,task.f)}}
+ const trainSet=pairs(train);trainSet.keep=sampling==='random'?0:1<<d;
+ return {train:trainSet,test:pairs(test),key,seed,n,sampling}
+}
+function terms(d,k){let s=1;for(let i=1;i<=d;i++)s=s*(k+i)/i;return Math.round(s)}
+function degrees(d,n){
+ let hi=2;const cap=[0,32,10,6][d];
+ while(hi<cap&&terms(d,hi+1)<=n*.72)hi++;
+ if(d>=2)return array(hi,i=>i+1);
+ return [...new Set([1,2,4,6,8,10,12,16,20,24,28,hi-1,hi].filter(k=>k<=hi&&k>=1))].sort((a,b)=>a-b)
+}
+// 交点局部状态。先以单位输入响应的绝对值之和归一化，再对相同的信号作有限轮乘性反馈。
+function localFeatures(u,k,scale,out,offset){
+ let prev=1,current=u;
+ for(let j=0;j<k;j++){out[offset+j]=current*scale;const t=2*u*current-prev;prev=current;current=t}
+}
+function features(probes,k){
+ const m=probes.length,scale=1/Math.sqrt(m),p=1+k*m;
+ function make(us){
+  const row=vec(p);row[0]=1;
+  for(let j=0;j<m;j++)localFeatures(us[j],k,scale,row,1+j*k);
+  return row
+ }
+ const calc=x=>make(probes.map(q=>dot(q.dir,x)));
+ return {k,m,p,probes,calc,make};
+}
+// 对照组一使用原始变量的全次数张量切比雪夫基。对照组二均匀分配人造方向，不需要立方体。
+function direct(d,k){
+ const powers=[];
+ function add(prefix,rem){if(prefix.length===d){powers.push(prefix);return}
+  for(let j=0;j<=rem;j++)add([...prefix,j],rem-j)}
+ add([],k);
+ const calc=x=>{
+  const tabs=x.map(u=>{const a=vec(k+1);a[0]=1;localFeatures(u,k,1,a,1);return a});
+  return Float64Array.from(powers,p=>{let z=1;for(let j=0;j<d;j++)z*=tabs[j][p[j]];return z})
+ };
+ return {calc,p:powers.length,k:1,m:powers.length-1}
+}
+function evenly(d,m){
+ return array(m,i=>{
+  const a=Math.PI*i/m,z=1-2*(i+.5)/m,b=i*2.399963229728653,r=Math.sqrt(1-z*z);
+  const v=d===1?[1]:d===2?[Math.cos(a),Math.sin(a)]:[r*Math.cos(b),r*Math.sin(b),z];
+  return {dir:v.map(x=>x/sum(v.map(Math.abs)))}
+ })
+}
+// 分节点各自持有 [N × k] 的局部表。总节点只汇总长度为 N 的信号与每轮标量。
+// 这里 N 是训练样本数，跨节点广播可按固定顺序逐样本串行发送。
+function blocks(F,train){
+ const X=train.X.map(F.calc),n=X.length;
+ return array(F.m+1,j=>{
+  const k=j?F.k:1,off=j?1+(j-1)*F.k:0,A=vec(n*k);
+  for(let i=0;i<n;i++)for(let l=0;l<k;l++)A[i*k+l]=X[i][off+l];
+  return {k,off,A,w:vec(k),g:vec(k),p:vec(k)}
+ });
+}
+function localResidual(b,e,ridge){
+ const {A,k,w,g}=b;
+ for(let j=0;j<k;j++)g[j]=-ridge*w[j];
+ for(let i=0;i<e.length;i++){const v=e[i],off=i*k;for(let j=0;j<k;j++)g[j]+=A[off+j]*v}
+ return dot(g,g)
+}
+function send(b,s){
+ const {A,k,p}=b;
+ for(let i=0;i<s.length;i++){let v=0,off=i*k;for(let j=0;j<k;j++)v+=A[off+j]*p[j];s[i]+=v}
+}
+function fit(F,train,{iterations=160,method='cg',lambda=1e-7,trace=false}={}){
+ const n=train.X.length,b=blocks(F,train),ridge=lambda*n,e=Float64Array.from(train.y),s=vec(n),history=[];
+ const initial=Math.sqrt(dot(e,e)/n);let prev=0,start=0,used=0;
+ if(trace)history.push(initial);
+ for(let t=0;t<iterations;t++){
+  let g2=0;
+  for(const node of b)g2+=localResidual(node,e,ridge);
+  if(!t)start=g2;if(g2<=Math.max(1e-30,start*1e-24))break;
+  const beta=method==='cg'&&t>0?g2/prev:0;
+  s.fill(0);let pn=0;
+  for(const node of b){
+   for(let j=0;j<node.k;j++)node.p[j]=node.g[j]+beta*node.p[j];
+   send(node,s);pn+=dot(node.p,node.p)
+  }
+  const denom=dot(s,s)+ridge*pn;if(denom<1e-32)break;
+  const a=method==='plain'?1/(n*(1+F.k+lambda)):g2/denom;
+  for(const node of b)for(let j=0;j<node.k;j++)node.w[j]+=a*node.p[j];
+  for(let i=0;i<n;i++)e[i]-=a*s[i];
+  prev=g2;used++;
+  if(trace)history.push(Math.sqrt(dot(e,e)/n));
+ }
+ const coef=vec(F.p);for(const node of b)coef.set(node.w,node.off);
+ const predict=x=>dot(F.calc(x),coef);
+ const parts=row=>b.slice(1).map(node=>{let s=0;for(let i=0;i<node.k;i++)s+=row[node.off+i]*node.w[i];return s});
+ return {F,predict,coef,parts,used,history,trainRMSE:Math.sqrt(dot(e,e)/n),method,lambda}
+}
+function stats(model,d){
+ const y=d.y,n=y.length,mean=sum(y)/n,pred=Float64Array.from(d.X,x=>model.predict(x)),abs=pred.map((v,i)=>Math.abs(v-y[i]));
+ let sse=0,sst=0,mae=0,max=0;
+ for(let i=0;i<n;i++){const v=abs[i];mae+=v;sse+=v*v;sst+=(y[i]-mean)**2;max=Math.max(max,v)}
+ const s=abs.slice().sort();return {rmse:Math.sqrt(sse/n),mae:mae/n,r2:sst>0?1-sse/sst:null,p95:s[Math.ceil(.95*n)-1],max};
+}
+function select(probes,train,opts={}){
+ const d=train.X[0].length,n=train.X.length,choices=degrees(d,n),splits=3,candidates=[];
+ // 角点保留在每折的训练部分。交错划分其余样本，让选阶不接触独立测试点。
+ const keep=train.keep??0;
+ const folds=G.shuffle(array(n-keep,i=>i%splits),rng(81433+n));
+ for(const degree of choices){
+  const F=features(probes,degree);let sumSq=0,seen=0;
+  for(let h=0;h<splits;h++){
+   const a={X:[],y:[]},v=[];
+   for(let j=0;j<n;j++)if(j>=keep&&folds[j-keep]===h)v.push(j);
+   else{a.X.push(train.X[j]);a.y.push(train.y[j])}
+   const m=fit(F,a,opts);
+   for(const j of v){const e=m.predict(train.X[j])-train.y[j];sumSq+=e*e;seen++}
+  }
+  candidates.push({degree,cv:Math.sqrt(sumSq/seen)});
+ }
+ const best=candidates.reduce((a,b)=>b.cv<a.cv?b:a);
+ return {degree:best.degree,candidates};
+}
+function trainModel(probes,train,order='auto',opts={}){
+ const choice=order==='auto'?select(probes,train,opts):{degree:+order,candidates:[]};
+ const model=fit(features(probes,choice.degree),train,{...opts,trace:true});
+ return {...model,...choice};
+}
+function physical(model,net,tree,x){
+ const u=G.propagate(net,x,model.F.probes),row=model.F.make(u),parts=model.parts(row);
+ return {u,parts,y:tree.combine(parts)+model.coef[0]}
+}
+const api={tasks,data,design,terms,degrees,features,direct,evenly,blocks,localResidual,fit,stats,select,trainModel,physical};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Fit=api;
+})(globalThis);
+
+</script><script>/* V4 | Scattered sample frequency search. Input = X and y only.
+   Grid contains multiples of pi/4. Continuous refinement does not use task names. */
+(function(root){
+'use strict';
+const {array,vec,dot,sum}=typeof module==='object'?require('./routes'):root.Grid;
+const bandwidth=18,step=Math.PI/4;
+const bins=[];
+for(let j=0;j*step<=bandwidth;j++)for(let k=-22;k<=22;k++){
+ const a=step*j,b=step*k,r=Math.hypot(a,b);
+ if((j===0&&k<=0)||r>bandwidth||r<1.25)continue;
+ bins.push([a,b])
+}
+function solve(H,b,eps=1e-12){
+ const n=b.length,A=H.map((r,i)=>Float64Array.from([...r,b[i]]));
+ for(let i=0;i<n;i++){
+  let a=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[a][i]))a=j;
+  if(Math.abs(A[a][i])<eps)return null;[A[a],A[i]]=[A[i],A[a]];
+  for(let j=i+1;j<n;j++){
+   const z=A[j][i]/A[i][i];for(let k=i;k<=n;k++)A[j][k]-=z*A[i][k]
+  }
+ }
+ const ans=vec(n);
+ for(let i=n-1;i>=0;i--){let z=A[i][n];for(let j=i+1;j<n;j++)z-=ans[j]*A[i][j];ans[i]=z/A[i][i]}
+ return ans;
+}
+function normal(rows,y,w,ridge=0,scale=false){
+ const m=rows[0].length,H=array(m,()=>vec(m)),b=vec(m);
+ for(let i=0;i<rows.length;i++){
+  const v=rows[i],weight=w?w[i]:1;
+  for(let j=0;j<m;j++){const h=v[j]*weight;b[j]+=h*y[i];for(let k=0;k<=j;k++)H[j][k]+=v[k]*h}
+ }
+ for(let j=0;j<m;j++){H[j][j]+=ridge*(scale?H[j][j]+1e-7:1);for(let k=0;k<j;k++)H[k][j]=H[j][k]}
+ return solve(H,b);
+}
+function phase(x,f){return x[0]*f[0]+x[1]*f[1]}
+function basis(x,W){
+ const v=[1];for(const f of W){const u=phase(x,f);v.push(Math.cos(u),Math.sin(u))}return v
+}
+function prepare(X){
+ const n=X.length;
+ return bins.map(f=>{
+  const a=vec(n),b=vec(n);
+  for(let i=0;i<n;i++){const p=phase(X[i],f);a[i]=Math.cos(p);b[i]=Math.sin(p)}
+  return {f,a,b}
+ })
+}
+function separation(f,g){return Math.min(Math.hypot(f[0]-g[0],f[1]-g[1]),Math.hypot(f[0]+g[0],f[1]+g[1]))}
+// Fit cosine and sine for an irregular set after removing the weighted DC component.
+// The squared projection corrects uneven norms and cosine/sine cross-correlation.
+function scan(tab,r,w){
+ const sw=sum(w),ym=dot(r,w)/sw,err=r.map((q,i)=>(q-ym)*w[i]),total=dot(err,r);
+ const strength=vec(tab.length);
+ for(let j=0;j<tab.length;j++){
+  const {a,b}=tab[j];let ca=0,cb=0,aa=0,ab=0,bb=0,ar=0,br=0;
+  for(let i=0;i<w.length;i++){
+   const u=a[i],v=b[i],h=w[i];ca+=u*h;cb+=v*h;aa+=u*u*h;ab+=u*v*h;bb+=v*v*h;ar+=err[i]*u;br+=err[i]*v;
+  }
+  aa-=ca*ca/sw;bb-=cb*cb/sw;ab-=ca*cb/sw;
+  const det=aa*bb-ab*ab;
+  strength[j]=det>1e-13&&total>1e-18?Math.max(0,(bb*ar*ar-2*ab*ar*br+aa*br*br)/(det*total)):0
+ }
+ return strength
+}
+function peaks(strength,prior,limit){
+ const order=array(bins.length,i=>i).sort((a,b)=>strength[b]-strength[a]),out=[];
+ for(const idx of order){
+  const f=bins[idx];
+  if(strength[idx]<1e-10)break;
+  if([...prior,...out].every(g=>separation(f,g)>1.9))out.push(f);
+  if(out.length>=limit)break
+ }
+ return out
+}
+function linearFit(ds,W,w){
+ const rows=ds.X.map(x=>basis(x,W)),coef=normal(rows,ds.y,w,1e-11);
+ if(!coef)return {loss:Infinity};
+ const residual=ds.y.map((v,i)=>v-dot(rows[i],coef));
+ let loss=0;for(let i=0;i<w.length;i++)loss+=w[i]*residual[i]**2;
+ return {W,coef,residual,loss,rows}
+}
+function refine(ds,W,w){
+ let cur=linearFit(ds,W,w),lambda=.001;
+ for(let j=0;j<32&&cur.loss>1e-22&&Number.isFinite(cur.loss);j++){
+  const rows=cur.rows.map((row,i)=>{
+   const r=row.slice();
+   for(let h=0;h<cur.W.length;h++){
+    const k=1+h*2,v=cur.coef[k+1]*row[k]-cur.coef[k]*row[k+1];
+    r.push(v*ds.X[i][0],v*ds.X[i][1])
+   }
+   return r
+  });
+  const delta=normal(rows,cur.residual,w,lambda,true);
+  if(!delta)break;
+  const n=cur.coef.length;
+  const next=cur.W.map((f,i)=>{
+   let a=f[0]+delta[n+2*i],b=f[1]+delta[n+2*i+1];
+   const l=Math.hypot(a,b),k=Math.min(1,bandwidth/Math.max(1e-9,l));a*=k;b*=k;
+   return a<0?[-a,-b]:[a,b]
+  });
+  if(next.some(f=>Math.hypot(...f)<.75)||next.length>1&&separation(next[0],next[1])<.75){lambda*=10;continue}
+  const trial=linearFit(ds,next,w);
+  if(trial.loss<cur.loss){
+   const prior=cur.loss;cur=trial;lambda=Math.max(lambda*.3,1e-10);
+   if(prior-cur.loss<1e-14*Math.max(prior,1e-15))break;
+  }else{lambda*=8;if(lambda>1e8)break}
+ }
+ return cur
+}
+function estimate(ds,{sigma=0,table=null,beam=5}={}){
+ if(ds.X.length<12||ds.y.length!==ds.X.length)throw Error('至少 12 个带标签的二维样本');
+ const w=Float64Array.from(ds.X,x=>Math.exp(-sigma*(x[0]+x[1]+2))),tab=table||prepare(ds.X);
+ const first=scan(tab,ds.y,w),starts=peaks(first,[],beam);
+ let best=linearFit(ds,[],w),coarse=best,init=best.loss;
+ for(const f of starts){
+  const one=refine(ds,[f],w);
+  if(one.loss<best.loss){best=one;coarse=linearFit(ds,[f],w)}
+  if(one.loss<1e-18||!Number.isFinite(one.loss))continue;
+  const other=peaks(scan(tab,one.residual,w),one.W,3);
+  for(const h of other){
+   const two=refine(ds,[one.W[0],h],w);
+   if(two.loss<best.loss-1e-18*Math.max(init,1)){best=two;coarse=linearFit(ds,[f,h],w)}
+  }
+  if(best.loss<1e-19)break
+ }
+ const W=best.W.map(f=>f.slice()),coef=Array.from(best.coef);
+ const predict=x=>dot(basis(x,W),coef);
+ return {W,coef,first,sigma,loss:best.loss/sum(w),predict,coarse:{W:coarse.W,coef:Array.from(coarse.coef),predict:x=>dot(basis(x,coarse.W),coarse.coef)}}
+}
+const api={solve,normal,phase,basis,prepare,scan,estimate,bandwidth,bins,step,separation};
+if(typeof module==='object')module.exports=api;else root.Spectral=api;
+})(globalThis);
+</script><script>/* V4 | Physical port assignment, instrumented taps and error-driven local branches.
+   The learner never receives target functions, switch times, or the true frequencies. */
+(function(root){
+'use strict';
+const node=typeof module==='object',G=node?require('./routes'):root.Grid,S=node?require('./spectral'):root.Spectral;
+// With orders 1..4, the second phase 2*pi/5 avoids a near-zero sine at every order.
+const {array,vec,dot,sum}=G,shift=2*Math.PI/5,gates=[0,.5,1],maxOrder=4;
+const config={forget:.60,threshold:.47,minEffect:.018,confirm:2,learning:.28,quiet:7,prune:.02};
+function hardware(seed=892,size=15){
+ const t=G.generate({seed,size}),net=G.compile(t,t.ports.length,true);
+ return {t,net}
+}
+function place(t,W,method='polar'){
+ const pairs=[],n=t.ports.length,mid=t.H/2,R=Math.SQRT2*(mid-1);
+ for(let j=0;j<Math.floor(n/2);j++){
+  let p=n-j-1,u=t.ports[p][0]-mid,v=t.ports[p][1]-mid;
+  if(u<0||(u===0&&v<0)){p=j;u=-u;v=-v}
+  pairs.push({p,q:n-1-p,u:u/R,v:v/R,r:Math.hypot(u,v)/R})
+ }
+ const remaining=method==='random'?G.shuffle(pairs,G.rng(t.seed^0x39abc45)):pairs;
+ const result=[];
+ for(const f of W){
+  const a=f[0]/S.bandwidth,b=f[1]/S.bandwidth,r=Math.hypot(a,b);
+  let best=0,loss=Infinity;
+  for(const [j,z] of remaining.entries()){
+   const error=method==='random'?j:method==='radius'?(z.r-r)**2:Math.min((z.u-a)**2+(z.v-b)**2,(z.u+a)**2+(z.v+b)**2);
+   if(error<loss){best=j;loss=error}
+  }
+  const z=remaining.splice(best,1)[0];
+  result.push({...z,w:f.slice(),requested:r})
+ }
+ return result
+}
+function build(hw,W,method='polar'){
+ const {t,net}=hw,map=place(t,W,method),ports=map.flatMap(a=>[a.p,a.q]),cells=[];
+ for(let i=0;i<ports.length;i++){
+  const port=ports[i];
+  // At a true receiving junction the tap gets the pre-injection and donor signals separately.
+  // Prefer the first other-carrier injection on each branch, breaking ties by coupling.
+  let best=null,score=-1;
+  for(let branch=0;branch<4;branch++){
+   const id=4*port+branch;
+   const candidates=net.taps.filter(q=>q.id===id);let found=false;
+   for(const n of candidates){
+    const pre=ports.map((p,j)=>n.prev?n.prev.v[p]*4:+(i===j)),add=ports.map((p,j)=>n.v[p]*4-pre[j]);
+    const cross=sum(add.map((v,j)=>i===j?0:Math.abs(v)));
+    const merit=(cross>1e-12?2:0)+Math.min(.9,cross)-.00001*n.p[2];
+    if(merit>score){score=merit;best={id,port,pre,add,tag:n.tag,point:n.p}}
+    if(cross>1e-12){found=true;break}
+   }
+   if(!found&&!best){const tip=net.end[id];best={id,port,tag:tip.tag,point:tip.p,pre:ports.map(p=>tip.v[p]*4),add:ports.map(()=>0)}}
+  }
+  const scales=gates.map(g=>sum(best.pre.map((v,j)=>Math.abs(v+g*best.add[j])))||1);
+  cells.push({...best,scales})
+ }
+ return {seed:t.seed,size:t.L,method,W:W.map(f=>f.slice()),map,cells,ports}
+}
+function carriers(layout,x){
+ const a=[];for(const f of layout.W){const p=S.phase(x,f);a.push(Math.cos(p),Math.cos(p+shift))}
+ return a;
+}
+function fields(layout,x){
+ const r=carriers(layout,x);return layout.cells.map(c=>[dot(c.pre,r),dot(c.add,r)]);
+}
+function propagate(hw,layout,x){
+ const {net}=hw,v=vec(net.nodes.length),a=vec(net.t.ports.length),r=carriers(layout,x);
+ layout.ports.forEach((p,i)=>a[p]=r[i]);
+ for(const n of net.nodes){
+  let z=n.prev?v[n.prev.idx]:.25*a[n.port];for(const e of n.ins)z+=v[e.from]*e.k;v[n.idx]=z
+ }
+ return layout.cells.map(c=>{
+  const n=net.byID.get(c.tag),pre=n.prev?v[n.prev.idx]:.25*a[c.port];
+  return [4*pre,4*(v[n.idx]-pre)]
+ });
+}
+function phi(layout,x,hw=null){
+ const signals=hw?propagate(hw,layout,x):fields(layout,x);
+ return signals.map(([a,b],i)=>gates.map((g,q)=>{
+  const z=(a+b*g)/layout.cells[i].scales[q],v=[1,z];
+  for(let d=2;d<=maxOrder;d++)v.push(2*z*v[d-1]-v[d-2]);return v
+ }))
+}
+function initial(layout,ds){
+ const rows=ds.X.map(x=>[1,...phi(layout,x).map(v=>v[2][1])]);
+ const w=S.normal(rows,ds.y,null,1e-10);
+ if(!w)throw Error('端口响应矩阵不可解');
+ return {layout,bias:w[0],cells:layout.cells.map((a,i)=>({base:w[i+1],branches:[]}))};
+}
+function parts(model,v){
+ return model.cells.map((node,i)=>{
+  let val=node.base*v[i][2][1];for(const b of node.branches)val+=b.w*v[i][b.gate][b.order];return val
+ })
+}
+function run(model,v){return model.bias+sum(parts(model,v))}
+function predict(model,x,hw=null){return run(model,phi(model.layout,x,hw))}
+function snapshot(net){
+ return {bias:net.bias,cells:net.cells.map(c=>({base:c.base,branches:c.branches.map(b=>({...b})),archive:(c.archive||[]).map(b=>({...b}))}))}
+}
+function start(model,mode='memory',options={}){
+ const z={...snapshot(model),mode,layout:model.layout,options:{...config,...options},epoch:0};
+ z.cells.forEach(c=>{
+  c.memory=[];
+  for(let k=2;k<=maxOrder;k++){
+   if(mode==='dense')c.branches.push({order:k,gate:0,w:0,quiet:0,born:0});
+   for(let g=0;g<3;g++)c.memory.push({order:k,gate:g,ce:0,cc:0,ee:0,streak:0,score:0,effect:0,sign:0})
+  }
+ });
+ return z;
+}
+function size(z){return z.cells.reduce((s,c)=>s+c.branches.length,0)}
+// One new labelled minibatch. The controller chooses at most one new branch from scalar bids.
+// All candidate evidence is collected before this batch changes the weights.
+function update(z,X,y){
+ const {mode,options:o}=z,n=X.length,V=X.map(x=>phi(z.layout,x)),errors=V.map((v,i)=>y[i]-run(z,v)),e2=dot(errors,errors)/n;
+ const instant=mode==='instant',decay=instant?0:o.forget;
+ let bid=null,events=[];z.epoch++;
+ if(mode==='memory'||mode==='history'||instant){
+  z.cells.forEach((c,i)=>{
+   for(const a of c.memory){
+    let ce=0,cc=0;
+    for(let j=0;j<n;j++){const u=V[j][i][a.gate][a.order];ce+=errors[j]*u;cc+=u*u}
+    a.ce=decay*a.ce+(1-decay)*ce/n;a.cc=decay*a.cc+(1-decay)*cc/n;a.ee=decay*a.ee+(1-decay)*e2;
+    a.score=Math.abs(a.ce)/Math.sqrt(a.cc*a.ee+1e-18);
+    a.effect=Math.abs(a.ce)/Math.sqrt(a.cc+1e-18);
+    const sign=Math.sign(a.ce);
+    if(a.score>o.threshold&&a.effect>o.minEffect)a.streak=a.sign===sign?a.streak+1:1;else a.streak=0;
+    a.sign=sign;
+    if(c.branches.some(b=>b.order===a.order))continue;
+    const prior=mode==='memory'?c.archive.find(b=>b.order===a.order&&b.gate===a.gate):null;
+    // Test a dormant coefficient on the currently labelled batch. No switch time or held-out labels.
+    const saved=prior?.w??0,gain=(2*saved*ce-saved*saved*cc)/n;
+    const reuse=!!prior&&gain>Math.max(.0025,.32*e2)&&saved*ce>0;
+    if(!reuse&&a.streak<(instant?1:o.confirm))continue;
+    const priority=reuse?1+Math.sqrt(gain):a.effect;
+    if(!bid||priority>bid.priority+1e-10)bid={i,...a,reuse,saved,priority}
+   }
+  });
+  if(bid){
+   const c=z.cells[bid.i],w=bid.reuse&&!o.reopenZero?bid.saved:0;
+   c.branches.push({order:bid.order,gate:bid.gate,w,born:z.epoch,quiet:0,avg:0});
+   events.push({kind:bid.reuse?'recall':'grow',node:bid.i,order:bid.order,gate:bid.gate,score:bid.score,effect:bid.effect,w});
+   // Residual statistics for the old architecture expire on a structural change.
+   for(const cell of z.cells)for(const a of cell.memory)Object.assign(a,{ce:0,cc:0,ee:0,streak:0});
+  }
+ }
+ // The only label-dependent message for weight learning is the scalar residual.
+ for(let j=0;j<n;j++){
+  const v=V[j];let norm=1;
+  for(const [i,c] of z.cells.entries()){
+   norm+=v[i][2][1]**2;
+   for(const b of c.branches)norm+=v[i][b.gate][b.order]**2
+  }
+  const step=o.learning*(y[j]-run(z,v))/(norm+1e-8);
+  z.bias+=step;
+  z.cells.forEach((c,i)=>{
+   c.base+=step*v[i][2][1];for(const b of c.branches)b.w+=step*v[i][b.gate][b.order]
+  })
+ }
+ if(mode==='memory'||mode==='history'||instant)z.cells.forEach((c,i)=>{
+  c.branches=c.branches.filter(b=>{
+   if(mode==='memory'){
+    b.avg=.65*b.avg+.35*b.w;
+    const prior=c.archive.find(q=>q.order===b.order&&q.gate===b.gate);
+    if(z.epoch-b.born>=4&&Math.abs(b.avg)>.08&&(!prior||Math.abs(b.avg)>Math.abs(prior.w))){
+     if(prior){prior.w=b.avg;prior.epoch=z.epoch}
+     else c.archive.push({order:b.order,gate:b.gate,w:b.avg,epoch:z.epoch})
+    }
+   }
+   b.quiet=Math.abs(b.w)<o.prune?b.quiet+1:0;
+   if(b.quiet<o.quiet)return true;
+   events.push({kind:'sleep',node:i,order:b.order,gate:b.gate});return false
+  })
+ });
+ return {epoch:z.epoch,priorRMSE:Math.sqrt(e2),events,size:size(z),state:snapshot(z),
+  evidence:z.cells.map(c=>array(maxOrder-1,k=>Math.max(...c.memory.filter(a=>a.order===k+2).map(a=>a.score))))}
+}
+function resume(state){return JSON.parse(JSON.stringify(state))}
+const api={config,hardware,place,build,carriers,fields,propagate,phi,initial,parts,run,predict,snapshot,start,size,update,resume,shift,gates,maxOrder};
+if(node)module.exports=api;else root.Nodes=api
+})(globalThis);
+
+</script><script>/* Data generation and reporting only. No task/phase labels are passed to the adaptive optimizer. */
+(function(root){
+'use strict';
+const node=typeof module==='object',G=node?require('./routes'):root.Grid,M=node?require('./learn'):root.Fit;
+const N=node?require('./memory'):root.Nodes,S=node?require('./spectral'):root.Spectral;
+const {array,rng,sum}=G;
+const tasks={
+ fast:{label:'上版高频题',formula:'sin(10x) cos(9y)',f:M.tasks.fast.f},
+ off:{label:'两组非整数频率',formula:'0.15 + 0.74 cos(3.47x − 2.31y + 0.37) + 0.57 sin(12.91x + 5.63y − 0.81)',f:([x,y])=>.15+.74*Math.cos(3.47*x-2.31*y+.37)+.57*Math.sin(12.91*x+5.63*y-.81)},
+ noisy:{label:'高频题加噪声',formula:'sin(10x) cos(9y) + ε，训练噪声 σ = 0.08',f:M.tasks.fast.f,noise:.08},
+ chirp:{label:'频率连续变化',formula:'sin(8x + 5x²) cos(6y)',f:([x,y])=>Math.sin(8*x+5*x*x)*Math.cos(6*y)}
+};
+function gaussian(r){return Math.sqrt(-2*Math.log(Math.max(1e-14,r())))*Math.cos(2*Math.PI*r())}
+function dataset(task='fast',n=64,seed=4051,method='design'){
+ const d=M.data('fast',n,seed,1024,method),q=tasks[task],r=rng(seed^0x134115);
+ d.train.y=Float64Array.from(d.train.X,x=>q.f(x)+(q.noise||0)*gaussian(r));d.test.y=Float64Array.from(d.test.X,q.f);return d
+}
+function base(hw,ds){
+ const p=G.choose(G.compile(hw.t,2)),m=M.trainModel(p,ds.train);
+ return {degree:m.degree,train:m.trainRMSE,test:M.stats(m,ds.test).rmse,predict:m.predict};
+}
+function scene(ds,hw,spec,method='polar'){
+ const layout=N.build(hw,spec.W,method),model=N.initial(layout,ds.train),predict=x=>N.predict(model,x);
+ const stats=M.stats({predict},ds.test),bus=G.sumTree(hw.t,layout.cells);
+ const leakage=sum(layout.cells.map((c,i)=>sum(c.add.map((w,j)=>i===j?0:Math.abs(w)))))/(layout.cells.length||1);
+ return {model,layout,predict,stats,train:M.stats({predict},ds.train).rmse,bus,leakage};
+}
+const phases=[{first:1,last:8,label:'基准'},{first:9,last:32,label:'二次项'},{first:33,last:56,label:'三次项'},{first:57,last:80,label:'基准回归'},{first:81,last:104,label:'二次项重现'},{first:105,last:128,label:'三次项重现'}];
+const modes=['fixed','instant','history','memory','dense'];
+const titles={fixed:'固定一阶',instant:'只看当前批',history:'只记误差',memory:'误差与旧权重',dense:'全部常开'};
+const ph=k=>k<9?0:k<33?1:k<57?2:k<81?3:k<105?1:2;
+function teacher(key,s,v){
+ const [x,y]=v,truth=tasks[key].f(v);
+ if(key==='fast')return truth+(s===1?.39*Math.cos(2*(10*x-9*y)+.18):s===2?.34*Math.cos(3*(10*x+9*y)-.15):0);
+ return truth+(s===1?.39*Math.cos(2*(3.47*x-2.31*y)+.18):s===2?.34*Math.cos(3*(12.91*x+5.63*y)-.15):0)
+}
+function stream(key='fast',seed=5404,batch=20,noise=.055,nTest=256){
+ const r=rng(seed^0x6ec8204),q=rng(seed^0x708caad);
+ const rows=array(128,i=>{
+  const X=array(batch,()=>[r()*2-1,r()*2-1]),s=ph(i+1);
+  return {X,y:X.map(x=>teacher(key,s,x)+noise*gaussian(r))}
+ });
+ const bank=array(nTest,()=>[q()*2-1,q()*2-1]);
+ const labels=array(4,s=>bank.map(x=>teacher(key,s,x)));
+ return {rows,bank,labels,key,seed,batch,noise}
+}
+function runStream(model,d,mode,options={},cache=null){
+ const learner=N.start(model,mode,options),test=cache||d.bank.map(x=>N.phi(model.layout,x)),trace=[];
+ function err(s){let loss=0;for(let j=0;j<test.length;j++)loss+=(N.run(learner,test[j])-d.labels[s][j])**2;return Math.sqrt(loss/test.length)}
+ for(let j=0;j<d.rows.length;j++){
+  const b=d.rows[j],stage=ph(j+1),before=err(stage);
+  const h=N.update(learner,b.X,b.y);trace.push({...h,stage,before,after:err(stage)})
+ }
+ const avg=(rows,f)=>sum(rows.map(f))/rows.length;
+ const settled=trace.filter(q=>(q.epoch>=17&&q.epoch<=32)||(q.epoch>=41&&q.epoch<=56));
+ const first=trace.filter(q=>q.epoch===9||q.epoch===33||q.epoch===57);
+ const count=kind=>sum(trace.map(q=>q.events.filter(v=>v.kind===kind).length));
+ const revisit=trace.filter(q=>(q.epoch>=81&&q.epoch<=84)||(q.epoch>=105&&q.epoch<=108));
+ const summary={before:avg(trace,v=>v.before),after:avg(trace,v=>v.after),settled:avg(settled,v=>v.after),transition:avg(first,v=>v.before),meanSize:avg(trace,v=>v.size),grows:count('grow'),sleeps:count('sleep'),recalls:count('recall'),revisit:avg(revisit,v=>v.after),at81:trace[80].after,at105:trace[104].after,last:trace.at(-1).after};
+ return {summary,trace,learner}
+}
+function allStreams(model,d,opts={}){
+ const cache=d.bank.map(x=>N.phi(model.layout,x));
+ return Object.fromEntries(modes.map(key=>[key,runStream(model,d,key,key==='memory'?opts:{},cache)]))
+}
+const api={dataset,base,scene,stream,runStream,allStreams,teacher,ph,tasks,phases,modes,titles,gaussian};
+if(node)module.exports=api;else root.Tests=api;
+})(globalThis);
+</script>
+<script>const Report={"sizes":[16,32,64,128],"staticCount":16,"randomCount":32,"streamCount":24,"testCount":1024,"streamTests":256,"settings":{"forget":0.6,"threshold":0.47,"minEffect":0.018,"confirm":2,"learning":0.28,"quiet":7,"prune":0.02},"summary":{"fast":{"16":{"trainV3":0.3689077587580206,"v3":0.5398123847242426,"coarse":0.33643703729492613,"laplace":0.2674756083595883,"noCube":0.1087687449583751,"polar":0.10876874496427676,"radius":0.10876874496127911,"random":0.10876874496582478,"mae":0.08867090096645582,"max":0.2898876228351692,"train":0.011347965667452066,"polarSteps":25.4375,"radiusSteps":23.625,"randomSteps":23.3125,"wins":15,"low":13,"worst":0.796073142998472},"32":{"trainV3":0.50869257533503,"v3":0.4991096089475416,"coarse":0.2254588505930686,"laplace":3.921292314251712e-12,"noCube":2.9985253578863433e-13,"polar":3.811189752683594e-12,"radius":3.886833931090904e-12,"random":4.396818614979656e-12,"mae":3.1243934325747547e-12,"max":8.200405632319274e-12,"train":3.81453512056042e-12,"polarSteps":26.625,"radiusSteps":22.5,"randomSteps":23.3125,"wins":16,"low":16,"worst":5.332643333204058e-12},"64":{"trainV3":0.47025049228185567,"v3":0.4797637296929858,"coarse":0.15819416911729178,"laplace":2.2571525668921923e-12,"noCube":3.568669257367704e-13,"polar":2.200946162959456e-12,"radius":2.2585156076135067e-12,"random":2.4482915023199148e-12,"mae":1.7766186834562414e-12,"max":4.820473881173015e-12,"train":2.116099253828955e-12,"polarSteps":26.625,"radiusSteps":22.5,"randomSteps":23.3125,"wins":16,"low":16,"worst":3.2935008997589804e-12},"128":{"trainV3":0.45884744739925243,"v3":0.47889827691751846,"coarse":0.1415880473693411,"laplace":1.2326463886169006e-12,"noCube":2.153522026103741e-13,"polar":1.1218676481391805e-12,"radius":1.145535412067257e-12,"random":1.2389529262396699e-12,"mae":9.06204258852892e-13,"max":2.4706764412130156e-12,"train":1.1073857594815587e-12,"polarSteps":26.625,"radiusSteps":22.5,"randomSteps":23.3125,"wins":16,"low":16,"worst":1.279752211703698e-12}},"off":{"16":{"trainV3":0.604266434904463,"v3":0.6994816415241866,"coarse":0.33311337697452703,"laplace":0.4295029549814464,"noCube":0.13205126987047897,"polar":0.13205126987927984,"radius":0.13205126987731408,"random":0.13205126987801527,"mae":0.10647669952244981,"max":0.351637710091873,"train":0.01449792997109346,"polarSteps":20.375,"radiusSteps":20,"randomSteps":23.3125,"wins":15,"low":13,"worst":0.9661580982658586},"32":{"trainV3":0.49721301372597376,"v3":0.6366719520618845,"coarse":0.17066207046511278,"laplace":6.879394299758406e-12,"noCube":6.559552282702116e-13,"polar":6.89240405399719e-12,"radius":6.413117047027592e-12,"random":6.050193583825451e-12,"mae":5.694474236550332e-12,"max":1.4210993493080082e-11,"train":6.214645700561861e-12,"polarSteps":20.625,"radiusSteps":20.5625,"randomSteps":23.3125,"wins":16,"low":16,"worst":1.0161501488649745e-11},"64":{"trainV3":0.4186284624818096,"v3":0.5372839505620256,"coarse":0.14471469198971273,"laplace":3.380690124377118e-12,"noCube":2.646322314531834e-13,"polar":3.3654900742267078e-12,"radius":3.0500977691888595e-12,"random":2.8436975929895663e-12,"mae":2.7656906751365576e-12,"max":7.044767547093045e-12,"train":3.084663361350811e-12,"polarSteps":20.625,"radiusSteps":20.5625,"randomSteps":23.3125,"wins":16,"low":16,"worst":5.385093656076666e-12},"128":{"trainV3":0.37947974570994486,"v3":0.4466689523515991,"coarse":0.1341340539654194,"laplace":1.5885589193400967e-12,"noCube":1.1600122516132924e-13,"polar":1.5895334960599844e-12,"radius":1.437714239252418e-12,"random":1.3663905681908775e-12,"mae":1.3093897157665146e-12,"max":3.286884653341815e-12,"train":1.5022831462078165e-12,"polarSteps":20.625,"radiusSteps":20.5625,"randomSteps":23.3125,"wins":16,"low":16,"worst":2.616611653500947e-12}},"noisy":{"16":{"trainV3":0.3427282564344985,"v3":0.5442317776474273,"coarse":0.3341450302077722,"laplace":0.3523716810991714,"noCube":0.18002273542876726,"polar":0.18002273542319874,"radius":0.18002273542232639,"random":0.18002273542319186,"mae":0.1452944727089748,"max":0.529797785186227,"train":0.047954780498147616,"polarSteps":27.5,"radiusSteps":23.5625,"randomSteps":23.3125,"wins":16,"low":0,"worst":0.5282599413578505},"32":{"trainV3":0.5119231925058517,"v3":0.4999773532827966,"coarse":0.21024936616026857,"laplace":0.053780100756616364,"noCube":0.047499672444785944,"polar":0.04749967244457066,"radius":0.047499672444416226,"random":0.04749967244462223,"mae":0.038462744203132115,"max":0.14308732532835414,"train":0.06956999930374672,"polarSteps":26.625,"radiusSteps":22.4375,"randomSteps":23.3125,"wins":16,"low":0,"worst":0.08781952486819765},"64":{"trainV3":0.4733177370895243,"v3":0.47894563415550523,"coarse":0.17854696389490202,"laplace":0.032344189311056905,"noCube":0.02977785570587424,"polar":0.029777855706027194,"radius":0.02977785570609559,"random":0.029777855706013157,"mae":0.024164086574518066,"max":0.0865352949311197,"train":0.07489399364278179,"polarSteps":26.875,"radiusSteps":22.5,"randomSteps":23.3125,"wins":16,"low":0,"worst":0.04150641381472628},"128":{"trainV3":0.4645122154615772,"v3":0.4788851408362769,"coarse":0.1718591263801057,"laplace":0.020667065279909694,"noCube":0.01880034741350873,"polar":0.01880034741350785,"radius":0.01880034741353583,"random":0.018800347413531433,"mae":0.015298619907924381,"max":0.055445700639095,"train":0.07839250580828483,"polarSteps":26.875,"radiusSteps":22.5625,"randomSteps":23.3125,"wins":16,"low":0,"worst":0.026017711620494672}},"chirp":{"16":{"trainV3":0.38408382400689584,"v3":0.4819268832382455,"coarse":0.6125213830149964,"laplace":0.6647606012708618,"noCube":0.6554307847429306,"polar":0.6554307847223383,"radius":0.655430784728598,"random":0.6554307847302608,"mae":0.5199993557312359,"max":1.8955541566271858,"train":0.0726790945748138,"polarSteps":20.8125,"radiusSteps":21.5625,"randomSteps":23.3125,"wins":0,"low":0,"worst":0.826828566562647},"32":{"trainV3":0.35774917576488385,"v3":0.44985079849513415,"coarse":0.5084920622349184,"laplace":0.5303957292659975,"noCube":0.5312100679006087,"polar":0.5312100678975807,"radius":0.5312100678979759,"random":0.5312100678967123,"mae":0.41849880424107805,"max":1.5744282690258595,"train":0.21656260824588844,"polarSteps":22.5,"radiusSteps":24.875,"randomSteps":23.3125,"wins":2,"low":0,"worst":0.6522089267687207},"64":{"trainV3":0.4070764790737047,"v3":0.4357768399516389,"coarse":0.42861407836325666,"laplace":0.44380077883427116,"noCube":0.4411620768446276,"polar":0.44116207684368736,"radius":0.4411620768434109,"random":0.4411620768439578,"mae":0.3453475090635263,"max":1.3162115672899188,"train":0.30668586919081453,"polarSteps":24.375,"radiusSteps":24.75,"randomSteps":23.3125,"wins":7,"low":0,"worst":0.48901222101238584},"128":{"trainV3":0.39954254749597845,"v3":0.4352875212640405,"coarse":0.4040731277534731,"laplace":0.3967076929374705,"noCube":0.4052762600570586,"polar":0.4052762600569496,"radius":0.4052762600568583,"random":0.405276260056939,"mae":0.31612873111930734,"max":1.2033483195537382,"train":0.33205193611924805,"polarSteps":26.875,"radiusSteps":25.375,"randomSteps":23.3125,"wins":16,"low":0,"worst":0.43500933072839704}}},"dynamic":{"fast":{"fixed":{"before":0.21424568020403326,"after":0.21415927965625434,"settled":0.27822729940539603,"meanSize":0,"grows":0,"sleeps":0,"recalls":0,"revisit":0.2782610961613515,"at81":0.2982914566313911,"at105":0.2631489459438657,"wins":0},"instant":{"before":0.0721557421290126,"after":0.061835731029958534,"settled":0.04795779370719149,"meanSize":5.336263020833333,"grows":34.583333333333336,"sleeps":28.666666666666668,"recalls":0,"revisit":0.13764149854049249,"at81":0.17442075171719104,"at105":0.22244956423560738,"wins":21},"history":{"before":0.07112066804011515,"after":0.06105815110824713,"settled":0.04825195015225182,"meanSize":1.6028645833333333,"grows":5.791666666666667,"sleeps":4.291666666666667,"recalls":0,"revisit":0.16563394521849853,"at81":0.29788089000181794,"at105":0.2781582723808757,"wins":0},"memory":{"before":0.06490561274535757,"after":0.05473817652916935,"settled":0.04825195015225182,"meanSize":1.755859375,"grows":4.5,"sleeps":4.5,"recalls":2.0416666666666665,"revisit":0.08992084086564144,"at81":0.058971510395408606,"at105":0.20854798544231015,"wins":24},"dense":{"before":0.08500057459822523,"after":0.07500747931673624,"settled":0.06031458386683739,"meanSize":12,"grows":0,"sleeps":0,"recalls":0,"revisit":0.15932869231782168,"at81":0.18900643258785388,"at105":0.24258932509231443,"wins":18},"radius":{"before":0.06519153551936128,"after":0.05503555066094492,"settled":0.04885669600372097,"meanSize":1.734375,"grows":4.416666666666667,"sleeps":4.375,"recalls":2.0416666666666665,"revisit":0.09135527224155875,"at81":0.058491760102826786,"at105":0.2088847463022191,"wins":24},"random":{"before":0.0649461765122924,"after":0.054832193685963364,"settled":0.049802532552258555,"meanSize":1.703125,"grows":4.458333333333333,"sleeps":4.5,"recalls":2.0416666666666665,"revisit":0.08854391497768642,"at81":0.05934659914986922,"at105":0.203724808935861,"wins":24}},"off":{"fixed":{"before":0.21431828800436678,"after":0.21412789205709604,"settled":0.27894416046198384,"meanSize":0,"grows":0,"sleeps":0,"recalls":0,"revisit":0.2780000121289123,"at81":0.2989400335583439,"at105":0.259586660040917,"wins":0},"instant":{"before":0.07307220058799434,"after":0.0628762570134951,"settled":0.04747239871586582,"meanSize":5.85546875,"grows":38.666666666666664,"sleeps":32.375,"recalls":0,"revisit":0.14262753320994884,"at81":0.17796246641777783,"at105":0.2253263768220131,"wins":20},"history":{"before":0.0696040706771605,"after":0.05957991876961064,"settled":0.04866965254804432,"meanSize":1.5927734375,"grows":6.166666666666667,"sleeps":4.5,"recalls":0,"revisit":0.16583208241520989,"at81":0.2971698682903071,"at105":0.27906832101078327,"wins":0},"memory":{"before":0.06354115837940363,"after":0.05341837845822711,"settled":0.04866965254804432,"meanSize":1.7174479166666667,"grows":4.375,"sleeps":4.125,"recalls":2,"revisit":0.09054694449693919,"at81":0.05687945223757184,"at105":0.2220847372492112,"wins":24},"dense":{"before":0.08452669558830582,"after":0.07446205665729601,"settled":0.05967416904267833,"meanSize":12,"grows":0,"sleeps":0,"recalls":0,"revisit":0.16133678663679285,"at81":0.193283583441323,"at105":0.24303432695978125,"wins":17},"radius":{"before":0.062394201225987295,"after":0.05219793866016245,"settled":0.046594704063017384,"meanSize":1.7848307291666667,"grows":4.625,"sleeps":4.458333333333333,"recalls":2.1666666666666665,"revisit":0.09063445170796035,"at81":0.05568512238053585,"at105":0.2319674654298933,"wins":24},"random":{"before":0.06410185798007541,"after":0.05402051182549931,"settled":0.04896018483876061,"meanSize":1.6735026041666667,"grows":4.083333333333333,"sleeps":3.9166666666666665,"recalls":2.0833333333333335,"revisit":0.08970774654974263,"at81":0.05860748313951338,"at105":0.22185205201702007,"wins":24}},"all":{"fixed":{"before":0.2142819841042,"after":0.21414358585667517,"settled":0.27858572993368985,"meanSize":0,"grows":0,"sleeps":0,"recalls":0,"revisit":0.2781305541451318,"at81":0.2986157450948675,"at105":0.26136780299239143,"wins":0},"instant":{"before":0.07261397135850346,"after":0.06235599402172681,"settled":0.04771509621152867,"meanSize":5.595865885416667,"grows":36.625,"sleeps":30.520833333333332,"recalls":0,"revisit":0.14013451587522074,"at81":0.17619160906748446,"at105":0.22388797052881015,"wins":41},"history":{"before":0.07036236935863782,"after":0.060319034938928866,"settled":0.04846080135014808,"meanSize":1.5978190104166667,"grows":5.979166666666667,"sleeps":4.395833333333333,"recalls":0,"revisit":0.1657330138168542,"at81":0.29752537914606253,"at105":0.2786132966958295,"wins":0},"memory":{"before":0.0642233855623806,"after":0.05407827749369826,"settled":0.04846080135014808,"meanSize":1.7366536458333333,"grows":4.4375,"sleeps":4.3125,"recalls":2.0208333333333335,"revisit":0.0902338926812903,"at81":0.05792548131649022,"at105":0.2153163613457607,"wins":48},"dense":{"before":0.08476363509326552,"after":0.07473476798701613,"settled":0.05999437645475788,"meanSize":12,"grows":0,"sleeps":0,"recalls":0,"revisit":0.16033273947730722,"at81":0.19114500801458842,"at105":0.24281182602604787,"wins":35},"radius":{"before":0.0637928683726743,"after":0.05361674466055369,"settled":0.04772570003336917,"meanSize":1.7596028645833333,"grows":4.520833333333333,"sleeps":4.416666666666667,"recalls":2.1041666666666665,"revisit":0.09099486197475953,"at81":0.05708844124168131,"at105":0.22042610586605624,"wins":48},"random":{"before":0.06452401724618388,"after":0.05442635275573132,"settled":0.0493813586955096,"meanSize":1.6883138020833333,"grows":4.270833333333333,"sleeps":4.208333333333333,"recalls":2.0625,"revisit":0.08912583076371454,"at81":0.05897704114469127,"at105":0.2127884304764406,"wins":48}}},"demo":{"fast":{"task":"fast","n":64,"trial":-1,"seed":892,"dataSeed":4051,"v3order":1,"trainV3":0.45920973808457843,"v3":0.489681996777163,"coarse":0.1654733240883962,"noCube":1.8502371180354879e-13,"laplace":2.513369689229103e-12,"polar":2.5137105723515314e-12,"radius":2.551916324889024e-12,"random":2.4503875727131783e-12,"mae":2.0817390319699198e-12,"max":5.031641769903672e-12,"train":2.2778532269699576e-12,"k1x":10.000000000000002,"k1y":-9,"k2x":9.999999999999998,"k2y":9,"polarSteps":25,"radiusSteps":23,"randomSteps":27},"off":{"task":"off","n":64,"trial":-1,"seed":892,"dataSeed":4051,"v3order":4,"trainV3":0.38347160035201044,"v3":0.5035620308777574,"coarse":0.1330323185119911,"noCube":2.4390227591039496e-13,"laplace":3.130216812463221e-12,"polar":3.1283895000971754e-12,"radius":3.0133133502207107e-12,"random":3.1283895000971754e-12,"mae":2.627577919039393e-12,"max":6.298073174093588e-12,"train":2.771316424248152e-12,"k1x":3.4699999999999944,"k1y":-2.3099999999999907,"k2x":12.909999999999998,"k2y":5.63000000000001,"polarSteps":27,"radiusSteps":23,"randomSteps":27},"noisy":{"task":"noisy","n":64,"trial":-1,"seed":892,"dataSeed":4051,"v3order":1,"trainV3":0.4461113972172481,"v3":0.4906877082564128,"coarse":0.1448014081175798,"noCube":0.037074665626782875,"laplace":0.03599159634320658,"polar":0.03707466562805283,"radius":0.037074665627942614,"random":0.03707466562786115,"mae":0.030255287379908062,"max":0.11518196275066717,"train":0.057593640864039654,"k1x":9.955237482773535,"k1y":8.985509265401564,"k2x":10.07524707322614,"k2y":-9.101102798583101,"polarSteps":25,"radiusSteps":20,"randomSteps":27},"chirp":{"task":"chirp","n":64,"trial":-1,"seed":892,"dataSeed":4051,"v3order":1,"trainV3":0.3758771735154772,"v3":0.43229468749722333,"coarse":0.48236280778825114,"noCube":0.5000914329584403,"laplace":0.4972503735649543,"polar":0.5000914329577267,"radius":0.5000914329571875,"random":0.5000914329574522,"mae":0.3860874152997939,"max":1.4836051333983908,"train":0.2756171554142027,"k1x":13.435767725904643,"k1y":-9.558793725125247,"k2x":11.952297005308777,"k2y":9.857499958931664,"polarSteps":32,"radiusSteps":26,"randomSteps":27}},"blind":{"polar":7.294240511102237e-12,"radius":8.352520869998098e-12,"random":5.575722323733789e-12,"noCube":3.1607507110915877e-13,"laplace":7.32486714005653e-12,"low":32,"worst":4.1168269820249893e-11},"archive":{"events":[{"epoch":10,"kind":"grow","node":0,"order":2,"gate":0,"score":0.6959423143734658,"effect":0.1654163168100573,"w":0},{"epoch":35,"kind":"grow","node":2,"order":3,"gate":0,"score":0.6990174778862482,"effect":0.17764587193454498,"w":0},{"epoch":43,"kind":"sleep","node":0,"order":2,"gate":0},{"epoch":58,"kind":"grow","node":3,"order":3,"gate":0,"score":0.518320796887677,"effect":0.08273391956781925,"w":0},{"epoch":69,"kind":"sleep","node":3,"order":3,"gate":0},{"epoch":70,"kind":"sleep","node":2,"order":3,"gate":0},{"epoch":81,"kind":"recall","node":0,"order":2,"gate":0,"score":0.5581135209317318,"effect":0.10293499525585735,"w":0.3984528646278883},{"epoch":83,"kind":"grow","node":1,"order":2,"gate":0,"score":0.5413003416458618,"effect":0.035464681795601194,"w":0},{"epoch":106,"kind":"recall","node":2,"order":3,"gate":0,"score":0.5741658503564373,"effect":0.15135507389355826,"w":0.34090673573521946}],"at81":{"prior":0.2825554973299114,"after":0.05532022635776852}},"isolation":{"history":{"before":0.07036236935863782,"after":0.060319034938928866,"revisit":0.1657330138168542,"at81":0.29752537914606253,"at105":0.2786132966958295,"recalls":0,"meanSize":1.5978190104166667,"winsOverHistory":0,"winsOverZero":0},"zero":{"before":0.06674528619221315,"after":0.05668117519312373,"revisit":0.11001691327659524,"at81":0.14833125226424984,"at105":0.2303587797478002,"recalls":1.9791666666666667,"meanSize":1.6700846354166667,"winsOverHistory":48,"winsOverZero":0},"memory":{"before":0.0642233855623806,"after":0.05407827749369826,"revisit":0.0902338926812903,"at81":0.05792548131649022,"at105":0.2153163613457607,"recalls":2.0208333333333335,"meanSize":1.7366536458333333,"winsOverHistory":48,"winsOverZero":44},"bypass":{"before":0.06434522760615244,"after":0.05417086054186405,"revisit":0.09076706498127668,"at81":0.058245936874830956,"at105":0.21876058160534426,"recalls":2.0833333333333335,"meanSize":1.7303059895833333,"winsOverHistory":48,"winsOverZero":44}}};</script><script>'use strict';
+const Figures=(()=>{
+const cyan='#46e5c5',gold='#ffaf68',faint='#9ebac8',grid='#365263',dark='#30536d',mint='#008673';
+const n=x=>Number(x.toFixed(2)),a=(x,y)=>n(x)+','+n(y);
+const svg=(w,h,s,desc)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+desc+'" style="font-family:Microsoft YaHei, sans-serif">'+s+'</svg>';
+const word=(x,y,s,color=faint,size=13,align='middle')=>'<text x="'+n(x)+'" y="'+n(y)+'" text-anchor="'+align+'" font-size="'+size+'" fill="'+color+'">'+s+'</text>';
+const path=(d,c,w=1,attr='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" '+attr+'/>';
+const line=(x,y,x1,y1,...p)=>path('M'+a(x,y)+' L'+a(x1,y1),...p);
+const box=(x,y,w,h,c,r=0)=>'<rect x="'+n(x)+'" y="'+n(y)+'" width="'+n(w)+'" height="'+n(h)+'" rx="'+r+'" fill="'+c+'"/>';
+const dot=(x,y,r,c,stroke='none',sw=1)=>'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+const dash='stroke-dasharray="5 5"';
+function timeline(mem,ref,k){
+ const X=t=>49+(t-1)*638/127,bottom=246,top=55;
+ const limit=Math.max(.4,Math.ceil(Math.max(...[...mem,...ref].map(q=>q.after))*10)/10);
+ const Y=v=>bottom-(bottom-top)*v/limit;
+ let s=word(49,16,'测试 RMSE',faint,12,'start')+word(688,16,'更新后',faint,12,'end');
+ for(const [i,p] of Tests.phases.entries()){
+  let x0=X(p.first-.5),x1=X(p.last+.5),c=i===1||i===4?cyan:i===2||i===5?gold:'#d0dfe7';
+  if(i===1||i===4)s+=box(x0,25,x1-x0,222,'#193f49');
+  if(i===2||i===5)s+=box(x0,25,x1-x0,222,'#253f4b');
+  s+=word((x0+x1)/2,43,p.label,c,13);
+  if(i)s+=line(x0,55,x0,bottom,grid,1,dash)
+ }
+ for(let i=0;i<=4;i++){const t=limit*i/4,y=Y(t);s+=line(X(.5),y,X(128.5),y,grid)+word(37,y+4,t.toFixed(2),faint,12,'end')}
+ [1,9,21,33,45,57,69,81,93,105,117,128].forEach(t=>s+=word(X(t),266,t,faint,12));
+ const plot=(arr,c,w,d='')=>path('M'+arr.map(q=>a(X(q.epoch),Y(q.after))).join(' L'),c,w,d);
+ s+=plot(ref,gold,2,dash)+plot(mem,cyan,2.55);
+ s+=word(49,293,'记忆版 · 活跃高阶支路',faint,12,'start');
+ const max=Math.max(2,...mem.map(q=>q.size));
+ s+=word(688,293,'峰值 '+max+' 条',faint,12,'end')+line(X(.5),339,X(128.5),339,grid);
+ mem.forEach(q=>{const h=q.size*35/max;if(h)s+=box(X(q.epoch)-1.85,339-h,3.7,h,q.epoch===k?'#e8fffd':'#36b9aa',.8)});
+ const x=X(k);s+=line(x,49,x,340,'#d3edef',1.25);
+ for(const [row,c] of [[ref[k-1],gold],[mem[k-1],cyan]])s+=dot(x,Y(row.after),5,c,'#102b3a',2);
+ return svg(710,354,s,'128 批更新后的测试误差和启用支路数')
+}
+function spectrum(sp,layout,hw){
+ const x0=179,y0=191,k=7.7,u0=531,step=54;
+ let s=line(355,18,355,351,grid)+word(x0,26,'散点频谱','#e7f8ff',16)+word(u0,26,'输入面　5 × 5','#e7f8ff',16);
+ const high=Math.max(...sp.first,1e-10);
+ const bins=Spectral.bins.map(([x,y],i)=>[x,y,Math.max(0,sp.first[i]/high)]).sort((a,b)=>a[2]-b[2]);
+ s+=box(x0-143,y0-143,286,286,'#102d3f',10);
+ for(const r of [6,12,18])s+=dot(x0,y0,r*k,'none','#26495a');
+ for(const [x,y,p] of bins){
+  const t=Math.pow(p,.78),color='rgb('+Math.round(25+t*110)+','+Math.round(64+t*182)+','+Math.round(83+t*167)+')';
+  for(const sign of [1,-1])s+=dot(x0+sign*k*x,y0-sign*k*y,n(1.5+t*2.15),color)
+ }
+ s+=line(x0-145,y0,x0+145,y0,'#7194a6')+line(x0,y0-145,x0,y0+145,'#7194a6');
+ for(const r of [-18,-9,0,9,18]){
+  s+=word(x0+k*r,350,r,faint,12);
+  if(r)s+=word(x0-148,y0-k*r+4,r,faint,12,'end')
+ }
+ s+=word(x0+157,y0+5,'ωx','#d1e7ef',13)+word(x0-156,42,'ωy','#d1e7ef',13);
+ s+=box(u0-141,y0-141,282,282,'#163649',10);
+ for(let i=-2;i<=2;i++)s+=line(u0-124,y0+i*step,u0+124,y0+i*step,grid)+line(u0+i*step,y0-124,u0+i*step,y0+124,grid);
+ for(const r of [.35,.7])s+=dot(u0,y0,n(step*2*Math.SQRT2*r),'none','#456374');
+ const coord=p=>{const [x,y]=hw.t.ports[p];return [u0+(x-7)*step/3,y0-(y-7)*step/3]};
+ hw.t.ports.forEach((v,j)=>{const [x,y]=coord(j);s+=dot(x,y,7,'#102839','#56798b',1.6)});
+ s+=dot(u0,y0,3,'#afc4d3')+word(u0,350,layout.method==='random'?'随机选取成对的输入孔':'圆心为低频，外侧为高频',faint,12);
+ layout.map.forEach((b,i)=>{
+  const color=[cyan,gold][i],label=i?'B':'A';
+  const [x,y]=b.w.map(v=>v*k);
+  s+=line(x0-x,y0+y,x0+x,y0-y,color,1.2,dash);
+  for(const dir of [1,-1])s+=dot(x0+dir*x,y0-dir*y,8.5,'none',color,2.3);
+  const [xp,yp]=coord(b.p),[xq,yq]=coord(b.q);
+  s+=line(xp,yp,xq,yq,color,1.7,dash);
+  for(const [xx,yy,sign] of [[xp,yp,'₁'],[xq,yq,'₂']])s+=dot(xx,yy,15,color,'#0c2635',2)+word(xx,yy+5,label+sign,'#102938',14);
+  s+=dot(179+i*350,381,4,color)+word(192+i*350,386,label+'  ('+b.w.map(v=>v.toFixed(2)).join(', ')+')',color,14,'start')
+ });
+ return svg(710,408,s,'二维角频率平面与输入孔位映射')
+}
+function signals(f,old,cur,x,y){
+ const data=Array.from({length:351},(_,j)=>{const a=j/175-1,t=[a,y];return [a,f(t),old(t),cur(t)]});
+ const max=Math.max(1,Math.ceil(5*Math.max(...data.flatMap(q=>q.slice(1).map(Math.abs))))/5);
+ const X=v=>60+(v+1)*493,Y=v=>128-105*v/max;
+ let s='';
+ for(const q of [-1,-.5,0,.5,1]){
+  s+=line(X(-1),Y(max*q),X(1),Y(max*q),q?'#e1ebed':'#bdced3')+word(49,Y(max*q)+4,(max*q).toFixed(2),'#657d89',13,'end');
+  s+=word(X(q),257,q,'#657d89',13)
+ }
+ s+=word(1067,257,'x','#657d89',13);
+ const trace=(j,c,w,d='')=>path('M'+data.map(v=>a(X(v[0]),Y(v[j]))).join(' L'),c,w,d);
+ s+=trace(2,'#db883d',2)+trace(3,mint,3.8)+trace(1,dark,1.7,'stroke-dasharray="7 6"');
+ s+=line(X(x),13,X(x),237,'#7591a2',1.5,dash)+dot(X(x),Y(f([x,y])),6,'#fff',dark,2.3)+dot(X(x),Y(cur([x,y])),4,mint);
+ return svg(1080,270,s,'沿横坐标比较目标、第三版与第四版的预测值')
+}
+function cube(net,layout,bus,active,deg){
+ const {t}=net,H=t.H,theta=deg*Math.PI/180,c=Math.cos(theta),d=Math.sin(theta),e=.39;
+ const scale=Math.min(433/(H*(Math.abs(c)+Math.abs(d))),337/(H*(Math.cos(e)+(Math.abs(c)+Math.abs(d))*Math.sin(e))));
+ const P=([x,y,z])=>[260+scale*((x-7)*c-(y-7)*d),204+scale*(Math.sin(e)*((x-7)*d+(y-7)*c)+Math.cos(e)*(z-7))];
+ const wire=(pts,color,w=1,attr='')=>path('M'+pts.map(p=>a(...P(p))).join(' L'),color,w,attr);
+ const floor=k=>[k%15,Math.floor(k/15),H],colors=[cyan,cyan,gold,gold];
+ let s='';
+ for(const z of [0,H])for(let i=0;i<=H;i+=2){
+  const h=i===0||i===H?'#56798d':'#2b4b5b';
+  s+=wire([[i,0,z],[i,H,z]],h)+wire([[0,i,z],[H,i,z]],h)
+ }
+ for(const x of [0,H])for(const y of [0,H])s+=wire([[x,y,0],[x,y,H]],'#56798d');
+ for(const p of t.paths)s+=wire(p,'#89b1c1',.8,'stroke-opacity="0.13"');
+ for(const [a,b] of bus.edges)s+=wire([floor(a),floor(b)],'#e4f5ff',2.1);
+ for(const p of t.ports)s+=dot(...P(p),3.6,'#203e50','#7391a1');
+ const cell=layout.cells[active],col=colors[active],tap=net.byID.get(cell.tag),p=t.paths[cell.id];
+ for(const [j,b] of layout.cells.entries())if(j!==active){
+  s+=wire(t.paths[b.id],colors[j],1.55,'stroke-opacity="0.40"');
+  s+=dot(...P(b.point),3.5,'#102a3a',colors[j],1.25)
+ }
+ s+=wire(p.slice(0,tap.j+1),col,8,'stroke-opacity="0.14"')+wire(p.slice(0,tap.j+1),col,3.4);
+ s+=wire(p.slice(tap.j),col,2.8,dash);
+ const input=P(p[0]),from=P(cell.point),out=P(floor(bus.root));
+ s+=dot(...input,6.4,col,'#142f3f',1.8)+dot(...from,9,col,'#102d40',2)+dot(...from,3.4,'#142f3f')+dot(...out,5.5,'#f6ffff','#132d3b',1.5);
+ s+=word(input[0],input[1]-12,'P'+(cell.port+1),col,14);
+ const right=from[0]>260,sign=right?1:-1,tx=right?467:53,ty=from[1];
+ s+=line(from[0]+sign*10,ty,tx,ty,col,1.1)+box(tx-34,ty-14,68,28,'#102b39',7)+word(tx,ty+5,'节点 '+(active+1),col,14);
+ s+=word(260,402,'总节点', '#e9f7ff',14)+line(out[0],out[1]+8,260,384,'#d6ebf2',1,dash);
+ return svg(520,416,s,'立方体中的输入、读取位置和底面求和树')
+}
+return {timeline,spectrum,signals,cube}
+})();
+
+
+'use strict';
+const Lab=(()=>{
+const E=Tests,N=Nodes,S=Spectral,$=id=>document.getElementById(id),val=id=>$(id).value,html=(id,s)=>$(id).innerHTML=s,txt=(id,s)=>$(id).textContent=s;
+const maps={polar:'半径与方向',radius:'只按半径',random:'随机分配'},kinds={grow:'生长',recall:'恢复',sleep:'休眠'};
+const num=(x,p=4)=>x!==0&&(Math.abs(x)<.0001||Math.abs(x)>9999)?x.toExponential(2).replace('e-','e−'):x.toFixed(p);
+const opt=(id,values)=>html(id,Object.entries(values).map(([a,v])=>'<option value="'+a+'">'+v+'</option>').join(''));
+const row=(r,tag='td')=>r.map(t=>'<'+tag+'>'+t+'</'+tag+'>').join('');
+function table(id,heads,rows,key=-1){
+ html(id,'<table><thead><tr>'+row(heads,'th')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr'+(i===key?' class="activeRow"':'')+'>'+row(r)+'</tr>').join('')+'</tbody></table>')
+}
+const cards=(id,items)=>html(id,items.map(([a,v])=>'<div><small>'+a+'</small><b>'+v+'</b></div>').join(''));
+const press=(id,v)=>$(id).querySelectorAll('[data-v]').forEach(b=>{const t=b.dataset.v===String(v);b.classList.toggle('on',t);b.setAttribute('aria-pressed',String(t))});
+const buttons=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest('button[data-v]');if(b&&!b.disabled)fn(b.dataset.v,b)};
+const range=(id,v)=>{const q=$(id);q.value=v;q.style.setProperty('--v',100*(+v-q.min)/(q.max-q.min)+'%')};
+const set=values=>{for(const [id,v] of Object.entries(values))$(id).value=v};
+const hw=N.hardware(),flow={seed:5404,epoch:81,focus:0},scan={seed:4051,n:64},control={tab:'memory',bench:64,timer:null};
+const pack=Grid.compact(hw.net);flow.routing='packed';
+const I=i=>'节点 '+(i+1),eventName=e=>I(e.node)+' · '+e.order+' 阶';
+const intro={
+ memory:['当旧规律再次出现','跟踪每个节点何时增加支路、何时休眠，以及它能否找回以前学到的权重。','15³ 网格　·　25 孔　·　100 条主线'],
+ spectra:['把频率映射到输入面','从已知样本中寻找两个主频，再用输入孔的位置区分频率大小和方向。','频率上限 18　·　1,024 个测试点'],
+ results:['哪些改动真正有效','每个对照组使用相同的训练点与测试点。表格记录预先运行的结果，数值越小表示均方根误差越低。','256 轮静态测试　·　48 条数据流']
+};
+function stop(){if(control.timer!==null)clearInterval(control.timer);control.timer=null;txt('play','▶ 回放')}
+function navigate(id){
+ stop();control.tab=id;press('nav',id);
+ Object.keys(intro).forEach(k=>$(k).hidden=k!==id);
+ ['headline','desc','badge'].forEach((k,i)=>txt(k,intro[id][i]));
+ txt('download',id==='results'?'导出结果 ↓':'导出状态 ↓');
+ if(id==='spectra'&&!scan.scene)resetSpectrum();
+ if(id==='results')bench(control.bench);
+ window.scrollTo(0,0)
+}
+function flowInit(updateOnly=false){
+ stop();const key=val('flowTask'),method=val('flowMap'),o={forget:+val('forget')};
+ range('forget',o.forget);txt('decay',Math.round(100*o.forget)+'%');
+ if(!updateOnly){
+  const ds=E.dataset(key),sp=S.estimate(ds.train);
+  flow.demo=E.scene(ds,hw,sp,method);flow.data=E.stream(key,flow.seed);
+  flow.runs=E.allStreams(flow.demo.model,flow.data,o)
+ }else flow.runs.memory=E.runStream(flow.demo.model,flow.data,'memory',o);
+ const run=flow.runs.memory;
+ flow.records=run.trace.flatMap(q=>q.events.map(e=>({...e,t:q.epoch})));
+ txt('flowSeed','数据流 '+flow.seed+' · 仅调记忆版');
+ const jump=[['grow','首次生长'],['sleep','首次休眠'],['recall','首次恢复']];
+ html('eventLinks',jump.map(([kind,name])=>{const e=flow.records.find(v=>v.kind===kind);return '<button '+(e?'data-v="'+e.t+'"':'disabled')+'>'+name+'</button>'}).join(''));
+ const {grows,sleeps,recalls}=run.summary;
+ txt('traceNote','共生长 '+grows+' 次，休眠 '+sleeps+' 次，恢复 '+recalls+' 次。恢复使用已保存的增益，生长从零开始拟合。');
+ table('methods',['节点策略','更新前 RMSE','更新后 RMSE','重现初期 RMSE','平均高阶支路','恢复次数'],E.modes.map(mode=>{
+  const q=flow.runs[mode].summary;
+  return [E.titles[mode],num(q.before),num(q.after),num(q.revisit),num(q.meanSize,2),q.recalls]
+ }),E.modes.indexOf('memory'));
+ drawEpoch(flow.epoch)
+}
+function drawEpoch(t,keep=false){
+ const k=flow.epoch=Math.min(128,Math.max(1,Math.round(t))),ref=val('reference'),runs=flow.runs,r=runs.memory,now=r.trace[k-1],other=runs[ref].trace[k-1],evt=now.events[0];
+ if(evt&&!keep)flow.focus=evt.node;
+ range('epoch',k);txt('epochOut',k+' / 128');txt('referenceLabel',E.titles[ref]);
+ html('timeline',Figures.timeline(r.trace,runs[ref].trace,k));
+ cards('readings',[['记忆版 · 更新前',num(now.before)],['记忆版 · 更新后',num(now.after)],[E.titles[ref]+' · 更新后',num(other.after)]]);
+ const phase=E.phases.find(p=>p.first<=k&&k<=p.last);
+ const detail=now.events.map(e=>e.kind==='sleep'?eventName(e)+'支路连续 7 批权重较小，进入休眠。':e.kind==='grow'?eventName(e)+'支路通过连续两批检验，开始学习。':eventName(e)+'旧支路通过本批检验，用保存的权重 '+num(e.w,3)+' 恢复。').join(' ');
+ html('event','<b>第 '+k+' 批　'+phase.label+'</b><br>'+(detail||'本批只调整权重。新样本的误差继续进入各节点的记忆。'));
+ const numSaved=now.state.cells.reduce((a,c)=>a+c.archive.length,0);
+ cards('stats',[['本批高阶支路',now.size+' / 12'],['已保存的增益',numSaved],['记忆版 · 重现初期',num(r.summary.revisit)],['对照组 · 重现初期',num(runs[ref].summary.revisit)]]);
+ html('events',flow.records.map(e=>'<button data-v="'+e.t+'" data-index="'+e.node+'" class="record'+(e.t===k?' active':'')+'"><span>#'+e.t+'</span><strong class="'+e.kind+'">'+kinds[e.kind]+'</strong><span>'+eventName(e)+'</span><span>'+(e.kind==='recall'?'权重 '+num(e.w,3):'耦合 '+N.gates[e.gate])+'</span></button>').join('')||'<p class="note">本次没有结构变化。</p>');
+ drawCells()
+}
+function drawCells(){
+ const q=flow.runs.memory.trace[flow.epoch-1],i=flow.focus,tap=flow.demo.layout.cells[i],who=q.state.cells[i];
+ txt('cellAt','第 '+q.epoch+' 批 · 更新后');
+ const show=w=>Math.abs(w)<.0005?'0.000':w.toFixed(3);
+ html('branches','<div class="cells keys">'+row(['分节点','一阶','二阶','三阶','四阶'],'span')+'</div>'+q.state.cells.map((c,j)=>{
+  const group=[2,3,4].map(order=>{
+   const active=c.branches.find(b=>b.order===order),saved=c.archive.filter(b=>b.order===order).sort((a,b)=>b.epoch-a.epoch)[0];
+   return active?'<span class="cellLive">'+show(active.w)+'</span>':saved?'<span class="cellSaved">'+show(saved.w)+'</span>':'<span class="cellIdle">—</span>'
+  });
+  return '<button class="cells'+(j===i?' selected':'')+'" data-v="'+j+'" aria-pressed="'+(j===i)+'"><span>'+I(j)+'</span><span class="cellBase">'+show(c.base)+'</span>'+group.join('')+'</button>'
+ }).join(''));
+ const active=who.branches.map(b=>b.order+' 阶耦合 '+N.gates[b.gate]).join('，')||'仅一阶读出';
+ const saved=who.archive.map(b=>b.order+' 阶 '+show(b.w)+'（第 '+b.epoch+' 批）').join('，')||'暂无';
+ viewRoute();
+ html('cellDetail','<b>'+I(i)+'　孔 '+(tap.port+1)+' → 位置 ('+tap.point.join(', ')+')</b><br>'+active+'。二至四阶的最高相关分数依次为 '+q.evidence[i].map(v=>v.toFixed(2)).join('、')+'。<br>已保存的增益　'+saved)
+}
+function viewRoute(){
+ const {layout,bus}=flow.demo,i=flow.focus,k=flow.epoch,c=layout.cells[i],p=pack.stats;
+ const net=flow.routing==='packed'?pack.after:hw.net,az=+val('angle');
+ range('angle',az);txt('azimuth',az+'°');txt('probeEpoch','第 '+k+' 批');
+ html('probe',layout.cells.map((q,j)=>'<button data-v="'+j+'">'+I(j)+'</button>').join(''));
+ press('probe',i);press('routing',flow.routing);
+ html('cube',Figures.cube(net,layout,bus,i,az));
+ txt('reduceInfo','100 条主线共 '+p.first+' → '+p.last+' 格，固定下行 '+p.vertical+' 格，保留 '+p.events+' 次注入。底面求和另计 '+bus.tree+' 格。');
+ const x=[val('px'),val('py')];
+ if(x.some(v=>v===''||!Number.isFinite(+v)||Math.abs(v)>1)){txt('probeText','请在 −1 到 1 之间分别输入 x 和 y。');html('parts','');return}
+ const input=x.map(Number),state=flow.runs.memory.trace[k-1].state,V=N.phi(layout,input,{net,t:net.t}),values=N.parts(state,V);
+ const total=bus.combine(values)+state.bias;
+ const target=E.teacher(val('flowTask'),E.ph(k),input);
+ const source=N.carriers(layout,input)[i],delta=hw.t.paths[c.id].length-net.t.paths[c.id].length;
+ html('probeText','<b>输入孔 '+(c.port+1)+'　→　'+I(i)+'　→　总节点</b><br>注入前的孔信号为 '+num(source)+'，本支线长 '+(net.t.paths[c.id].length-1)+' 格，较原线减少 '+delta+' 格。');
+ table('parts',['本批查询','节点贡献','活动高阶支路'],[...values.map((v,j)=>[I(j),num(v,5),state.cells[j].branches.length]),['偏置',num(state.bias,5),'—'],['总输出',num(total,5),'真值 '+num(target,5)]],i)
+}
+function reset(){set({flowTask:'fast',flowMap:'polar',reference:'history',forget:0.6,px:.42,py:-.3,angle:37});Object.assign(flow,{seed:5404,epoch:81,focus:0,routing:'packed'});flowInit()}
+function checkpoint(){
+ const z=N.start(flow.demo.model,'memory',{forget:+val('forget')});
+ for(const row of flow.data.rows.slice(0,flow.epoch))N.update(z,row.X,row.y);
+ return z
+}
+function resetSpectrum(){
+ Object.assign(scan,{seed:4051,n:64});set({task:'fast',map:'polar',sigma:0,cx:.42,cy:-.3});train()
+}
+function train(){
+ scan.ds=E.dataset(val('task'),scan.n,scan.seed);scan.old=E.base(hw,scan.ds);
+ scan.table=S.prepare(scan.ds.train.X);press('sizes',scan.n);txt('specSeed','样本种子 '+scan.seed);estimate()
+}
+function estimate(){
+ const sigma=+val('sigma');range('sigma',sigma);txt('sigmaLabel',sigma.toFixed(1));
+ txt('sigmaNotes',sigma===0?'σ 为零时，所有训练点等权。拖动滑块可观察拉普拉斯核中的实部衰减对结果的影响。':'给训练点加权 exp[−σ(x+y+2)]。左下角附近权重更大，远端的信息相应减少。');
+ scan.sp=S.estimate(scan.ds.train,{sigma,table:scan.table});
+ scan.layouts=Object.fromEntries(Object.keys(maps).map(k=>[k,E.scene(scan.ds,hw,scan.sp,k)]));
+ drawSpectrum()
+}
+function drawSpectrum(){
+ const {ds,sp,old,layouts}=scan,key=val('map'),q=scan.scene=layouts[key],{layout,bus,stats}=q;
+ html('spectrum',Figures.spectrum(sp,layout,hw));
+ cards('specStrip',[['V4 训练 RMSE',num(q.train)],['V4 测试 RMSE',num(stats.rmse)],['V3 测试 RMSE',num(old.test)]]);
+ cards('specMetrics',[['平均绝对误差',num(stats.mae)],['最大绝对误差',num(stats.max)],['使用的输入孔',layout.ports.length+' / 25'],['底面星形 → 树形',bus.star+' → '+bus.tree]]);
+ const found=sp.W.map((f,i)=>(i?'B':'A')+' ('+f.map(x=>x.toFixed(2)).join(', ')+')').join('　');
+ html('found','<b>'+found+'</b><br>'+(stats.rmse>.15?'当前模型偏差大。两个固定频率难以描述复杂变化，样本不足也会使频率估计出错。':sp.W.length===2&&Math.abs(Math.hypot(...sp.W[0])-Math.hypot(...sp.W[1]))<.08?'两个频率向量近似等长。只有半径时，无法区分它们的方向。':'连续精调后的角频率保存在模型内，孔位取离散近似。'));
+ $('found').classList.toggle('warn',stats.rmse>.15);
+ table('assignments',['分孔方式','孔号 A / B','底面树长','测试 RMSE'],Object.keys(maps).map(k=>{
+  const t=layouts[k];
+  return [maps[k],t.layout.map.map(o=>(o.p+1)+'·'+(o.q+1)).join(' / '),t.bus.tree,num(t.stats.rmse)]
+ }),Object.keys(maps).indexOf(key));
+ table('freqTable',['分量','角频率长度','方向角','理想半径','实际半径'],layout.map.map((p,i)=>[i?'B':'A',Math.hypot(...p.w).toFixed(3),(Math.atan2(p.w[1],p.w[0])*180/Math.PI).toFixed(1)+'°',p.requested.toFixed(3),p.r.toFixed(3)]));
+ slice()
+}
+function slice(){
+ const x=+val('cx'),y=+val('cy'),task=E.tasks[val('task')],cur=scan.scene.predict,old=scan.old.predict;
+ range('cx',x);range('cy',y);txt('xVal',x.toFixed(2));txt('yVal',y.toFixed(2));
+ html('signals',Figures.signals(task.f,old,cur,x,y));
+ const v=[x,y],real=task.f(v),prediction=cur(v);
+ html('single','<b>'+task.formula+'</b><br>无噪声真值　'+real.toFixed(6)+'　　 第三版　'+old(v).toFixed(6)+'　　 第四版　'+prediction.toFixed(6)+'　　 绝对偏差　'+num(Math.abs(prediction-real),6))
+}
+function bench(n){
+ control.bench=+n;press('benchN',n);
+ const r=Report,d=r.dynamic.all;
+ table('staticResults',['函数','第三版','网格粗扫¹','指数加权','直接频谱拟合','频谱 + 立方体','最差一轮²'],Object.keys(E.tasks).map(key=>{
+  const q=r.summary[key][n];return [E.tasks[key].label,...['v3','coarse','laplace','noCube','polar','worst'].map(s=>num(q[s]))]
+ }));
+ const q=r.summary.fast[n];
+ html('blind','本题使用 '+n+' 个训练点时，'+q.low+' / 16 轮的第四版测试误差低于 10⁻⁶。<br>另测 32 个随机双波函数，每题固定给 64 个训练点。'+r.blind.low+' / 32 题低于 10⁻⁶，最差一题为 '+num(r.blind.worst)+'。这些函数也满足最多两个平面波的假设。');
+ table('dynamicResults',['学习方式','更新前 RMSE','更新后 RMSE','重现初期 RMSE','平均高阶支路','平均恢复次数'],E.modes.map(k=>[E.titles[k],...['before','after','revisit','meanSize','recalls'].map((a,i)=>num(d[k][a],i>2?2:4))]),3);
+ const variants={history:'只记误差',zero:'提前唤醒，从零学起',memory:'提前唤醒，恢复旧权重',bypass:'恢复旧权重，跳过交汇'};
+ table('isolate',['配对对照','第 81 批','第 105 批','重现初期 RMSE','全程更新后 RMSE'],Object.keys(variants).map(k=>[variants[k],...['at81','at105','revisit','after'].map(j=>num(r.isolation[k][j],5))]),2);
+ table('mapResults',['分孔方式','静态高频 RMSE','静态底面树长','在线更新后 RMSE','重现初期 RMSE'],Object.keys(maps).map(k=>{
+  const v=d[k==='polar'?'memory':k];
+  return [maps[k],num(q[k]),q[k+'Steps'].toFixed(2),num(v.after,5),num(v.revisit,5)]
+ }))
+}
+function save(){
+ stop();const name=control.tab,content=name==='memory'?checkpoint():name==='spectra'?scan.scene.model:Report;
+ const blob=new Blob([JSON.stringify(content,null,2)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='cube4-'+(name==='memory'?'batch-'+flow.epoch:name)+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+opt('map',maps);opt('flowMap',maps);opt('task',Object.fromEntries(Object.entries(E.tasks).map(([k,q])=>[k,q.label])));
+buttons('nav',navigate);buttons('benchN',bench);buttons('sizes',v=>{scan.n=+v;train()});
+buttons('probe',v=>{flow.focus=+v;drawCells()});buttons('routing',v=>{flow.routing=v;viewRoute()});
+$('angle').oninput=$('px').oninput=$('py').oninput=viewRoute;
+$('angle0').onclick=()=>{$('angle').value=37;viewRoute()};
+buttons('events',(v,b)=>{stop();flow.focus=+b.dataset.index;drawEpoch(+v,true)});
+buttons('eventLinks',v=>{stop();drawEpoch(+v)});buttons('branches',v=>{flow.focus=+v;drawCells()});
+$('epoch').oninput=()=>{stop();drawEpoch(+val('epoch'))};
+$('timeline').onclick=e=>{stop();const b=$('timeline').querySelector('svg').getBoundingClientRect();drawEpoch(1+127*((e.clientX-b.left)*710/b.width-49)/638)};
+$('reference').onchange=()=>drawEpoch(flow.epoch,true);
+$('forget').oninput=()=>{range('forget',val('forget'));txt('decay',Math.round(100*val('forget'))+'%')};
+$('forget').onchange=()=>flowInit(true);
+$('flowTask').onchange=$('flowMap').onchange=()=>flowInit();
+$('reset').onclick=reset;$('nextStream').onclick=()=>{flow.seed+=137;flowInit()};
+$('play').onclick=()=>{
+ if(control.timer!==null){stop();return}
+ if(flow.epoch===128)drawEpoch(1);
+ txt('play','Ⅱ 暂停');
+ control.timer=setInterval(()=>{drawEpoch(flow.epoch+1);if(flow.epoch===128)stop()},270)
+};
+$('sigma').oninput=()=>{range('sigma',val('sigma'));txt('sigmaLabel',(+val('sigma')).toFixed(1))};
+$('sigma').onchange=estimate;$('map').onchange=drawSpectrum;$('task').onchange=train;
+$('cx').oninput=$('cy').oninput=slice;$('nextData').onclick=()=>{scan.seed+=97;train()};$('defaultSpec').onclick=resetSpectrum;
+$('toResults').onclick=()=>navigate('results');$('download').onclick=save;
+$('help').onclick=()=>{stop();$('guide').showModal()};$('close').onclick=()=>$('guide').close();
+navigate('memory');reset();
+return {flow,scan,control,checkpoint}
+})();
+
+</script></body></html>

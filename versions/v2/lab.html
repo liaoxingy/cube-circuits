@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立方体线路实验室 · 反馈与微调</title><style>/*STYLE*/</style></head>
+<body>
+<header><div class="shell top">
+ <div class="brand"><svg width="35" height="38" viewBox="0 0 36 38" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M18 2 33 10.5V27.5L18 36 3 27.5V10.5Z M3 10.5 18 19 33 10.5M18 19V36"/><path stroke="#0b9e8e" d="M11 15V23L26 14V23"/><circle cx="11" cy="15" r="2.7" fill="#0b9e8e" stroke="none"/><circle cx="26" cy="23" r="2.7" fill="#0b9e8e" stroke="none"/></svg>立方体线路实验室<span>2.0</span></div>
+ <nav id="nav" aria-label="主导航"><button data-page="feedback" class="active">反馈实验</button><button data-page="design">线路设计</button><button data-page="compare">对照实验</button></nav>
+ <div class="actions"><button id="help" class="clear"><i>?</i> 原理</button><button id="export" class="outline"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3V16m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 导出<span>实验</span></button></div>
+</div></header>
+<main class="shell">
+ <div class="intro"><div><h1 id="title">把输出送回输入</h1><p id="sub">先读一个孔，再用它的输出调节其他孔的增益。拖动反馈强度，观察乘积怎样变化。</p></div><div class="label" id="topMeta"><span class="beacon"></span><span id="status"></span></div></div>
+ <section class="columns" id="topGrid">
+  <div class="stage">
+   <div class="board"><canvas id="cube" aria-label="可拖动旋转的三维立方体线路图"></canvas>
+    <div class="overhead"><div><b id="visTitle">信号路径</b><div id="visSub" class="mono"></div></div><div class="tools"><div class="seg dark" id="view"><button data-v="focus" class="active">聚焦</button><button data-v="all">全图</button></div><button id="resetView" title="复位视角" aria-label="复位视角"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg></button></div></div>
+    <div class="legend"><div id="legend"></div><span>拖动旋转</span></div>
+   </div>
+   <div class="strip" id="flow"></div>
+  </div>
+  <section class="panel knobs" id="feedPanel">
+   <div class="titleline"><h2>反馈设置</h2><button id="restore" class="link">恢复初始值</button></div>
+   <div class="seg" id="mode"><button data-v="gate" class="active">调节增益</button><button data-v="loop">直接相加</button><button data-v="learn">误差校准</button></div>
+   <div class="forLearning">
+    <label class="field">目标运算<select id="rule"></select></label>
+    <label class="field">训练输入<select id="dataMode"><option value="mix">64 组混合输入</option><option value="unit">9 组单孔输入</option><option value="mixed9">9 组混合输入</option><option value="rows">3 组整排输入</option></select></label>
+   </div>
+   <div id="gateControls">
+    <label class="field">预读方式<select id="source"><option value="one">自动选择 · 最多 1 孔</option><option value="two">自动选择 · 最多 2 孔</option></select></label>
+    <div class="range"><label for="alpha">反馈强度 γ</label><output id="alphaOut"></output><input id="alpha" type="range" min="-1" max="2" step=".05" value="1"><div class="ends"><span>−1 反向</span><span>0 关闭</span><span>1 原值</span><span>2 放大</span></div></div>
+   </div>
+   <div id="learnControls" hidden>
+    <div class="range"><label for="epochs">学习轮数</label><output id="epochsOut"></output><input id="epochs" type="range" min="0" max="48" value="24"></div>
+    <div class="range"><label for="rate">更新步长 η</label><output id="rateOut"></output><input id="rate" type="range" min="0" max="1.95" step=".05" value=".65"></div>
+   </div>
+   <div id="loopControls" hidden>
+    <label class="field">回送位置<select id="loopPort"></select></label>
+    <div class="range"><label for="beta">回送系数 β</label><output id="betaOut"></output><input id="beta" type="range" min="-1.5" max="1.5" step=".01" value=".3"></div>
+    <div class="range"><label for="rounds">计算轮数</label><output id="roundsOut"></output><input id="rounds" type="range" min="2" max="24" value="12"></div>
+    <div id="trace" class="trace"></div>
+   </div>
+   <div class="result" id="result"></div><p class="interpret" id="interpret" aria-live="polite"></p>
+  </section>
+  <section class="panel knobs" id="designPanel" hidden>
+   <div class="titleline"><h2>线路设置</h2><button id="defaults" class="link">重置线路</button></div>
+   <div class="seg" id="wall"><button data-v="turn">顺时针转向</button><button data-v="down">碰壁下落</button><button data-v="wrap" class="active">四边相接</button></div>
+   <div class="field"><label for="seed">线路种子</label><div class="inline"><input type="number" id="seed" min="0" max="999999" value="892"><button id="shuffle" class="outline">换一张图</button></div></div>
+   <label class="field">影响因子<select id="kernel"><option value="power">幂律衰减　1 / dᵖ</option><option value="exp">距离作指数　qᵈ⁻¹</option></select></label>
+   <div class="range"><label id="paramLabel" for="param">衰减指数 p</label><output id="paramOut"></output><input id="param" type="range" min=".5" max="3" step=".05" value="1"></div>
+   <div class="range"><label for="prob">各层继续横移的概率</label><output id="probOut"></output><input id="prob" type="range" min="0" max="1" step=".01" value=".42"></div>
+   <div class="divider"></div><div class="titleline"><h3>局部改线</h3><div class="inline"><select id="focus"></select><select id="direction" aria-label="初始方向"><option value="0">东支</option><option value="1">南支</option><option value="2">西支</option><option value="3">北支</option></select></div></div>
+   <div class="range"><label for="wind">所选孔的横移偏向</label><output id="windOut"></output><input id="wind" type="range" min="-2" max="2" step=".1" value="0"></div>
+   <button class="primary" id="oneLine">只重布这一支</button>
+   <p class="interpret" id="wireNote"></p>
+  </section>
+ </section>
+ <div class="columns lower" id="bottomGrid">
+  <section class="panel" id="inputPanel">
+   <div class="titleline"><h2>试一组输入</h2><div class="inline"><button class="link" id="example">示例</button><button class="link" id="roll">随机</button><button class="link" id="zero">清零</button></div></div>
+   <div class="inputs" id="inputs"></div>
+   <p class="note">顶面 9 个孔按行编号。修改数值只改变本次输入，训练集和测试集保持不变。</p>
+  </section>
+  <section class="panel"><div class="titleline"><h2 id="detailTitle">反馈路径</h2><button class="link" id="next">比较各方法 →</button></div><div id="details"></div></section>
+ </div>
+ <section id="wiring" hidden>
+  <section class="panel"><div class="titleline"><h2>孔位响应与末端读数</h2><label class="inline">查看<select id="terminalView"><option value="summary">9 路汇总</option><option value="each">36 条支线</option></select></label></div>
+   <div class="scroll" id="terminals"></div><p class="note" id="termNote"></p>
+  </section>
+ </section>
+ <section id="compare" hidden>
+  <section class="panel">
+   <div class="titleline wrap"><h2>同一批输入的测试结果</h2><div class="inline wrap"><select aria-label="运算选择" id="compRule"></select><select aria-label="样本选择" id="compData"></select><button id="changeData" class="outline">更换样本</button></div></div>
+   <p class="note" id="compMeta"></p><div class="scroll" id="compTable"></div>
+   <p class="note">均方根误差（RMSE）越小越好。选图、选孔和拟合只读取训练集。这里比较默认强度 γ = 1 的模型，交点与输入增益单独训练。各方法的参数数量与计算开销不同。</p>
+   <p class="note">最后两行用训练集的线性拟合系数绝对值给变量排序，只交换接线，不改变信号大小或符号。可选“正权加法”观察效果。乘积任务中，一次项系数无法揭示两个变量的联合贡献。</p>
+  </section>
+  <div class="columns equal">
+   <section class="panel"><h2>整图重抽与交点微调</h2><div id="loss"></div><div class="swatches"><span>整图重抽</span><span>非负微调</span><span>有符号微调</span></div><p class="note" id="moves"></p></section>
+   <section class="panel"><h2>同一孔位，三种边界</h2><p class="note">固定基准 · 每种 2,000 张图。数值是给单孔输入 1、其余孔输入 0 后的平均总输出。</p><div id="borderTable" class="scroll"></div><p class="note">四边相接时，左右、前后分别连通。各孔的统计地位相同，具体一张图上的响应仍有高低。</p></section>
+  </div>
+  <section class="panel"><h2>重复 32 轮的独立验证</h2><p class="note">固定基准 · 每轮换线路和数据，使用四边相接、1/d、64 组训练与 256 组测试。下表为各轮测试 RMSE 的算术平均值。</p><div id="reference" class="scroll"></div><p class="note">“无立方体”把每孔响应设为 1，保留同样的训练程序。它和立方体模型都能学会乘法，说明乘法能力来自增益调制。线性任务也可以直接用最小二乘解决。</p></section>
+ </section>
+ <footer><span>立方体线路实验室　/　2.0</span><span>本地运算 · 可离线使用</span></footer>
+</main>
+<dialog id="guide"><div class="titleline"><h2>实验原理</h2><button class="outline" id="close">关闭</button></div>
+ <article>
+ <h3>先试这三步</h3><p>选“两数相乘”，把强度从 1 拖到 0，观察输出。把训练输入切换到 9 组单孔，检查训练与测试误差。恢复 64 组混合输入，改为两组独立乘积，再将预读方式切换为最多 2 孔。</p>
+ <h3>线路怎样传播</h3><p>每轴有 9 个格点。顶面孔坐标取 1、4、7 的组合，每孔四等分，先各自沿东、南、西、北走一格，然后向下。中间每层最多横移两次，连续横移不立即折返。横移偏向 h 只作用于所选孔，东南西北的相对概率权重为 exp(h)、1、exp(−h)、1，排除禁行方向后归一化。碰壁可顺时针转至合法方向、结束本层或环绕。环绕的水平距离取两方向中较短的一段。</p>
+ <p>各支线按种子打乱顺序。内部格点上不同输入孔相遇，先铺线路在此处的信号 sᵢ 只读，后铺线路更新为 sⱼ + aᵢⱼ K(dᵢ)sᵢ。每次相遇单独计算。dᵢ 为该格点到供体起点的空间直线距离，K 为 1/dᵖ 或 q 的 d−1 次方，a 初值 1。底层无耦合或损耗，保留 36 路读数、按来源合为 9 路或直接求和。每条支线上的信号可能含其他孔的贡献。</p>
+ <h3>三个反馈模式</h3><p>用 9 个单位输入测得固定线路的响应 w。原始总输出等于 wᵀx。增益调制先只打开第 r 孔，读到 u = wᵣxᵣ。下一遍让每个输入变成 xᵢ(gᵢ + γbᵢu)。允许两个预读孔时分别计算两个 u 并相加调制，最后统一跑一遍。每次计算都从原输入开始。选择和校准只使用训练集，对所有候选预读孔做最小二乘，先尝试纯线性，平局保留较简单或较早的解。直接指定孔时固定该孔。小于数值阈值的改进忽略。</p>
+ <p>直接相加每轮保留原始输入，把上轮输出的 β 倍加回一个孔。环路增益 ρ = βwᵣ，|ρ| &lt; 1 时收敛到 wᵀx/(1−ρ)。误差校准只在训练时用标签，逐样本修正 gᵢ，步长为 η(y−ŷ)xᵢ/[wᵢ(‖x‖²+10⁻¹²)]。预测时冻结这些增益。</p>
+ <h3>怎样检验</h3><p>混合训练集默认取 32 组独立均匀分布在 [−1,1] 的向量和各自的相反数。测试集由独立随机流产生 256 组输入。9 个单孔样本能确定线性映射，却都看不到两孔的乘积。对照表中的整图重抽保留 64 张图里训练误差最低的一张。交点微调在同一张图上做至多 64 次单参数更新，每次用反向累积计算交点贡献，选择最能降低训练误差的改动。非负增益限 [0,8]，有符号增益限 [−8,8]。九路读出拟合 9 个末端组的加权和。</p>
+ <p>画面为线路几何示意。橙色回路表示返回输入端的电信号，图中汇总符号不计入步数。线路图只显示当前结构。各项拟合和对照互不覆盖。导出包含设置、实际路径、训练参数及测试输出。</p></article></dialog>
+<script>/*CORE*/</script><script>const REF=/*DATA*/;</script><script>/*UI*/</script>
+</body></html>
